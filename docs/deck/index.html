@@ -160,6 +160,16 @@ h2 { font-size: 72px; }
 #pager span.now { opacity: 1; filter: none; transform: scale(1.35); }
 #pager span.next { opacity: 1; filter: none; }
 
+
+/* 6 얻은 것·내준 것: 큰 주제 두 개 */
+.pairs { margin-top: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.pair { background: var(--surface); border-radius: 32px; padding: 56px 56px 60px; box-shadow: 0 2px 0 var(--line); min-height: 560px; display: flex; flex-direction: column; align-items: flex-start; }
+.pair .tag-get, .pair .tag-lose { display: inline-block; padding: 10px 26px; border-radius: 999px; font-size: 28px; font-weight: 700; }
+.pair .tag-get { background: var(--ink); color: #fff; }
+.pair .tag-lose { background: var(--blue); color: #fff; margin-top: auto; }
+.pair .big-get { margin-top: 28px; font-size: 62px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+.pair .big-lose { margin-top: 24px; font-size: 46px; font-weight: 600; color: var(--ink-2); letter-spacing: -0.02em; line-height: 1.35; min-height: 124px; }
+
 @media print {
   @page { size: 1920px 1080px; margin: 0 }
   html, body { overflow: visible; height: auto; background: none; }
@@ -266,11 +276,19 @@ h2 { font-size: 72px; }
 <!-- 6 맞바꾼 것 -->
 <section class="slide">
   <h2>단순함을 얻고, 이것을 내줬어요</h2>
-  <div class="trade">
-    <div class="h">얻은 것</div><div class="h b">내준 것</div>
-    <div class="c">가입·로그인 없음</div><div class="c b">친구 목록과 기록 공유 없음</div>
-    <div class="c">폰 하나로 모두 함께</div><div class="c b">멀티터치 게임은 실제 폰에서 확인이 필요</div>
-    <div class="c">토스 앱 안에서 바로 열림</div><div class="c b">토스 밖에서는 웹 데모로만 체험</div>
+  <div class="pairs">
+    <div class="pair">
+      <span class="tag-get">얻은 것</span>
+      <div class="big-get">가입·로그인 없음</div>
+      <span class="tag-lose">내준 것</span>
+      <div class="big-lose">친구 목록과 기록 공유 없음</div>
+    </div>
+    <div class="pair">
+      <span class="tag-get">얻은 것</span>
+      <div class="big-get">폰 하나로 모두 함께</div>
+      <span class="tag-lose">내준 것</span>
+      <div class="big-lose">멀티터치 게임은<br>실제 폰 확인이 필요</div>
+    </div>
   </div>
   <p class="note">앱인토스가 사행성 콘텐츠를 허용하지 않아서, 기획 단계에서 콘셉트와 이름을 바꿨어요.</p>
 </section>
