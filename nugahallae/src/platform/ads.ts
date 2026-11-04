@@ -1,4 +1,4 @@
-import { TossAds } from '@apps-in-toss/web-framework'
+import { TossAds, getOperationalEnvironment, getPlatformOS, getTossAppVersion } from '@apps-in-toss/web-framework'
 
 // 이 파일이 앱에서 광고 SDK를 만지는 유일한 곳이다. 어떤 함수도 throw하지 않는다.
 // 광고 그룹 ID는 빌드할 때 VITE_AD_GROUP_ID로 넣는다(콘솔에서 발급). 비어 있으면 광고를 쓰지 않는다.
@@ -33,6 +33,26 @@ export function subscribeAdStatus(cb: () => void): () => void {
   listeners.add(cb)
   return () => {
     listeners.delete(cb)
+  }
+}
+
+/** 확인용 빌드의 화면 표시용: 실행 환경(토스/샌드박스), 토스 앱 버전, OS, 광고 그룹 ID */
+export function getAdDebugInfo(): string {
+  let env = '환경 확인 불가'
+  try {
+    env = `${getOperationalEnvironment()} · 토스 ${getTossAppVersion()} · ${getPlatformOS()}`
+  } catch {
+    // 토스 밖: 그대로 둔다
+  }
+  return `${env} · ID ${getAdGroupId()}`
+}
+
+function logAd(name: string, payload?: unknown): void {
+  // 토스 앱의 웹 디버그 툴즈(더보기 → 웹 디버그 툴즈 → Log)에서 볼 수 있다
+  try {
+    console.log(`[ad] ${name}`, payload === undefined ? '' : JSON.stringify(payload))
+  } catch {
+    // 로그 실패는 무시
   }
 }
 
@@ -107,20 +127,29 @@ export function initAds(supportWaitMs = 3000): Promise<boolean> {
  * 돌려주는 함수를 부르면 배너를 걷어 낸다.
  */
 export function attachBanner(target: HTMLElement, onUnavailable: () => void): () => void {
-  setStatus('배너 부착 시도')
+  setStatus(`배너 부착 시도(칸 ${target.clientWidth}×${target.clientHeight})`)
+  logAd('attach', { adGroupId: getAdGroupId(), width: target.clientWidth, height: target.clientHeight })
   try {
     const slot = TossAds.attachBanner(getAdGroupId(), target, {
       theme: 'light',
       tone: 'blackAndWhite',
       variant: 'expanded',
       callbacks: {
-        onAdRendered: () => setStatus('광고 그려짐'),
-        onAdImpression: () => setStatus('광고 노출됨'),
-        onNoFill: () => {
+        onAdRendered: (p) => {
+          logAd('rendered', p)
+          setStatus('광고 그려짐')
+        },
+        onAdImpression: (p) => {
+          logAd('impression', p)
+          setStatus('광고 노출됨')
+        },
+        onNoFill: (p) => {
+          logAd('noFill', p)
           setStatus('표시할 광고 없음(noFill)')
           onUnavailable()
         },
         onAdFailedToRender: (e) => {
+          logAd('failed', e)
           setStatus(`그리기 실패: ${e?.error?.code ?? ''} ${e?.error?.message ?? ''}`)
           onUnavailable()
         },

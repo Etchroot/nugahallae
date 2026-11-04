@@ -113,7 +113,7 @@ test('토스 앱이 광고 기능을 늦게 넣어 줘도 기다렸다가 초기
 test('광고 상태를 글자로 남긴다(확인용 빌드에서 화면에 보임)', () => {
   attachBannerFn.mockReturnValue({ destroy: vi.fn() })
   attachBanner(document.createElement('div'), () => {})
-  expect(getAdStatus()).toBe('배너 부착 시도')
+  expect(getAdStatus()).toContain('배너 부착 시도')
   const { callbacks } = attachBannerFn.mock.calls[0][2] as { callbacks: Record<string, (p?: unknown) => void> }
   callbacks.onAdRendered()
   expect(getAdStatus()).toBe('광고 그려짐')

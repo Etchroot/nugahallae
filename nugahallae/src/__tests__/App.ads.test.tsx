@@ -19,6 +19,7 @@ vi.mock('../platform/ads', () => ({
   initAds: () => adsReady(),
   isAdDebug: () => false,
   getAdStatus: () => '',
+  getAdDebugInfo: () => '',
   subscribeAdStatus: () => () => {},
   attachBanner: (el: HTMLElement, onUnavailable: () => void) => {
     attach(el, onUnavailable)
