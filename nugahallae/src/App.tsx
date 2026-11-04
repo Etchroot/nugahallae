@@ -4,10 +4,11 @@ import type { Screen } from './app/flow'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { closeApp, getUserKey, onBack, storageGet, storageSet } from './platform/sdk'
 import { loadSound, playClick, stopAllSounds, unlockAudio } from './platform/sound'
-import { initAds, isAdProbe } from './platform/ads'
+import { initAds, isAdProbe, isFullscreenProbe } from './platform/ads'
 import { TopBanner } from './components/TopBanner'
 import { AdDebugBar } from './components/AdDebugBar'
 import { AdProbe } from './components/AdProbe'
+import { AdFullscreenProbe } from './components/AdFullscreenProbe'
 import { EMPTY_HISTORY, loadHistory, recordPlay, saveHistory } from './domain/history'
 import type { History } from './domain/history'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './domain/settings'
@@ -205,7 +206,7 @@ function App() {
     <>
       <div className="app-shell">
         {screen.name !== 'play' && <AdDebugBar />}
-        {showBanner && (isAdProbe() ? <AdProbe /> : <TopBanner />)}
+        {showBanner && (isFullscreenProbe() ? <AdFullscreenProbe /> : isAdProbe() ? <AdProbe /> : <TopBanner />)}
         <main className="app-body">{body}</main>
       </div>
       <ConfirmDialog

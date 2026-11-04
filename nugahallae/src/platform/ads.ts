@@ -1,4 +1,11 @@
-import { TossAds, getOperationalEnvironment, getPlatformOS, getTossAppVersion } from '@apps-in-toss/web-framework'
+import {
+  TossAds,
+  getOperationalEnvironment,
+  getPlatformOS,
+  getTossAppVersion,
+  loadFullScreenAd,
+  showFullScreenAd,
+} from '@apps-in-toss/web-framework'
 import type { TossAdsAttachBannerOptions } from '@apps-in-toss/web-framework'
 
 // 이 파일이 앱에서 광고 SDK를 만지는 유일한 곳이다. 어떤 함수도 throw하지 않는다.
@@ -40,6 +47,49 @@ export function subscribeAdStatus(cb: () => void): () => void {
 /** 광고 원인 찾기 빌드(AD_TEST=probe)에서만 true: 옵션이 다른 배너 여러 개를 한 화면에 놓고 각각 결과를 보여 준다 */
 export function isAdProbe(): boolean {
   return import.meta.env.VITE_AD_PROBE === '1'
+}
+
+/** 전면·리워드 광고가 되는지 보는 빌드(AD_TEST=fullscreen)에서만 true */
+export function isFullscreenProbe(): boolean {
+  return import.meta.env.VITE_AD_PROBE === 'fs'
+}
+
+/** 확인용: 전면/리워드 테스트 광고를 하나씩 불러오고(load) 보여 주며(show), 모든 이벤트를 글자로 알려 준다 */
+export function probeFullscreen(adGroupId: string, step: 'load' | 'show', report: (text: string) => void): void {
+  try {
+    if (step === 'load') {
+      if (!loadFullScreenAd.isSupported()) {
+        report('불러오기 미지원(앱 버전 5.247.0 이상 필요)')
+        return
+      }
+      report('불러오는 중…')
+      loadFullScreenAd({
+        options: { adGroupId },
+        onEvent: (e) => {
+          logAd('fs load event', e)
+          report(`불러오기 이벤트: ${e.type}`)
+        },
+        onError: (e) => {
+          logAd('fs load error', String(e))
+          report(`불러오기 실패: ${String(e)}`)
+        },
+      })
+    } else {
+      showFullScreenAd({
+        options: { adGroupId },
+        onEvent: (e) => {
+          logAd('fs show event', e)
+          report(`보여주기 이벤트: ${e.type}`)
+        },
+        onError: (e) => {
+          logAd('fs show error', String(e))
+          report(`보여주기 실패: ${String(e)}`)
+        },
+      })
+    }
+  } catch (e) {
+    report(`오류: ${e instanceof Error ? e.message : ''}`)
+  }
 }
 
 /**
