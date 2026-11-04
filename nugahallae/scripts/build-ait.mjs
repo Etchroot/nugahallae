@@ -15,9 +15,9 @@ if (!/^\d+\.\d+$/.test(version)) {
 const outDir = join(root, 'build')
 // AD_TEST=1(리스트형) 또는 AD_TEST=feed(피드형): 콘솔 QR로 광고를 확인하는 테스트용 빌드(테스트 광고 ID 사용). 제출용 빌드에는 쓰지 마세요.
 const adTestKind = process.env.AD_TEST
-const adTest = adTestKind === '1' || adTestKind === 'feed'
+const adTest = adTestKind === '1' || adTestKind === 'feed' || adTestKind === 'probe'
 const adTestId = adTestKind === 'feed' ? 'ait-ad-test-native-image-id' : 'ait-ad-test-banner-id'
-const suffix = adTest ? (adTestKind === 'feed' ? '-adtest-feed' : '-adtest') : ''
+const suffix = adTest ? (adTestKind === 'feed' ? '-adtest-feed' : adTestKind === 'probe' ? '-adprobe' : '-adtest') : ''
 const target = join(outDir, `${appName}-v${version}${suffix}.ait`)
 const rootFile = join(root, `${appName}.ait`)
 
@@ -31,7 +31,7 @@ if (existsSync(rootFile)) {
 }
 
 for (const cmd of ['npx vite build', 'npx ait build']) {
-  const env = adTest ? { ...process.env, VITE_AD_GROUP_ID: adTestId, VITE_AD_DEBUG: '1' } : process.env
+  const env = adTest ? { ...process.env, VITE_AD_GROUP_ID: adTestId, VITE_AD_DEBUG: '1', ...(adTestKind === 'probe' ? { VITE_AD_PROBE: '1' } : {}) } : process.env
   const r = spawnSync(cmd, { cwd: root, stdio: 'inherit', shell: true, env })
   if (r.status !== 0) process.exit(r.status ?? 1)
 }

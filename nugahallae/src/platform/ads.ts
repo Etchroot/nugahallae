@@ -1,4 +1,5 @@
 import { TossAds, getOperationalEnvironment, getPlatformOS, getTossAppVersion } from '@apps-in-toss/web-framework'
+import type { TossAdsAttachBannerOptions } from '@apps-in-toss/web-framework'
 
 // 이 파일이 앱에서 광고 SDK를 만지는 유일한 곳이다. 어떤 함수도 throw하지 않는다.
 // 광고 그룹 ID는 빌드할 때 VITE_AD_GROUP_ID로 넣는다(콘솔에서 발급). 비어 있으면 광고를 쓰지 않는다.
@@ -33,6 +34,58 @@ export function subscribeAdStatus(cb: () => void): () => void {
   listeners.add(cb)
   return () => {
     listeners.delete(cb)
+  }
+}
+
+/** 광고 원인 찾기 빌드(AD_TEST=probe)에서만 true: 옵션이 다른 배너 여러 개를 한 화면에 놓고 각각 결과를 보여 준다 */
+export function isAdProbe(): boolean {
+  return import.meta.env.VITE_AD_PROBE === '1'
+}
+
+/**
+ * 확인용: 광고 그룹 ID와 옵션을 직접 정해 배너를 붙이고, 결과를 글자(report)로 알려 준다.
+ * 제출용 빌드에서는 쓰지 않는다(같은 화면에 같은 형식 배너 여러 개는 정책 위반).
+ */
+export function probeAttach(
+  target: HTMLElement,
+  adGroupId: string,
+  options: TossAdsAttachBannerOptions | undefined,
+  report: (text: string) => void,
+): () => void {
+  report(`부착 시도(칸 ${target.clientWidth}×${target.clientHeight})`)
+  logAd('probe attach', { adGroupId, options, width: target.clientWidth, height: target.clientHeight })
+  try {
+    const slot = TossAds.attachBanner(adGroupId, target, {
+      ...options,
+      callbacks: {
+        onAdRendered: (p) => {
+          logAd('probe rendered', p)
+          report('광고 그려짐')
+        },
+        onAdImpression: (p) => {
+          logAd('probe impression', p)
+          report('광고 노출됨')
+        },
+        onNoFill: (p) => {
+          logAd('probe noFill', p)
+          report('광고 없음(noFill)')
+        },
+        onAdFailedToRender: (e) => {
+          logAd('probe failed', e)
+          report(`그리기 실패: ${e?.error?.code ?? ''} ${e?.error?.message ?? ''}`)
+        },
+      },
+    })
+    return () => {
+      try {
+        slot.destroy()
+      } catch {
+        // 무시
+      }
+    }
+  } catch (e) {
+    report(`부착 오류: ${e instanceof Error ? e.message : ''}`)
+    return () => {}
   }
 }
 
