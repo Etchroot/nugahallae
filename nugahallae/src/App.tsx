@@ -6,6 +6,7 @@ import { closeApp, getUserKey, onBack, storageGet, storageSet } from './platform
 import { loadSound, playClick, stopAllSounds, unlockAudio } from './platform/sound'
 import { initAds } from './platform/ads'
 import { TopBanner } from './components/TopBanner'
+import { AdDebugBar } from './components/AdDebugBar'
 import { EMPTY_HISTORY, loadHistory, recordPlay, saveHistory } from './domain/history'
 import type { History } from './domain/history'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './domain/settings'
@@ -202,6 +203,7 @@ function App() {
   return (
     <>
       <div className="app-shell">
+        {screen.name !== 'play' && <AdDebugBar />}
         {showBanner && <TopBanner />}
         <main className="app-body">{body}</main>
       </div>

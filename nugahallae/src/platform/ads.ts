@@ -11,36 +11,94 @@ export function getAdGroupId(): string {
   return typeof id === 'string' ? id.trim() : ''
 }
 
+/** 확인용 빌드(AD_TEST=1)에서만 true: 광고 상태를 화면 맨 위에 글자로 보여 준다 */
+export function isAdDebug(): boolean {
+  return import.meta.env.VITE_AD_DEBUG === '1'
+}
+
+// ---- 진단용 상태(확인용 빌드의 화면 표시에만 쓴다) ----
+let status = '광고 준비 전'
+const listeners = new Set<() => void>()
+
+function setStatus(text: string): void {
+  status = text
+  listeners.forEach((f) => f())
+}
+
+export function getAdStatus(): string {
+  return status
+}
+
+export function subscribeAdStatus(cb: () => void): () => void {
+  listeners.add(cb)
+  return () => {
+    listeners.delete(cb)
+  }
+}
+
+/** 광고를 쓸 수 없는 이유(쓸 수 있으면 빈 문자열) */
+function unsupportedReason(): string {
+  if (getAdGroupId() === '') return '광고 그룹 ID가 비어 있음'
+  try {
+    if (!TossAds.initialize.isSupported()) return '이 환경은 광고 미지원(토스 앱 안이 아니거나 앱 버전이 낮음)'
+    if (!TossAds.attachBanner.isSupported()) return '배너 부착 미지원'
+  } catch {
+    return '광고 지원 확인 중 오류'
+  }
+  return ''
+}
+
 /** 광고 그룹 ID가 있고, 지금 환경(토스 앱 5.241.0 이상)이 배너 광고를 지원할 때만 true */
 export function adsSupported(): boolean {
-  try {
-    return getAdGroupId() !== '' && TossAds.initialize.isSupported() && TossAds.attachBanner.isSupported()
-  } catch {
-    return false
-  }
+  return unsupportedReason() === ''
 }
 
 let initPromise: Promise<boolean> | null = null
 
-/** 광고 SDK를 앱에서 한 번만 초기화한다. 성공하면 true */
-export function initAds(): Promise<boolean> {
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/**
+ * 광고 SDK를 앱에서 한 번만 초기화한다. 성공하면 true.
+ * 토스 앱이 광고 기능을 늦게 넣어 줄 수 있어서, 지원 확인이 실패해도 supportWaitMs 동안 다시 확인한다.
+ */
+export function initAds(supportWaitMs = 3000): Promise<boolean> {
   if (initPromise) return initPromise
-  initPromise = new Promise<boolean>((resolve) => {
-    if (!adsSupported()) {
-      resolve(false)
-      return
+  initPromise = (async () => {
+    let waited = 0
+    while (!adsSupported() && waited < supportWaitMs) {
+      await sleep(200)
+      waited += 200
     }
-    try {
-      TossAds.initialize({
-        callbacks: {
-          onInitialized: () => resolve(true),
-          onInitializationFailed: () => resolve(false),
-        },
-      })
-    } catch {
-      resolve(false)
+    const reason = unsupportedReason()
+    if (reason !== '') {
+      setStatus(`사용 불가: ${reason}`)
+      return false
     }
-  })
+    setStatus('초기화 중')
+    return new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => setStatus('초기화 응답 없음(6초)'), 6000)
+      try {
+        TossAds.initialize({
+          callbacks: {
+            onInitialized: () => {
+              clearTimeout(timer)
+              setStatus('초기화 완료')
+              resolve(true)
+            },
+            onInitializationFailed: (e) => {
+              clearTimeout(timer)
+              setStatus(`초기화 실패: ${e?.message ?? ''}`)
+              resolve(false)
+            },
+          },
+        })
+      } catch (e) {
+        clearTimeout(timer)
+        setStatus(`초기화 오류: ${e instanceof Error ? e.message : ''}`)
+        resolve(false)
+      }
+    })
+  })()
   return initPromise
 }
 
@@ -49,14 +107,23 @@ export function initAds(): Promise<boolean> {
  * 돌려주는 함수를 부르면 배너를 걷어 낸다.
  */
 export function attachBanner(target: HTMLElement, onUnavailable: () => void): () => void {
+  setStatus('배너 부착 시도')
   try {
     const slot = TossAds.attachBanner(getAdGroupId(), target, {
       theme: 'light',
       tone: 'blackAndWhite',
       variant: 'expanded',
       callbacks: {
-        onNoFill: onUnavailable,
-        onAdFailedToRender: onUnavailable,
+        onAdRendered: () => setStatus('광고 그려짐'),
+        onAdImpression: () => setStatus('광고 노출됨'),
+        onNoFill: () => {
+          setStatus('표시할 광고 없음(noFill)')
+          onUnavailable()
+        },
+        onAdFailedToRender: (e) => {
+          setStatus(`그리기 실패: ${e?.error?.code ?? ''} ${e?.error?.message ?? ''}`)
+          onUnavailable()
+        },
       },
     })
     return () => {
@@ -66,7 +133,8 @@ export function attachBanner(target: HTMLElement, onUnavailable: () => void): ()
         // 이미 걷힌 배너: 무시
       }
     }
-  } catch {
+  } catch (e) {
+    setStatus(`부착 오류: ${e instanceof Error ? e.message : ''}`)
     onUnavailable()
     return () => {}
   }
@@ -75,4 +143,5 @@ export function attachBanner(target: HTMLElement, onUnavailable: () => void): ()
 /** 테스트용: 초기화 상태를 처음으로 되돌린다 */
 export function resetAdsForTest(): void {
   initPromise = null
+  status = '광고 준비 전'
 }

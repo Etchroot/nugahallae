@@ -29,7 +29,7 @@ if (existsSync(rootFile)) {
 }
 
 for (const cmd of ['npx vite build', 'npx ait build']) {
-  const env = adTest ? { ...process.env, VITE_AD_GROUP_ID: 'ait-ad-test-banner-id' } : process.env
+  const env = adTest ? { ...process.env, VITE_AD_GROUP_ID: 'ait-ad-test-banner-id', VITE_AD_DEBUG: '1' } : process.env
   const r = spawnSync(cmd, { cwd: root, stdio: 'inherit', shell: true, env })
   if (r.status !== 0) process.exit(r.status ?? 1)
 }

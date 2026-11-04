@@ -17,6 +17,9 @@ const detach = vi.fn()
 const adsReady = vi.fn(async () => true)
 vi.mock('../platform/ads', () => ({
   initAds: () => adsReady(),
+  isAdDebug: () => false,
+  getAdStatus: () => '',
+  subscribeAdStatus: () => () => {},
   attachBanner: (el: HTMLElement, onUnavailable: () => void) => {
     attach(el, onUnavailable)
     return () => detach()

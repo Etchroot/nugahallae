@@ -17,6 +17,15 @@
   min-height: 102px;
   background: #ffffff;
 }
+.ad-debug {
+  flex: none;
+  padding: 6px 12px;
+  background: #fff3e0;
+  color: #8a5a00;
+  font-size: 12px;
+  font-weight: 600;
+  word-break: keep-all;
+}
 .app-body {
   position: relative;
   flex: 1;
