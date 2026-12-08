@@ -1,0 +1,52 @@
+.landing-sky {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 300px;
+  border-radius: 16px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  overflow: hidden;
+  touch-action: none;
+}
+.landing-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background: var(--pl-line);
+}
+.landing-ship {
+  position: absolute;
+  left: 50%;
+  width: 44px;
+  height: 56px;
+  margin-left: -22px;
+}
+.landing-ship svg { display: block; width: 44px; height: 56px; }
+.landing-flame { fill: var(--pl-warn); }
+.landing-fuel {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pl-text-2);
+}
+.landing-fuel-track {
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--pl-line);
+  overflow: hidden;
+}
+.landing-fuel-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--pl-primary);
+}
+.landing-fuel-fill.landing-empty { background: var(--pl-danger); }
+.landing-hold { touch-action: none; }

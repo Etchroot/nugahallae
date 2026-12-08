@@ -15,10 +15,10 @@ test('부정출발은 9999(최악)로 기록되고 판정된다', () => {
 
 test('기록 문구', () => {
   expect(recordText(312)).toBe('312 ms')
-  expect(recordText(FOUL)).toBe('부정출발 🚫')
+  expect(recordText(FOUL)).toBe('부정출발')
 })
 
 test('연출 문구', () => {
-  expect(whyText(480)).toBe('480ms로 제일 느렸어요 🐢')
-  expect(whyText(FOUL)).toBe('부정출발로 탈락했어요 🚫')
+  expect(whyText(480)).toBe('480ms로 가장 느림')
+  expect(whyText(FOUL)).toBe('부정출발')
 })

@@ -1,0 +1,16 @@
+.halve-board {
+  display: block;
+  width: 100%;
+  max-width: min(420px, 46vh);
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  touch-action: none;
+}
+.halve-shape { fill: var(--pl-surface-2); stroke: var(--pl-text-2); stroke-width: 2.5; stroke-linejoin: round; }
+.halve-part { stroke: var(--pl-text-2); stroke-width: 2.5; stroke-linejoin: round; }
+.halve-part-b { fill: var(--pl-surface-2); }
+.halve-line { stroke: var(--pl-text); stroke-width: 3; stroke-linecap: round; }
+.halve-line.halve-draft { stroke-dasharray: 6 6; }
+.halve-ratio { color: var(--pl-text); min-height: 48px; }

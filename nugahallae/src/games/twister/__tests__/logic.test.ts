@@ -44,8 +44,8 @@ describe('기록·점수', () => {
     expect(recordText(makeRecord(a, false, 4.2))).toBe('틀림')
   })
   test('연출 문구', () => {
-    expect(whyText(makeRecord(a, false, 3))).toBe('틀렸어요')
-    expect(whyText(makeRecord(a, true, 7.5))).toBe('7.50초로 가장 느렸어요')
+    expect(whyText(makeRecord(a, false, 3))).toBe('틀림')
+    expect(whyText(makeRecord(a, true, 7.5))).toBe('7.50초로 가장 느림')
   })
   test('틀린 사람이 가장 나쁘고, 모두 맞히면 가장 느린 사람', () => {
     const rows = [makeRecord(a, true, 9), makeRecord(b, false, 1), makeRecord(c, true, 3)]

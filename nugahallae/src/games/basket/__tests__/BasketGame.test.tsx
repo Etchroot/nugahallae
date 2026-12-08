@@ -67,27 +67,27 @@ const turn = (s: string) => {
 
 test('규칙 띠와 차례 문구, 시작 안내', () => {
   mount()
-  expect(screen.getByText('3번 던져서 많이 넣기! 가장 적으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('3번 던져서 많이 넣기 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByTestId('basket-area')).toBeTruthy()
 })
 
-test('성공: 비행이 끝나면 들어갔어요 + 누적 1/3, 햅틱 tap 1회(던질 때는 없음)', () => {
+test('성공: 비행이 끝나면 들어감 + 누적 1/3, 햅틱 tap 1회(던질 때는 없음)', () => {
   mount()
   pullAndRelease(...HIT, 0)
   expect(haptic).not.toHaveBeenCalled()
-  expect(screen.queryByText('들어갔어요')).toBeNull()
+  expect(screen.queryByText('들어감')).toBeNull()
   advance(1000)
-  expect(screen.getByText('들어갔어요')).toBeTruthy()
+  expect(screen.getByText('들어감')).toBeTruthy()
   expect(screen.getByText('1/3')).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
 })
 
-test('실패: 아쉬워요 + 0/3, 햅틱 없음', () => {
+test('실패: 빗나감 + 0/3, 햅틱 없음', () => {
   mount()
   pullAndRelease(...MISS)
-  expect(screen.getByText('아쉬워요')).toBeTruthy()
+  expect(screen.getByText('빗나감')).toBeTruthy()
   expect(screen.getByText('0/3')).toBeTruthy()
   expect(haptic).not.toHaveBeenCalled()
 })
@@ -95,10 +95,10 @@ test('실패: 아쉬워요 + 0/3, 햅틱 없음', () => {
 test('가벼운 당김은 던지기로 치지 않고 다시 던질 수 있다', () => {
   mount()
   pullAndRelease(0, 8)
-  expect(screen.queryByText('아쉬워요')).toBeNull()
+  expect(screen.queryByText('빗나감')).toBeNull()
   expect(screen.getByText('1번째 던지기')).toBeTruthy()
   pullAndRelease(...HIT)
-  expect(screen.getByText('들어갔어요')).toBeTruthy()
+  expect(screen.getByText('들어감')).toBeTruthy()
   expect(screen.getByText('2번째 던지기')).toBeTruthy()
 })
 
@@ -109,8 +109,8 @@ test('공에서 먼 곳을 눌러 시작하면 무시한다', () => {
   ev('pointerMove', 20, 160)
   ev('pointerUp', 20, 160)
   advance(1000)
-  expect(screen.queryByText('아쉬워요')).toBeNull()
-  expect(screen.queryByText('들어갔어요')).toBeNull()
+  expect(screen.queryByText('빗나감')).toBeNull()
+  expect(screen.queryByText('들어감')).toBeNull()
 })
 
 test('비행 중 새 던지기는 무시한다', () => {
@@ -134,7 +134,7 @@ test('두 번째 포인터는 첫 포인터 던지기를 가로채지 못한다'
   ev('pointerMove', BALL_X, BALL_Y + 110, 1)
   ev('pointerUp', BALL_X, BALL_Y + 110, 1)
   advance(1000)
-  expect(screen.getByText('들어갔어요')).toBeTruthy()
+  expect(screen.getByText('들어감')).toBeTruthy()
 })
 
 test('pointercancel · lostpointercapture는 그 던지기를 취소한다(횟수 안 씀)', () => {
@@ -145,7 +145,7 @@ test('pointercancel · lostpointercapture는 그 던지기를 취소한다(횟�
   ev('pointerCancel', BALL_X, BALL_Y + 110)
   ev('pointerUp', BALL_X, BALL_Y + 110)
   advance(1000)
-  expect(screen.queryByText('들어갔어요')).toBeNull()
+  expect(screen.queryByText('들어감')).toBeNull()
   expect(screen.getByText('1번째 던지기')).toBeTruthy()
 
   ev('pointerDown', BALL_X, BALL_Y)
@@ -153,7 +153,7 @@ test('pointercancel · lostpointercapture는 그 던지기를 취소한다(횟�
   ev('lostPointerCapture', BALL_X, BALL_Y + 110)
   ev('pointerUp', BALL_X, BALL_Y + 110)
   advance(1000)
-  expect(screen.queryByText('들어갔어요')).toBeNull()
+  expect(screen.queryByText('들어감')).toBeNull()
   expect(screen.getByText('1번째 던지기')).toBeTruthy()
 })
 
@@ -162,10 +162,10 @@ test('손을 뗀 뒤 따라오는 lostpointercapture는 던지기에 영향이 �
   pullAndRelease(...HIT, 0)
   ev('lostPointerCapture', BALL_X, BALL_Y + 110)
   advance(1000)
-  expect(screen.getByText('들어갔어요')).toBeTruthy()
+  expect(screen.getByText('들어감')).toBeTruthy()
 })
 
-test('백그라운드로 가면 진행 중인 던지기는 무효 + 다시 해 주세요', () => {
+test('백그라운드로 가면 진행 중인 던지기는 무효 + 다시 하기', () => {
   mount()
   pullAndRelease(...HIT, 100)
   setVisibility('hidden')
@@ -174,8 +174,8 @@ test('백그라운드로 가면 진행 중인 던지기는 무효 + 다시 해 �
   })
   setVisibility('visible')
   advance(2000)
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.queryByText('들어갔어요')).toBeNull()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.queryByText('들어감')).toBeNull()
   expect(screen.getByText('1번째 던지기')).toBeTruthy()
   expect(haptic).not.toHaveBeenCalled()
 })
@@ -186,7 +186,7 @@ test('3번 던지면 기록 확정 → 다음 사람, 마지막은 결과 보기
   expect(screen.getByText('2/3')).toBeTruthy()
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
   next()
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   expect(screen.getByText('0/3')).toBeTruthy()
   turn('mmm')
   next()
@@ -204,7 +204,7 @@ test('가장 적게 넣은 사람이 onFinish로 1회, 연출·순위·햅틱 er
   turn('hhh') // 3
   vi.mocked(haptic).mockClear()
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 0개 넣었어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 0개 넣음`)).toBeTruthy()
   expect(screen.getByText('결과')).toBeTruthy()
   expect(vi.mocked(haptic).mock.calls.filter((c) => c[0] === 'error')).toHaveLength(1)
   expect(onFinish).not.toHaveBeenCalled()
@@ -238,7 +238,7 @@ test('다음 버튼 연타는 한 번만 처리한다', () => {
   clock += 100
   const again = screen.queryByRole('button', { name: /^(다음 사람|결과 보기)$/ })
   if (again) fireEvent.click(again)
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
 test('언마운트하면 타이머를 정리하고 onFinish를 부르지 않는다', () => {
@@ -262,7 +262,7 @@ test('손을 뗄 때 좌표가 달라도 마지막 move 위치로 던진다(미�
   ev('pointerMove', BALL_X, BALL_Y + 110)
   ev('pointerUp', BALL_X - 80, BALL_Y + 30) // 흔들린 up 좌표는 무시
   advance(1000)
-  expect(screen.getByText('들어갔어요')).toBeTruthy()
+  expect(screen.getByText('들어감')).toBeTruthy()
 })
 
 test('공을 너무 멀리 당겨도 그려진 공이 화면(viewBox) 밖으로 나가지 않는다', () => {

@@ -44,7 +44,7 @@ export function StrawsGame({
       const loser = next.loser
       void haptic('error')
       playSfx('loseSting')
-      setOverlay(`${pieceLabel(loser)} 짧은 막대!`)
+      setOverlay(`${pieceLabel(loser)} 짧은 막대`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     } else {
       void haptic('tap')
@@ -56,8 +56,8 @@ export function StrawsGame({
   const over = state.phase === 'lost'
   return (
     <div className="st-root">
-      <div className="st-bar">짧은 막대는 딱 하나! 뽑으면 벌칙</div>
-      <div className="st-turn">👉 {pieceLabel(currentPlayer(state, order))} 차례예요</div>
+      <div className="st-bar">{'짧은 막대는 하나\n뽑으면 벌칙'}</div>
+      <div className="st-turn">{pieceLabel(currentPlayer(state, order))} 차례</div>
       <div className="st-stage">
         <div className="st-grid" style={{ ['--st-cols' as string]: Math.min(count, 5) }}>
           {state.drawn.map((isDrawn, i) => {
@@ -99,7 +99,7 @@ export function StrawsGame({
           </div>
         )}
       </div>
-      <p className="st-hint">막대를 하나 눌러 뽑아요</p>
+      <p className="st-hint">막대 하나 눌러 뽑기</p>
     </div>
   )
 }

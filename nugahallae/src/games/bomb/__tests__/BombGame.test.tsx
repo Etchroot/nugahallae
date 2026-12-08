@@ -24,22 +24,22 @@ let clock = 0
 const now = () => clock
 const advance = (ms: number) => act(() => { clock += ms; vi.advanceTimersByTime(ms) })
 const ignite = () => fireEvent.click(screen.getByRole('button', { name: '불 붙이기' }))
-const tapBtn = () => screen.getByRole('button', { name: /^탭탭! 넘기기/ })
+const tapBtn = () => screen.getByRole('button', { name: /^넘기기/ })
 const tapN = (n: number) => { for (let i = 0; i < n; i++) fireEvent.pointerDown(tapBtn()) }
 
 test('규칙 띠, 차례, 시작 버튼이 보인다', () => {
   render(<BombGame order={order} onFinish={() => {}} rng={() => 0} now={now} />)
-  expect(screen.getByText('7번 탭해서 넘기기! 손에서 터지면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('7번 탭해서 넘기기 손에서 터지면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByRole('button', { name: '불 붙이기' })).toBeTruthy()
 })
 
 test('불을 붙이면 탭 버튼이 나오고 탭마다 카운트, 햅틱은 안 울린다', () => {
   render(<BombGame order={order} onFinish={() => {}} rng={() => 0} now={now} />)
   ignite()
-  expect(tapBtn().textContent).toBe('탭탭! 넘기기 (0/7)')
+  expect(tapBtn().textContent).toBe('넘기기 (0/7)')
   tapN(3)
-  expect(tapBtn().textContent).toBe('탭탭! 넘기기 (3/7)')
+  expect(tapBtn().textContent).toBe('넘기기 (3/7)')
   expect(haptic).not.toHaveBeenCalled()
 })
 
@@ -47,8 +47,8 @@ test('7번 탭하면 다음 사람 + haptic tap 1회', () => {
   render(<BombGame order={order} onFinish={() => {}} rng={() => 0} now={now} />)
   ignite()
   tapN(7)
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
-  expect(tapBtn().textContent).toBe('탭탭! 넘기기 (0/7)')
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(tapBtn().textContent).toBe('넘기기 (0/7)')
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
 })
@@ -64,8 +64,8 @@ test('터지면 연출 후 onFinish가 들고 있던 말로 1회, haptic error 1
   advance(100) // 이 틱에서 터진다
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 펑!`)).toBeTruthy()
-  fireEvent.pointerDown(screen.getByRole('button', { name: /^탭탭! 넘기기/ })) // 끝난 뒤 무시
+  expect(screen.getByText(`${pieceLabel(order[1])} 펑`)).toBeTruthy()
+  fireEvent.pointerDown(screen.getByRole('button', { name: /^넘기기/ })) // 끝난 뒤 무시
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -122,9 +122,9 @@ test('마우스 보조 버튼(오른쪽 등)은 탭으로 세지 않는다', () 
   ignite()
   fireEvent.pointerDown(tapBtn(), { button: 2 })
   fireEvent.pointerDown(tapBtn(), { button: 1 })
-  expect(tapBtn().textContent).toBe('탭탭! 넘기기 (0/7)')
+  expect(tapBtn().textContent).toBe('넘기기 (0/7)')
   fireEvent.pointerDown(tapBtn(), { button: 0 })
-  expect(tapBtn().textContent).toBe('탭탭! 넘기기 (1/7)')
+  expect(tapBtn().textContent).toBe('넘기기 (1/7)')
 })
 
 test('키보드 Enter/Space는 탭으로 세고, 키 반복(repeat)은 무시', () => {
@@ -133,7 +133,7 @@ test('키보드 Enter/Space는 탭으로 세고, 키 반복(repeat)은 무시', 
   fireEvent.keyDown(tapBtn(), { key: 'Enter' })
   fireEvent.keyDown(tapBtn(), { key: ' ' })
   fireEvent.keyDown(tapBtn(), { key: 'Enter', repeat: true })
-  expect(tapBtn().textContent).toBe('탭탭! 넘기기 (2/7)')
+  expect(tapBtn().textContent).toBe('넘기기 (2/7)')
 })
 
 test('탭 버튼 스타일은 최소 높이 120px를 지정한다(css)', () => {

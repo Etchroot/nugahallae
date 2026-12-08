@@ -24,16 +24,16 @@ const TICK_MS = 16
 const GRAB_R = 60
 /** 고무줄 당기는 소리 간격(당긴 길이, 논리 좌표) */
 const STRETCH_STEP = 20
-const RULE = '3번 던져서 많이 넣기! 가장 적으면 벌칙'
+const RULE = '3번 던져서 많이 넣기\n가장 적으면 벌칙'
 
 type Phase = 'aim' | 'flying' | 'done'
 type Pt = { x: number; y: number }
 type Msg = 'hit' | 'miss' | 'retry' | null
 
 const MSG_TEXT: Record<Exclude<Msg, null>, string> = {
-  hit: '들어갔어요',
-  miss: '아쉬워요',
-  retry: '다시 해 주세요',
+  hit: '들어감',
+  miss: '빗나감',
+  retry: '다시 하기',
 }
 
 export function BasketGame({
@@ -263,7 +263,7 @@ export function BasketGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage bk-stage">
         <div className="bk-info">
           <span className="bk-count">{`${made}/${THROWS}`}</span>

@@ -5,9 +5,9 @@ const definition: GameDefinition = {
   id: 'croc',
   icon: '🐊',
   title: '악어 이빨',
-  summary: '아픈 이빨 누르면 콱!',
-  rule: '돌아가며 악어 이빨을 하나씩 눌러요. 숨겨진 아픈 이빨을 누르면 악어가 콱! 물린 사람이 벌칙이에요.',
-  tint: '#e6f6e6',
+  summary: '아픈 이빨 누르면 벌칙',
+  rule: '돌아가며 악어 이빨 하나씩 누르기. 숨은 아픈 이빨은 하나. 물리면 벌칙.',
+  category: '운',
   order: 4,
   Component: lazyGame(() => import('./CrocGame').then((m) => ({ default: m.CrocGame }))),
 }

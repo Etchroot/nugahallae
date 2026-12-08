@@ -84,7 +84,7 @@ export function FingerGame({
     const loser = order[done.targetSlot]
     void haptic('error')
     playSfx('loseSting')
-    setOverlay(`${pieceLabel(loser)} 찍혔다!`)
+    setOverlay(`${pieceLabel(loser)} 찍힘`)
     schedule(() => onFinishRef.current(loser), END_EFFECT_MS)
   }
 
@@ -149,15 +149,15 @@ export function FingerGame({
   const count = state.fingers.length
   let guide: string | null = null
   if (state.phase === 'done') guide = null
-  else if (state.ignored.length > 0) guide = `${n}명만 올려 주세요`
+  else if (state.ignored.length > 0) guide = `${n}명만 올리기`
   else if (state.phase === 'waiting')
-    guide = count === 0 ? `${n}명 모두 화면에 손가락을 올려요` : `${count}/${n}명`
+    guide = count === 0 ? `${n}명 모두 손가락 올리기` : `${count}/${n}명`
 
   const running = state.phase === 'armed' || state.phase === 'spinning'
 
   return (
     <div className="fg-root">
-      <div className="fg-bar">모두 손가락을 올려요! 찍힌 사람이 벌칙</div>
+      <div className="fg-bar">{'모두 손가락 올리기\n찍히면 벌칙'}</div>
       <div
         ref={areaRef}
         className="fg-area"
@@ -197,7 +197,7 @@ export function FingerGame({
           </div>
         )}
       </div>
-      <p className="fg-hint">{running ? '손가락을 떼면 다시 시작해요' : ' '}</p>
+      <p className="fg-hint">{running ? '손가락을 떼면 다시 시작' : ' '}</p>
     </div>
   )
 }

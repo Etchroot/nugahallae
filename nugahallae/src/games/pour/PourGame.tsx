@@ -97,7 +97,7 @@ export function PourGame({
       playSfx('pour.splash')
       const loser = next.loser
       if (loser) {
-        setOverlay(`${pieceLabel(loser)} 넘쳤다!`)
+        setOverlay(`${pieceLabel(loser)} 넘쳐서 벌칙`)
         timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
       }
       return
@@ -200,8 +200,8 @@ export function PourGame({
 
   return (
     <div className="pr-root">
-      <div className="pr-bar">꾹 누르면 붓고, 떼면 멈춰요. 넘치게 하면 벌칙!</div>
-      <div className="pr-turn">👉 {pieceLabel(pourer)} 차례예요</div>
+      <div className="pr-bar">{'꾹 누르면 붓기, 떼면 멈춤\n넘치게 하면 벌칙'}</div>
+      <div className="pr-turn">{pieceLabel(pourer)} 차례</div>
 
       <div className="pr-stage">
         <button
@@ -254,7 +254,7 @@ export function PourGame({
 
       <p className="pr-hint">살짝 탭하면 한 방울, 꾹 누르면 콸콸</p>
       <button type="button" className="pr-pass" disabled={!canPass(state)} onClick={guard(pass)}>
-        다음 사람에게 넘기기
+        넘기기
       </button>
     </div>
   )

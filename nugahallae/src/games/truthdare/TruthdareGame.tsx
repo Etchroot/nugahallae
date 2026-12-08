@@ -104,7 +104,7 @@ export function TruthdareGame({
 
   return (
     <div className="td-root">
-      <div className="td-bar">걸린 사람은 진실 질문이나 미션 수행</div>
+      <div className="td-bar">걸리면 진실 질문이나 미션 수행</div>
       <div className="td-body">
         {(phase === 'start' || phase === 'spin') && (
           <>
@@ -129,14 +129,14 @@ export function TruthdareGame({
               disabled={phase === 'spin'}
               onClick={guard(start)}
             >
-              시작하기
+              시작
             </button>
           </>
         )}
 
         {phase === 'choose' && (
           <>
-            <div className="td-turn">👉 {pieceLabel(order[selected])} 차례예요</div>
+            <div className="td-turn">{pieceLabel(order[selected])} 차례</div>
             <div className="td-choices">
               <button type="button" className="td-btn" onClick={guard(() => choose('truth'))}>
                 진실
@@ -150,7 +150,7 @@ export function TruthdareGame({
 
         {(phase === 'card' || phase === 'done') && (
           <>
-            <div className="td-turn">👉 {pieceLabel(order[selected])} 차례예요</div>
+            <div className="td-turn">{pieceLabel(order[selected])} 차례</div>
             <div className="td-kind">{kind === 'truth' ? '진실' : '미션'}</div>
             <div className="td-card">{cardsOf(kind)[card]}</div>
             <button
@@ -162,14 +162,14 @@ export function TruthdareGame({
               카드 바꾸기
             </button>
             <button type="button" className="td-btn" disabled={phase === 'done'} onClick={guard(done)}>
-              완료했어요
+              완료
             </button>
           </>
         )}
 
         {phase === 'done' && (
           <div className="td-overlay" role="status">
-            {pieceLabel(order[selected])} 걸렸다!
+            {pieceLabel(order[selected])} 걸림
           </div>
         )}
       </div>

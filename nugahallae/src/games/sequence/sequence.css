@@ -1,0 +1,22 @@
+.sequence-pads {
+  width: 100%;
+  max-width: 300px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.sequence-pad {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  opacity: 0.3;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 누를 차례일 때는 조금 더 또렷하게 */
+.sequence-live .sequence-pad { opacity: 0.45; }
+.sequence-pad.sequence-lit {
+  opacity: 1;
+  transform: scale(1.04);
+}

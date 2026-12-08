@@ -6,13 +6,20 @@ export interface GameProps {
   onFinish: (loser: Piece) => void
 }
 
+/** 홈 화면 분류 */
+export type GameCategory = '운' | '순발력' | '감각' | '두뇌' | '눈치' | '말하기'
+
+export const GAME_CATEGORIES: readonly GameCategory[] = ['운', '순발력', '감각', '두뇌', '눈치', '말하기']
+
 export interface GameDefinition {
   id: string
   icon: string
   title: string
   summary: string
   rule: string
-  /** 홈 카드 아이콘 타일 배경색 (없으면 연회색) */
+  /** 홈 화면 분류 칩 */
+  category?: GameCategory
+  /** (쓰지 않음) 예전 홈 카드 아이콘 배경색 */
   tint?: string
   badge?: '인기' | 'NEW'
   /** 홈 목록 순서: 작은 수가 먼저. 없으면 뒤쪽에 id 알파벳순 */

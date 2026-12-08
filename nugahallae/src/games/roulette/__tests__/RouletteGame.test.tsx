@@ -17,7 +17,7 @@ afterEach(() => vi.useRealTimers())
 
 test('규칙 문구와 남은 말 수가 보인다', () => {
   render(<RouletteGame order={order} onFinish={() => {}} />)
-  expect(screen.getByText('걸리면 통과! 마지막까지 남으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('걸리면 통과 끝까지 남으면 벌칙')).toBeTruthy()
   expect(screen.getByText('남은 동물 3개')).toBeTruthy()
   expect(screen.getByRole('button', { name: '돌리기' })).toBeTruthy()
 })
@@ -54,12 +54,12 @@ test('3명이면 통과 2번 후 onFinish가 남은 말로 1번 호출된다', (
   render(<RouletteGame order={order} onFinish={onFinish} rng={() => 0.1} />)
   fireEvent.click(screen.getByRole('button', { name: '돌리기' }))
   act(() => { vi.advanceTimersByTime(4500) })
-  expect(screen.getByText(/통과!$/)).toBeTruthy()
+  expect(screen.getByText(/통과$/)).toBeTruthy()
   act(() => { vi.advanceTimersByTime(1200) })
   expect(haptic).toHaveBeenCalledTimes(1)
   fireEvent.click(screen.getByRole('button', { name: '돌리기' }))
   act(() => { vi.advanceTimersByTime(7000) })
-  expect(screen.getByText(/통과!$/)).toBeTruthy() // 마지막 스핀은 1200ms 대기 없이 바로
+  expect(screen.getByText(/통과$/)).toBeTruthy() // 마지막 스핀은 1200ms 대기 없이 바로
   act(() => { vi.advanceTimersByTime(END_EFFECT_MS - 1) })
   expect(onFinish).not.toHaveBeenCalled()
   act(() => { vi.advanceTimersByTime(1) })

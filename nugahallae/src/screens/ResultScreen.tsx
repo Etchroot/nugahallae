@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { BottomCTA, Button } from '@toss/tds-mobile'
-import { pieceLabel } from '../domain/pieces'
 import type { Piece } from '../domain/pieces'
 import { haptic } from '../platform/sdk'
 import { playResult } from '../platform/sound'
@@ -21,11 +20,13 @@ export function ResultScreen({ loser, onAgain, onOtherGame }: Props) {
 
   return (
     <div className="rs-root">
-      <div className="rs-flash" style={{ background: loser.color }} aria-hidden="true" />
-      <div className="rs-emoji" aria-hidden="true">
-        {loser.emoji}
+      <div className="rs-tile" style={{ background: loser.color }} aria-hidden="true">
+        <span className="rs-emoji">{loser.emoji}</span>
       </div>
-      <div className="rs-loser">{pieceLabel(loser)} 걸렸다!</div>
+      <p className="rs-sub">벌칙 확정</p>
+      <div className="rs-loser">
+        {loser.colorName} {loser.animalName}
+      </div>
       <BottomCTA.Double
         fixed
         leftButton={

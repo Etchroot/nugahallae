@@ -16,7 +16,7 @@ import type { OrderRecord } from './logic'
 import '../shared/record.css'
 import './order.css'
 
-const RULE = '1부터 16까지 순서대로! 가장 느리면 벌칙'
+const RULE = '1부터 16까지 순서대로\n가장 느리면 벌칙'
 
 type Phase = 'ready' | 'count' | 'play' | 'done'
 
@@ -176,7 +176,7 @@ export function OrderGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage">
         {phase === 'count' && <div className="og-count">{cd}</div>}
         {phase === 'play' && (
@@ -213,7 +213,7 @@ export function OrderGame({
         )}
         {(phase === 'ready' || phase === 'done') && (
           <div className="og-rec">
-            {lastRec ? recordText(lastRec) : retry ? '다시 해 주세요' : ' '}
+            {lastRec ? recordText(lastRec) : retry ? '다시 하기' : ' '}
           </div>
         )}
       </div>

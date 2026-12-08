@@ -38,7 +38,7 @@ export function ThirtyOneGame({ order, onFinish }: GameProps) {
       const loser = next.loser
       void haptic('error')
       playSfx('loseSting')
-      setOverlay(`${pieceLabel(loser)} 31을 불렀어요`)
+      setOverlay(`${pieceLabel(loser)} 31 벌칙`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     } else {
       void haptic('tap')
@@ -54,8 +54,8 @@ export function ThirtyOneGame({ order, onFinish }: GameProps) {
   const over = state.phase === 'lost'
   return (
     <div className="to-root">
-      <div className="to-bar">1~3개씩 이어 세기! 31을 부르면 벌칙</div>
-      <div className="to-turn">👉 {pieceLabel(currentPlayer(state, order))} 차례예요</div>
+      <div className="to-bar">{'1~3개씩 이어 부르기\n31을 부르면 벌칙'}</div>
+      <div className="to-turn">{pieceLabel(currentPlayer(state, order))} 차례</div>
       <div className="to-now">지금까지 {state.n}</div>
       <div className="to-track" aria-hidden="true">
         {Array.from({ length: LIMIT }, (_, i) => (
@@ -89,7 +89,7 @@ export function ThirtyOneGame({ order, onFinish }: GameProps) {
             )
           })}
         </div>
-        <p className="to-last">{last ?? '숫자를 이어서 불러요'}</p>
+        <p className="to-last">{last ?? '숫자 이어 부르기'}</p>
         {overlay && (
           <div className="to-overlay" role="status">
             {overlay}

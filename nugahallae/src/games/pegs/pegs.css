@@ -1,0 +1,51 @@
+.pegs-board {
+  width: 100%;
+  max-width: 350px;
+}
+.pegs-starts {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.pegs-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 2px var(--pl-primary);
+  color: var(--pl-primary);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pegs-start:active { background: var(--pl-rule-bg); }
+.pegs-start:disabled {
+  box-shadow: inset 0 0 0 2px var(--pl-line);
+  color: var(--pl-disabled-text);
+}
+.pegs-svg {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+.pegs-pin { fill: var(--pl-text-3); }
+.pegs-bin {
+  fill: var(--pl-surface);
+  stroke: var(--pl-line);
+  stroke-width: 2;
+}
+.pegs-bin.pegs-bin-hit { stroke: var(--pl-primary); }
+.pegs-score {
+  fill: var(--pl-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+/* 한 줄(0.15초)마다 다음 자리로 곧게 움직인다 */
+.pegs-ball { transition: transform 0.15s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .pegs-ball { transition: none; }
+}

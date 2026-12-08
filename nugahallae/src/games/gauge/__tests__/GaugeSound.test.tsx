@@ -30,7 +30,7 @@ const play = (ms: number) => {
     advance(16)
   }
   expect(playSfx).not.toHaveBeenCalled()
-  fireEvent.pointerDown(screen.getByRole('button', { name: '멈춰!' }))
+  fireEvent.pointerDown(screen.getByRole('button', { name: '멈춤' }))
   const atStop = vi.mocked(playSfx).mock.calls.map((c) => [...c])
   vi.mocked(playSfx).mockClear()
   return atStop

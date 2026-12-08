@@ -74,9 +74,9 @@ const pctAt = (i: number) => {
 
 test('규칙 띠·차례·시작 안내가 보인다', () => {
   mount()
-  expect(screen.getByText('벽에 닿으면 끝! 가장 짧게 가면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
-  expect(screen.getByText('시작 원에 손가락을 올리고 따라가요')).toBeTruthy()
+  expect(screen.getByText('벽에 닿으면 끝 가장 짧게 가면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText('시작 원에서 손가락으로 따라가기')).toBeTruthy()
 })
 
 test('시작 원 밖에서 누르면 시작되지 않는다', () => {
@@ -169,7 +169,7 @@ test('모두 끝나면 순위, 가장 짧게 간 사람이 벌칙 → onFinish 1
   const onFinish = mount()
   failByRelease(5)
   next()
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   failByRelease(2)
   next()
   failByRelease(7)
@@ -178,7 +178,7 @@ test('모두 끝나면 순위, 가장 짧게 간 사람이 벌칙 → onFinish 1
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].className).toContain('rg-lose')
-  expect(screen.getByText(`${pieceLabel(order[1])} ${pctAt(2)}%에서 멈췄어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} ${pctAt(2)}%에서 멈춤`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(RECORD_END_MS - 1)
@@ -199,7 +199,7 @@ test('모두 완주하면 가장 느린 사람이 꼴찌', () => {
   clock += 3000
   trace(path.length - 1)
   next()
-  expect(screen.getByText(/가장 느렸어요$/)).toBeTruthy()
+  expect(screen.getByText(/가장 느림$/)).toBeTruthy()
   advance(RECORD_END_MS)
   expect(onFinish).toHaveBeenCalledWith(drawPieces(2, () => 0.5)[1])
 })
@@ -209,10 +209,10 @@ test('실패 직후(100ms 안) 다음 사람 연타는 건너뛰지 않는다', 
   failByRelease(2)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
 test('진행 중·연출 중 언마운트 → onFinish 미호출', () => {

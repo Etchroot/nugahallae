@@ -15,9 +15,9 @@ export function isFoul(v: number): boolean {
 }
 
 export function recordText(v: number): string {
-  return isFoul(v) ? '부정출발 🚫' : `${v} ms`
+  return isFoul(v) ? '부정출발' : `${v} ms`
 }
 
 export function whyText(v: number): string {
-  return isFoul(v) ? '부정출발로 탈락했어요 🚫' : `${v}ms로 제일 느렸어요 🐢`
+  return isFoul(v) ? '부정출발' : `${v}ms로 가장 느림`
 }

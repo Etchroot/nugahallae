@@ -75,7 +75,7 @@ export function TopicBombGame({
       playSfx('boom')
       const loser = next.loserIdx === null ? null : order[next.loserIdx]
       if (loser) {
-        setOverlay(`${pieceLabel(loser)} 폭탄이 터졌어요`)
+        setOverlay(`${pieceLabel(loser)} 펑`)
         timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
       }
       return
@@ -140,7 +140,7 @@ export function TopicBombGame({
 
   return (
     <div className="tb-root">
-      <div className="tb-bar">주제에 맞는 말을 하고 넘기기! 터지면 벌칙</div>
+      <div className="tb-bar">{'주제에 맞는 말 하고 넘기기\n터지면 벌칙'}</div>
       <div className="tb-topic-box">
         <span className="tb-topic-label">주제</span>
         <strong className="tb-topic" data-testid="tb-topic">
@@ -148,9 +148,9 @@ export function TopicBombGame({
         </strong>
       </div>
       {idle ? (
-        <p className="tb-turn">시작하면 {pieceLabel(order[0])}부터 폭탄을 받아요</p>
+        <p className="tb-turn">{pieceLabel(order[0])}부터 시작</p>
       ) : (
-        <p className="tb-turn">👉 {pieceLabel(holder)} 차례예요</p>
+        <p className="tb-turn">{pieceLabel(holder)} 차례</p>
       )}
       <div className="tb-stage">
         <div
@@ -168,7 +168,7 @@ export function TopicBombGame({
         )}
       </div>
       <p className="tb-hint">
-        {idle ? '주제는 시작 전에만 바꿀 수 있어요' : '이미 나온 말은 안 돼요. 언제 터질지 아무도 몰라요'}
+        {idle ? '주제는 시작 전에만 변경' : '이미 나온 말 금지\n터지는 때는 무작위'}
       </p>
       {idle ? (
         <div className="tb-actions">
@@ -178,7 +178,7 @@ export function TopicBombGame({
             </button>
           )}
           <button type="button" className="tb-pass tb-start" onClick={guard(begin)}>
-            시작하기
+            시작
           </button>
         </div>
       ) : (

@@ -22,10 +22,10 @@ type PadState = 'idle' | 'wait' | 'go' | 'done' | 'foul'
 
 const PAD_TEXT: Record<PadState, string> = {
   idle: '탭해서 준비',
-  wait: '초록색이 되면 탭!',
-  go: '지금!!',
+  wait: '초록색이 되면 누르기',
+  go: '지금',
   done: '',
-  foul: '부정출발! 🚫',
+  foul: '부정출발',
 }
 
 export function ReactionGame({
@@ -114,7 +114,7 @@ export function ReactionGame({
   if (ranked) {
     return (
       <div className="rg-root">
-        <div className="rg-bar">초록색이 되면 탭! 가장 느리면 벌칙</div>
+        <div className="rg-bar">{'초록색이 되면 누르기\n가장 느리면 벌칙'}</div>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r.v) }))} />
         {overlay && (
           <div className="rg-overlay" role="status">
@@ -127,8 +127,8 @@ export function ReactionGame({
 
   return (
     <div className="rg-root">
-      <div className="rg-bar">초록색이 되면 탭! 가장 느리면 벌칙</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-bar">{'초록색이 되면 누르기\n가장 느리면 벌칙'}</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage">
         <button
           type="button"

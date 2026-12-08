@@ -40,7 +40,7 @@ export function TimerGame({
     rng,
     score: (r) => r.d,
     worse: 'higher',
-    why: (r) => `목표에서 ${r.d.toFixed(2)}초 벗어났어요`,
+    why: (r) => `목표에서 ${r.d.toFixed(2)}초 벗어남`,
   })
 
   const stopTick = () => {
@@ -98,7 +98,7 @@ export function TimerGame({
   if (ranked) {
     return (
       <div className="rg-root">
-        <div className="rg-bar">목표 시간에 가장 먼 사람이 벌칙</div>
+        <div className="rg-bar">목표에서 가장 멀면 벌칙</div>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
         {overlay && (
           <div className="rg-overlay" role="status">
@@ -111,8 +111,8 @@ export function TimerGame({
 
   return (
     <div className="rg-root">
-      <div className="rg-bar">목표 시간에 가장 먼 사람이 벌칙</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-bar">목표에서 가장 멀면 벌칙</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage">
         <div className="tm-target">
           목표 <b>{target.toFixed(1)}초</b>
@@ -145,7 +145,7 @@ export function TimerGame({
             }}
             onContextMenu={(e) => e.preventDefault()}
           >
-            멈춰!
+            멈춤
           </button>
         )}
         {phase === 'stopped' && (

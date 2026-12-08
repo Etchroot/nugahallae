@@ -8,8 +8,8 @@ vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 vi.mock('../../../platform/sound', () => ({ playSfx: vi.fn() }))
 
 const order = drawPieces(3, () => 0.5)
-const pumpBtn = () => screen.getByRole('button', { name: /펌프!/ })
-const passBtn = () => screen.getByRole('button', { name: '다음 사람에게 넘기기' })
+const pumpBtn = () => screen.getByRole('button', { name: /펌프/ })
+const passBtn = () => screen.getByRole('button', { name: '넘기기' })
 
 beforeEach(() => {
   vi.useFakeTimers()

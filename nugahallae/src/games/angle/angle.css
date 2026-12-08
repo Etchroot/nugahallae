@@ -1,0 +1,16 @@
+.angle-dial {
+  flex: none;
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  touch-action: none;
+  cursor: grab;
+}
+.angle-arc { fill: var(--pl-surface); stroke: var(--pl-line); stroke-width: 3; }
+.angle-floor { stroke: var(--pl-line); stroke-width: 3; stroke-linecap: round; }
+.angle-zero { stroke: var(--pl-text); stroke-width: 4; stroke-linecap: round; }
+.angle-needle { stroke-width: 6; stroke-linecap: round; pointer-events: none; }
+.angle-knob { stroke: var(--pl-surface); stroke-width: 3; pointer-events: none; }
+.angle-answer { stroke: var(--pl-primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 9; pointer-events: none; }
+.angle-pivot { fill: var(--pl-text); pointer-events: none; }
+.angle-idle { opacity: 0.35; }

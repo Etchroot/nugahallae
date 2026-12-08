@@ -1,0 +1,53 @@
+.math-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.math-input {
+  min-width: 96px;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--pl-surface-2);
+  color: var(--pl-primary);
+  line-height: 40px;
+  text-align: center;
+}
+.math-pad {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.math-key {
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.math-key:active { background: var(--pl-surface-2); }
+.math-key.math-sub {
+  color: var(--pl-text-2);
+  font-size: 17px;
+}
+.math-key.math-ok {
+  background: var(--pl-primary);
+  box-shadow: none;
+  color: #fff;
+  font-size: 18px;
+}

@@ -60,5 +60,5 @@ test('오차는 소수 1자리 반올림, 기록·문구', () => {
   const r = makeRecord(p, 7.26, 6)
   expect(r.err).toBe(1.3)
   expect(recordText(r)).toBe('7.3cm (±1.3cm)')
-  expect(whyText(r)).toBe('1.3cm 차이 났어요')
+  expect(whyText(r)).toBe('1.3cm 차이')
 })

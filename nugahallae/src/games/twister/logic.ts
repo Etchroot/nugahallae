@@ -42,5 +42,5 @@ export function recordText(r: TwisterRecord): string {
 }
 
 export function whyText(r: TwisterRecord): string {
-  return r.ok ? `${r.timeSec.toFixed(2)}초로 가장 느렸어요` : '틀렸어요'
+  return r.ok ? `${r.timeSec.toFixed(2)}초로 가장 느림` : '틀림'
 }

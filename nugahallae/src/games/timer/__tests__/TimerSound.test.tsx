@@ -31,7 +31,7 @@ const play = (ms: number) => {
   }
   expect(vi.mocked(playSfx).mock.calls).toEqual([['goBeep']])
   vi.mocked(playSfx).mockClear()
-  fireEvent.pointerDown(screen.getByRole('button', { name: '멈춰!' }))
+  fireEvent.pointerDown(screen.getByRole('button', { name: '멈춤' }))
   const atStop = vi.mocked(playSfx).mock.calls.map((c) => [...c])
   vi.mocked(playSfx).mockClear()
   return atStop

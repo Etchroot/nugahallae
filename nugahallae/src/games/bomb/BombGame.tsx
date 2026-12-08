@@ -77,7 +77,7 @@ export function BombGame({
       playSfx('boom')
       const loser = next.loser
       if (loser) {
-        setOverlay(`${pieceLabel(loser)} 펑!`)
+        setOverlay(`${pieceLabel(loser)} 펑`)
         timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
       }
       return
@@ -115,8 +115,8 @@ export function BombGame({
 
   return (
     <div className="bm-root">
-      <div className="bm-bar">7번 탭해서 넘기기! 손에서 터지면 벌칙</div>
-      <div className="bm-turn">👉 {pieceLabel(holder)} 차례예요</div>
+      <div className="bm-bar">{'7번 탭해서 넘기기\n손에서 터지면 벌칙'}</div>
+      <div className="bm-turn">{pieceLabel(holder)} 차례</div>
       <div className="bm-stage">
         <div
           key={passKey}
@@ -132,7 +132,7 @@ export function BombGame({
           </div>
         )}
       </div>
-      <p className="bm-hint">언제 터질지 아무도 몰라요</p>
+      <p className="bm-hint">언제 터질지 모름</p>
       {state.phase === 'idle' ? (
         <button type="button" className="bm-tap bm-start" onClick={light}>
           불 붙이기
@@ -151,7 +151,7 @@ export function BombGame({
           }}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {`탭탭! 넘기기 (${state.taps}/${NEED})`}
+          {`넘기기 (${state.taps}/${NEED})`}
         </button>
       )}
     </div>

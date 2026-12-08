@@ -42,19 +42,19 @@ const click = (name: string | RegExp) => {
   clock += 500
   fireEvent.click(screen.getByRole('button', { name }))
 }
-/** 시작 → ms 후 다 읽었어요 → 판정 */
-const play = (ms: number, verdict: '성공' | '틀렸어요') => {
+/** 시작 → ms 후 다 읽음 → 판정 */
+const play = (ms: number, verdict: '성공' | '실패') => {
   click('시작')
   clock += ms
-  fireEvent.click(screen.getByRole('button', { name: '다 읽었어요' }))
+  fireEvent.click(screen.getByRole('button', { name: '다 읽음' }))
   click(verdict)
 }
 const next = () => click(/^(다음 사람|결과 보기)$/)
 
 test('규칙 띠·차례·문장이 처음부터 보인다', () => {
   mount()
-  expect(screen.getByText('틀리면 가장 나쁨! 모두 맞히면 가장 느린 사람이 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('틀리면 벌칙 모두 맞히면 느린 사람 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByText(SENTENCE)).toBeTruthy()
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
@@ -66,29 +66,29 @@ test('모두 같은 문장(다음 사람도 그대로)', () => {
   expect(screen.getByText(SENTENCE)).toBeTruthy()
 })
 
-test('시간은 시작 탭부터 다 읽었어요 탭까지(주입 now)', () => {
+test('시간은 시작 탭부터 다 읽음 탭까지(주입 now)', () => {
   mount()
   click('시작')
   clock += 4230
-  fireEvent.click(screen.getByRole('button', { name: '다 읽었어요' }))
-  expect(screen.getByText('맞았는지는 함께 있는 사람들이 판정해요')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '다 읽음' }))
+  expect(screen.getByText('다른 사람들이 판정')).toBeTruthy()
   click('성공')
   expect(screen.getByText('4.23초')).toBeTruthy()
 })
 
-test('틀렸어요를 누르면 기록은 틀림', () => {
+test('실패를 누르면 기록은 틀림', () => {
   mount()
-  play(2000, '틀렸어요')
+  play(2000, '실패')
   expect(screen.getByText('틀림')).toBeTruthy()
 })
 
-test('판정 연타: 다 읽었어요 직후의 더블탭은 판정으로 새지 않는다', () => {
+test('판정 연타: 다 읽음 직후의 더블탭은 판정으로 새지 않는다', () => {
   mount()
   click('시작')
   clock += 3000
-  fireEvent.click(screen.getByRole('button', { name: '다 읽었어요' }))
+  fireEvent.click(screen.getByRole('button', { name: '다 읽음' }))
   clock += 100
-  fireEvent.click(screen.getByRole('button', { name: '틀렸어요' }))
+  fireEvent.click(screen.getByRole('button', { name: '실패' }))
   expect(screen.getByRole('button', { name: '성공' })).toBeTruthy() // 아직 판정 화면
   click('성공')
   expect(screen.getByText('3.00초')).toBeTruthy()
@@ -98,7 +98,7 @@ test('판정 후 다음 버튼 연타는 한 번만 처리', () => {
   mount()
   click('시작')
   clock += 2000
-  fireEvent.click(screen.getByRole('button', { name: '다 읽었어요' }))
+  fireEvent.click(screen.getByRole('button', { name: '다 읽음' }))
   click('성공')
   const btn = screen.getByRole('button', { name: '다음 사람' })
   clock += 500
@@ -106,11 +106,11 @@ test('판정 후 다음 버튼 연타는 한 번만 처리', () => {
   clock += 50
   const again = screen.queryByRole('button', { name: /^(다음 사람|결과 보기)$/ })
   if (again) fireEvent.click(again)
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
 
-test('백그라운드로 가면 그 시도는 무효 + 다시 해 주세요(같은 사람)', () => {
+test('백그라운드로 가면 그 시도는 무효 + 다시 하기(같은 사람)', () => {
   mount()
   click('시작')
   clock += 1000
@@ -119,13 +119,13 @@ test('백그라운드로 가면 그 시도는 무효 + 다시 해 주세요(같�
     document.dispatchEvent(new Event('visibilitychange'))
   })
   setVisibility('visible')
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   // 다시 시작하면 새 시간으로 잰다
   click('시작')
   clock += 2500
-  fireEvent.click(screen.getByRole('button', { name: '다 읽었어요' }))
+  fireEvent.click(screen.getByRole('button', { name: '다 읽음' }))
   click('성공')
   expect(screen.getByText('2.50초')).toBeTruthy()
 })
@@ -134,11 +134,11 @@ test('틀린 사람이 가장 나쁨: onFinish 1회, 연출 문구, 햅틱 error
   const { onFinish } = mount()
   play(9000, '성공')
   next()
-  play(2000, '틀렸어요')
+  play(2000, '실패')
   next()
   play(3000, '성공')
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 틀렸어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 틀림`)).toBeTruthy()
   expect(vi.mocked(haptic).mock.calls.filter((c) => c[0] === 'error')).toHaveLength(1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(RECORD_END_MS)
@@ -156,16 +156,16 @@ test('모두 맞히면 가장 느린 사람', () => {
   next()
   play(3000, '성공')
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 7.50초로 가장 느렸어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 7.50초로 가장 느림`)).toBeTruthy()
   advance(RECORD_END_MS)
   expect(onFinish).toHaveBeenCalledWith(order[1])
 })
 
 test('틀린 사람이 둘이면 동점자 중 랜덤', () => {
   const { onFinish } = mount()
-  play(4000, '틀렸어요')
+  play(4000, '실패')
   next()
-  play(2000, '틀렸어요')
+  play(2000, '실패')
   next()
   play(3000, '성공')
   next()

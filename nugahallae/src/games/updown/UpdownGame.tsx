@@ -69,7 +69,7 @@ export function UpdownGame({
       const loser = r.state.loser
       void haptic('error')
       playSfx('boom')
-      setOverlay(`${pieceLabel(loser)} 펑!`)
+      setOverlay(`${pieceLabel(loser)} 펑`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     }
   }
@@ -80,8 +80,8 @@ export function UpdownGame({
 
   return (
     <div className="ud-root">
-      <div className="ud-bar">폭탄 숫자를 부르면 벌칙! 범위 안에서 골라요</div>
-      <div className="ud-turn">👉 {pieceLabel(holder)} 차례예요</div>
+      <div className="ud-bar">{'범위 안에서 숫자 고르기\n폭탄 숫자를 부르면 벌칙'}</div>
+      <div className="ud-turn">{pieceLabel(holder)} 차례</div>
       <div className="ud-range">{boom ? `💥 ${last?.n}` : `${state.lo} ~ ${state.hi}`}</div>
       <div className="ud-hint" role="status">
         {state.hint === 'up' && (
@@ -132,7 +132,7 @@ export function UpdownGame({
           </button>
         </div>
         <p className="ud-error" role="alert">
-          {error ? `${state.lo}~${state.hi} 사이 숫자를 입력해요` : ''}
+          {error ? `${state.lo}~${state.hi} 사이 숫자 입력` : ''}
         </p>
       </form>
     </div>

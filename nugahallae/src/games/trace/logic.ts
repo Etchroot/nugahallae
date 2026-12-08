@@ -223,5 +223,5 @@ export function recordText(r: TraceRecord): string {
 }
 
 export function whyText(r: TraceRecord): string {
-  return r.timeSec !== null ? '가장 느렸어요' : `${Math.round(r.progress * 100)}%에서 멈췄어요`
+  return r.timeSec !== null ? '가장 느림' : `${Math.round(r.progress * 100)}%에서 멈춤`
 }

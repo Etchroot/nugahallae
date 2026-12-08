@@ -25,7 +25,7 @@ function renderResult() {
 
 test('벌칙자를 기다림 없이 바로 보여 준다', () => {
   renderResult()
-  expect(screen.getByText('🦊 주황 여우 걸렸다!')).toBeInTheDocument()
+  expect(screen.getByText('주황 여우')).toBeInTheDocument()
   expect(screen.queryByText('두구두구…')).not.toBeInTheDocument()
 })
 

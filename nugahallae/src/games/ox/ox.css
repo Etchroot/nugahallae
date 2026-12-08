@@ -1,0 +1,10 @@
+.ox-card {
+  min-height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* 공용 보기 버튼보다 크게: 같은 클래스를 겹쳐 우선순위를 올린다 */
+.ox-btn.ox-btn { min-height: 104px; font-size: 48px; line-height: 1; }
+.ox-o.ox-o { color: var(--pl-primary); }
+.ox-x.ox-x { color: var(--pl-danger-text); }

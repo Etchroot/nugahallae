@@ -1,0 +1,53 @@
+.mugunghwa-tagger {
+  width: 100%;
+  max-width: 388px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 2px var(--pl-line);
+}
+.mugunghwa-tagger.mugunghwa-warn { background: var(--pl-basket-fill); box-shadow: inset 0 0 0 2px var(--pl-warn); }
+.mugunghwa-tagger.mugunghwa-look { background: var(--pl-danger-fill); box-shadow: none; }
+.mugunghwa-face { flex: none; width: 56px; height: 56px; }
+.mugunghwa-head { fill: var(--pl-basket-fill); stroke: var(--pl-text-2); stroke-width: 2; }
+.mugunghwa-eye { fill: var(--pl-surface); stroke: var(--pl-text); stroke-width: 2; }
+.mugunghwa-pupil { fill: var(--pl-text); }
+.mugunghwa-lid { fill: none; stroke: var(--pl-text); stroke-width: 3; stroke-linecap: round; }
+.mugunghwa-say { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.mugunghwa-look .mugunghwa-say { color: #fff; }
+.mugunghwa-warn .mugunghwa-say { color: var(--pl-warn-text); }
+.mugunghwa-lanes {
+  width: 100%;
+  max-width: 388px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mugunghwa-lane { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.mugunghwa-who { flex: none; width: 24px; font-size: 18px; line-height: 1; text-align: center; }
+.mugunghwa-track {
+  flex: 1;
+  min-width: 0;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--pl-surface-2);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  overflow: hidden;
+}
+.mugunghwa-fill { display: block; height: 100%; border-radius: 6px; }
+.mugunghwa-steps {
+  flex: none;
+  width: 36px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pl-text-2);
+  text-align: right;
+}

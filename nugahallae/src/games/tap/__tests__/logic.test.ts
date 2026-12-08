@@ -41,5 +41,5 @@ test('단계는 순서대로만 진행(중복 시작·건너뛰기 무시)', () 
 
 test('기록·연출 문구', () => {
   expect(recordText(23)).toBe('23회')
-  expect(whyText(7)).toBe('5초 동안 7번밖에 못 눌렀어요 🐌')
+  expect(whyText(7)).toBe('5초 동안 7번만 누름')
 })

@@ -39,8 +39,8 @@ describe('collectDefinitions', () => {
 })
 
 describe('registry', () => {
-  test('게임 30종이 모두 자동 등록되고 홈 목록은 돌림판부터 시작한다', () => {
-    expect(GAMES).toHaveLength(30)
+  test('게임 100종이 모두 자동 등록되고 홈 목록은 돌림판부터 시작한다', () => {
+    expect(GAMES).toHaveLength(100)
     expect(GAMES.slice(0, 4).map((g) => g.id)).toEqual(['roulette', 'pour', 'ladder', 'croc'])
   })
   test('id가 중복되지 않는다', () => {
@@ -54,7 +54,8 @@ describe('registry', () => {
       expect(g.title, g.id).toBeTruthy()
       expect(g.summary, g.id).toBeTruthy()
       expect(g.rule, g.id).toBeTruthy()
-      expect(g.tint, g.id).toBeTruthy()
+      expect(g.category, g.id).toBeTruthy()
+      expect([...g.icon].length, g.id).toBeLessThanOrEqual(4)
       expect(g.Component, g.id).toBeTruthy()
       expect(g.summary.length, g.id).toBeLessThanOrEqual(30)
     }

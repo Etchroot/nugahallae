@@ -38,5 +38,5 @@ export function recordText(r: OrderRecord): string {
 }
 
 export function whyText(r: OrderRecord): string {
-  return `${secText(r.ms)}로 가장 느렸어요`
+  return `${secText(r.ms)}, 가장 느림`
 }

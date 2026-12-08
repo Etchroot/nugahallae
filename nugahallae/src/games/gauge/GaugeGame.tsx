@@ -17,7 +17,7 @@ import './gauge.css'
 const TICK_MS = 16
 /** 시작 탭의 더블탭이 곧바로 멈춤으로 처리되지 않게 하는 잠금(900ms 왕복이라 400ms 가드는 너무 길다) */
 export const STOP_LOCK_MS = 180
-const RULE = '정중앙에서 멈추기! 가장 멀면 벌칙'
+const RULE = '정중앙에서 멈추기\n가장 멀면 벌칙'
 
 type Phase = 'ready' | 'running' | 'stopped'
 
@@ -135,7 +135,7 @@ export function GaugeGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage">
         <div className="gg-track" aria-hidden="true">
           <div className="gg-zone" data-testid="gauge-zone" />
@@ -146,7 +146,7 @@ export function GaugeGame({
           />
         </div>
         <div className="gg-rec">
-          {lastRec ? recordText(lastRec) : retry ? '다시 해 주세요' : ' '}
+          {lastRec ? recordText(lastRec) : retry ? '다시 하기' : ' '}
         </div>
       </div>
       <div className="rg-after">
@@ -169,7 +169,7 @@ export function GaugeGame({
             }}
             onContextMenu={(e) => e.preventDefault()}
           >
-            멈춰!
+            멈춤
           </button>
         )}
         {phase === 'stopped' && <NextButton key="next" last={isLast} onNext={guard(next)} />}

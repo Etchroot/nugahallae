@@ -22,7 +22,7 @@ import './trace.css'
 
 type Phase = 'ready' | 'drawing' | 'done'
 
-const RULE = '벽에 닿으면 끝! 가장 짧게 가면 벌칙'
+const RULE = '벽에 닿으면 끝\n가장 짧게 가면 벌칙'
 
 const toPoints = (pts: Point[]) => pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
 
@@ -218,11 +218,11 @@ export function TraceGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage tr-stage">
         <div className="tr-hint">
-          {phase === 'ready' && '시작 원에 손가락을 올리고 따라가요'}
-          {phase === 'drawing' && '벽에 닿지 않게 쭉 따라가요'}
+          {phase === 'ready' && '시작 원에서 손가락으로 따라가기'}
+          {phase === 'drawing' && '벽에 닿지 않게 따라가기'}
           {phase === 'done' && lastRec ? recordText(lastRec) : null}
           {phase === 'done' && !lastRec ? ' ' : null}
         </div>

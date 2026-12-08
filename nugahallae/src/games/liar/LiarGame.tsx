@@ -158,25 +158,25 @@ export function LiarGame({
 
   return (
     <div className="lr-root">
-      <div className="lr-bar">한 명은 라이어! 투표로 찾아요</div>
+      <div className="lr-bar">{'한 명은 라이어\n투표로 찾기'}</div>
 
       {phase === 'topic' && (
         <div className="lr-body">
           <div className="lr-topic">주제: {setup.topic}</div>
-          <p className="lr-hint">모두 같은 주제예요. 라이어만 제시어를 몰라요</p>
+          <p className="lr-hint">{'모두 같은 주제\n라이어만 제시어 모름'}</p>
           <button type="button" className="lr-btn" onClick={guard(() => go('reveal'))}>
-            제시어 확인 시작
+            제시어 확인
           </button>
         </div>
       )}
 
       {phase === 'reveal' && (
         <div className="lr-body">
-          <div className="lr-turn">👉 {pieceLabel(order[turn])} 차례예요</div>
+          <div className="lr-turn">{pieceLabel(order[turn])} 차례</div>
           <div className="lr-cardwrap">
             {holding && (
               <div className="lr-card" role="status">
-                {isLiar ? '당신이 라이어예요' : `제시어: ${setup.word}`}
+                {isLiar ? '당신은 라이어' : `제시어: ${setup.word}`}
               </div>
             )}
             <button
@@ -210,10 +210,10 @@ export function LiarGame({
               onBlur={release}
               onContextMenu={(e) => e.preventDefault()}
             >
-              꾹 눌러서 확인
+              꾹 눌러 확인
             </button>
           </div>
-          <p className="lr-hint">손을 떼면 바로 가려져요. 다른 사람은 보지 마세요</p>
+          <p className="lr-hint">{'손을 떼면 가려짐\n다른 사람은 화면 보지 않기'}</p>
           <button type="button" className="lr-btn" disabled={!seen} onClick={guard(nextPerson)}>
             다음 사람
           </button>
@@ -226,17 +226,17 @@ export function LiarGame({
           <div className="lr-timer" role="timer">
             {fmt(remaining)}
           </div>
-          <p className="lr-hint">돌아가며 제시어를 설명하고 이야기를 나눠요</p>
+          <p className="lr-hint">돌아가며 제시어 설명하기</p>
           <button type="button" className="lr-btn" onClick={guard(() => go('vote'))}>
-            투표하러 가기
+            투표 시작
           </button>
         </div>
       )}
 
       {phase === 'vote' && (
         <div className="lr-body">
-          <div className="lr-turn">👉 {pieceLabel(order[voteTurn])} 차례예요</div>
-          <p className="lr-hint">라이어로 의심되는 사람을 골라요</p>
+          <div className="lr-turn">{pieceLabel(order[voteTurn])} 차례</div>
+          <p className="lr-hint">라이어 같은 사람 선택</p>
           <div className="lr-grid">
             {order.map((p, i) =>
               i === voteTurn ? null : (
@@ -266,7 +266,7 @@ export function LiarGame({
             투표 완료 {voteTurn}/{order.length}
           </p>
           <button type="button" className="lr-btn" disabled={selected === null} onClick={guard(confirmVote)}>
-            확인했어요
+            확정
           </button>
         </div>
       )}
@@ -275,8 +275,8 @@ export function LiarGame({
         <div className="lr-body">
           <div className="lr-overlay" role="status">
             {result.caught
-              ? `${pieceLabel(order[result.loser])} 라이어였어요`
-              : `${pieceLabel(order[result.loser])} 잘못 지목됐어요`}
+              ? `${pieceLabel(order[result.loser])} 라이어 벌칙`
+              : `${pieceLabel(order[result.loser])} 잘못 지목돼 벌칙`}
           </div>
           <p className="lr-reveal">{`라이어는 ${pieceLabel(order[setup.liar])}, 제시어는 ${setup.word}`}</p>
         </div>

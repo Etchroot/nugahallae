@@ -13,7 +13,7 @@ import type { Deck } from './logic'
 import '../shared/record.css'
 import './never.css'
 
-const RULE = '해 본 사람만 누르기! 손가락 5개를 먼저 접으면 벌칙'
+const RULE = '해 본 사람만 누르기\n손가락 5개 먼저 접으면 벌칙'
 
 export function NeverGame({
   order,
@@ -55,7 +55,7 @@ export function NeverGame({
     const loser = zeros[Math.min(zeros.length - 1, Math.floor(rng() * zeros.length))]
     void haptic('error')
     playSfx('loseSting')
-    setOverlay(`${pieceLabel(order[loser])} 손가락을 다 접었어요`)
+    setOverlay(`${pieceLabel(order[loser])} 손가락 다 접음`)
     endTimer.current = setTimeout(() => onFinishRef.current(order[loser]), END_EFFECT_MS)
   }
 
@@ -104,7 +104,7 @@ export function NeverGame({
             <>
               <span aria-hidden="true">✋ ×{fingers[i]}</span>
               <span className="nv-sr">남은 손가락 {fingers[i]}</span>
-              {folded.includes(i) && <span className="nv-done"> 접었어요</span>}
+              {folded.includes(i) && <span className="nv-done"> 접음</span>}
             </>
           )}
         />

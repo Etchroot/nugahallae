@@ -1,0 +1,32 @@
+.jumprope-scene {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  max-height: 170px;
+}
+.jumprope-track {
+  fill: none;
+  stroke: var(--pl-line);
+  stroke-width: 4;
+}
+.jumprope-zone {
+  fill: none;
+  stroke: var(--pl-primary);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.jumprope-dot { fill: var(--pl-danger); }
+.jumprope-now {
+  fill: var(--pl-text-3);
+  font-size: 17px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.jumprope-now.jumprope-hit { fill: var(--pl-primary); }
+.jumprope-count {
+  fill: var(--pl-text);
+  font-size: 44px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}

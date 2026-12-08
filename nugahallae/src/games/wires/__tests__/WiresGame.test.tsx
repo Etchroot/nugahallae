@@ -25,15 +25,15 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const wires = () => screen.getAllByRole('button', { name: /^전선 \d+번/ })
-const ready = () => fireEvent.click(screen.getByRole('button', { name: '준비됐어요' }))
+const ready = () => fireEvent.click(screen.getByRole('button', { name: '준비 완료' }))
 const mount = (rng = () => 0, onFinish: (p: unknown) => void = () => {}) =>
   render(<WiresGame order={order} onFinish={onFinish} rng={rng} now={now} />)
 
 test('규칙 띠, 차례 문구, 준비 버튼, 전선 수(인원+3)', () => {
   mount()
-  expect(screen.getByText('틀린 전선은 딱 하나! 자르면 펑')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByText('틀린 전선은 하나 자르면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
   expect(wires().length).toBe(6)
 })
 
@@ -59,8 +59,8 @@ test('안전한 전선: 끊어지고 tap 1회, 다음 사람 준비 화면', () 
   fireEvent.click(wires()[1])
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
   expect(wires()[1].hasAttribute('disabled')).toBe(true)
   expect(wires()[1].getAttribute('aria-label')).toContain('끊어짐')
 })
@@ -81,7 +81,7 @@ test('틀린 전선: 오버레이 + error 1회 + 500ms 뒤 onFinish 1회', () =>
   mount(() => 0, onFinish)
   ready()
   fireEvent.click(wires()[0])
-  expect(screen.getByText(`${pieceLabel(order[0])} 펑!`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 펑`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   fireEvent.click(wires()[2]) // 결정 뒤 입력 무시
@@ -100,9 +100,9 @@ test('시간 초과: 8초에 오버레이, 그 사람이 패배', () => {
   mount(() => 0, onFinish)
   ready()
   advance(TURN_MS - 100)
-  expect(screen.queryByText(`${pieceLabel(order[0])} 시간이 다 됐어요`)).toBeNull()
+  expect(screen.queryByText(`${pieceLabel(order[0])} 시간 초과`)).toBeNull()
   advance(100)
-  expect(screen.getByText(`${pieceLabel(order[0])} 시간이 다 됐어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 시간 초과`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledWith('error')
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
@@ -117,7 +117,7 @@ test('타이머가 늦게 돌아도 실제 경과 시간으로 시간 초과 처
     clock += TURN_MS + 3000
     vi.advanceTimersByTime(100)
   })
-  expect(screen.getByText(`${pieceLabel(order[0])} 시간이 다 됐어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 시간 초과`)).toBeTruthy()
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
 })
@@ -130,7 +130,7 @@ test('제한 시간이 지난 뒤의 늦은 클릭은 안전 전선이어도 시
     clock += TURN_MS // 타이머 콜백 없이 시계만 감
   })
   fireEvent.click(wires()[1])
-  expect(screen.getByText(`${pieceLabel(order[0])} 시간이 다 됐어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 시간 초과`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
 })
@@ -151,7 +151,7 @@ test('한 바퀴 돌아 처음 사람에게 차례가 돌아온다', () => {
     fireEvent.click(wires()[i])
     advance(500)
   }
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
 })
 
 test('안전한 전선을 모두 자르면 다음 사람은 틀린 전선만 남는다', () => {
@@ -173,10 +173,10 @@ test('자른 직후 400ms 안의 준비 버튼 탭은 무시된다', () => {
   ready()
   fireEvent.click(wires()[1])
   ready() // 같은 시각 더블탭
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
   advance(400)
   ready()
-  expect(screen.queryByRole('button', { name: '준비됐어요' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '준비 완료' })).toBeNull()
 })
 
 test('앱이 백그라운드로 가면 그 차례는 무효, 같은 사람 준비 화면 + 안내', () => {
@@ -189,13 +189,13 @@ test('앱이 백그라운드로 가면 그 차례는 무효, 같은 사람 준�
     document.dispatchEvent(new Event('visibilitychange'))
   })
   Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   advance(TURN_MS * 2)
   expect(onFinish).not.toHaveBeenCalled()
   advance(400)
   ready()
-  expect(screen.queryByText('다시 해 주세요')).toBeNull()
+  expect(screen.queryByText('다시 하기')).toBeNull()
 })
 
 test('정답 전선은 자르기 전 DOM에 드러나지 않는다', () => {

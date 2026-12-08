@@ -19,8 +19,8 @@ export const EFFECTS: readonly Effect[] = [
   { kind: 'say', text: '좋아하는 음식 하나 말하기' },
   { kind: 'say', text: '모두 박수 세 번' },
   { kind: 'say', text: '오늘 있었던 일 한 가지 말하기' },
-  { kind: 'say', text: '쉬어 가요 (아무 일 없음)' },
-  { kind: 'say', text: '쉬어 가요 (아무 일 없음)' },
+  { kind: 'say', text: '쉬어 가기 (아무 일 없음)' },
+  { kind: 'say', text: '쉬어 가기 (아무 일 없음)' },
   { kind: 'say', text: '옆 사람에게 가볍게 인사하기' },
   { kind: 'say', text: '가장 좋아하는 계절 말하기' },
 ]

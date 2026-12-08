@@ -17,7 +17,7 @@ import type { ColorRecord } from './logic'
 import '../shared/record.css'
 import './color.css'
 
-const RULE = '글자 뜻 말고 색을 골라요! 가장 느리면 벌칙'
+const RULE = '글자 뜻 말고 색 고르기\n가장 느리면 벌칙'
 
 type Phase = 'ready' | 'count' | 'play' | 'done'
 
@@ -182,7 +182,7 @@ export function ColorGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage">
         {phase === 'count' && <div className="cg-count">{cd}</div>}
         {phase === 'play' && (
@@ -229,7 +229,7 @@ export function ColorGame({
         )}
         {(phase === 'ready' || phase === 'done') && (
           <div className="cg-rec">
-            {lastRec ? recordText(lastRec) : retry ? '다시 해 주세요' : ' '}
+            {lastRec ? recordText(lastRec) : retry ? '다시 하기' : ' '}
           </div>
         )}
       </div>

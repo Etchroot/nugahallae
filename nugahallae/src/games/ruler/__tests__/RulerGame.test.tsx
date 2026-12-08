@@ -56,18 +56,18 @@ const playAll = (cms: number[]) => {
 
 test('규칙 띠·차례·목표 안내가 보인다', () => {
   mount()
-  expect(screen.getByText('자 없이 감으로! 가장 많이 틀리면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
-  expect(screen.getByText(`${TARGET}cm를 그어 보세요`)).toBeTruthy()
+  expect(screen.getByText('자 없이 감으로 긋기 가장 많이 틀리면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText(`${TARGET}cm 긋기`)).toBeTruthy()
 })
 
-test('그리는 동안 길이 숫자는 보이지 않고, 그은 뒤에는 기록했어요만 보인다', () => {
+test('그리는 동안 길이 숫자는 보이지 않고, 그은 뒤에는 기록 완료만 보인다', () => {
   mount()
   drag(20, 100, 20 + 4.2 * CM_PX, 100, false)
   expect(document.body.textContent).not.toMatch(/4\.2/)
   expect(document.body.textContent).not.toMatch(/±/)
   fireEvent.pointerUp(area(), { clientX: 20 + 4.2 * CM_PX, clientY: 100, pointerId: 1 })
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
   expect(document.body.textContent).not.toMatch(/4\.2/)
   expect(document.body.textContent).not.toMatch(/±/)
 })
@@ -87,12 +87,12 @@ test('세로 이동은 무시하고 가로 거리만 길이가 된다', () => {
 test('0.5cm 미만은 무시하고 다시 그리게 안내, 같은 사람이 다시', () => {
   mount()
   drag(20, 100, 20 + 0.3 * CM_PX, 100)
-  expect(screen.getByText('조금 더 길게 그어 주세요')).toBeTruthy()
-  expect(screen.queryByText('기록했어요')).toBeNull()
+  expect(screen.getByText('더 길게 긋기')).toBeTruthy()
+  expect(screen.queryByText('기록 완료')).toBeNull()
   expect(screen.queryByRole('button', { name: /다음 사람|결과 보기/ })).toBeNull()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   drawCm(5)
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
 })
 
 test('진행 중 기록 목록에는 기록 완료만, 오차·정답은 마지막까지 비공개', () => {
@@ -110,7 +110,7 @@ test('끝까지: 순위 공개(오차·막대), 가장 틀린 말이 벌칙, onF
   expect(screen.getByText('5.5cm (±0.5cm)')).toBeTruthy()
   expect(screen.getByText('8.0cm (±2.0cm)')).toBeTruthy()
   expect(screen.getByText('6.2cm (±0.2cm)')).toBeTruthy()
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 2.0cm 차이 났어요`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 2.0cm 차이`)
   expect(screen.getByTestId('ruler-result')).toBeTruthy()
   expect(screen.getAllByTestId('ruler-bar')).toHaveLength(3)
   expect(screen.getByTestId('ruler-target-bar')).toBeTruthy()
@@ -133,10 +133,10 @@ test('다음 사람 연타는 한 번만 넘어간다', () => {
   fireEvent.click(btn)
   clock += 10
   fireEvent.click(btn)
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
-test('백그라운드로 가면 그리던 시도는 무효, 다시 해 주세요', () => {
+test('백그라운드로 가면 그리던 시도는 무효, 다시 하기', () => {
   mount()
   drag(20, 100, 20 + 5 * CM_PX, 100, false)
   act(() => {
@@ -145,11 +145,11 @@ test('백그라운드로 가면 그리던 시도는 무효, 다시 해 주세요
   })
   setVisibility('visible')
   fireEvent.pointerUp(area(), { clientX: 20 + 5 * CM_PX, clientY: 100, pointerId: 1 })
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.queryByText('기록했어요')).toBeNull()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.queryByText('기록 완료')).toBeNull()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   drawCm(5)
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
 })
 
 test('결과 연출 중 언마운트하면 onFinish가 호출되지 않는다', () => {
@@ -163,7 +163,7 @@ test('결과 연출 중 언마운트하면 onFinish가 호출되지 않는다', 
 test('동점이면 rng로 고르고 문구에 (동점자 중 랜덤)', () => {
   mount()
   playAll([5, 7, 6]) // 오차 1, 1, 0
-  expect(screen.getByRole('status').textContent).toMatch(/ 1\.0cm 차이 났어요 \(동점자 중 랜덤\)$/)
+  expect(screen.getByRole('status').textContent).toMatch(/ 1\.0cm 차이 \(동점자 중 랜덤\)$/)
 })
 
 const SHAPES = 'line,circle,path,rect,polyline'
@@ -173,13 +173,13 @@ test('손을 떼면 그은 선과 끝점이 화면에서 사라지고, 다음 �
   drag(20, 100, 20 + 4.2 * CM_PX, 100, false)
   expect(area().querySelectorAll('line').length).toBeGreaterThan(0)
   fireEvent.pointerUp(area(), { clientX: 20 + 4.2 * CM_PX, clientY: 100, pointerId: 1 })
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
   expect(area().querySelectorAll(SHAPES)).toHaveLength(0)
   advance(1000)
   expect(area().querySelectorAll(SHAPES)).toHaveLength(0)
   next()
   expect(area().querySelectorAll(SHAPES)).toHaveLength(0)
-  expect(screen.queryByText('기록했어요')).toBeNull()
+  expect(screen.queryByText('기록 완료')).toBeNull()
 })
 
 test('끝나기 전까지 innerHTML 어디에도 길이·오차·±가 새지 않는다', () => {
@@ -194,31 +194,31 @@ test('끝나기 전까지 innerHTML 어디에도 길이·오차·±가 새지 �
   expect(area().innerHTML).toBe('')
 })
 
-test('pointercancel은 기록하지 않고 다시 해 주세요', () => {
+test('pointercancel은 기록하지 않고 다시 하기', () => {
   mount()
   drag(20, 100, 20 + 5 * CM_PX, 100, false)
   fireEvent.pointerCancel(area(), { clientX: 0, clientY: 0, pointerId: 1 })
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.queryByText('기록했어요')).toBeNull()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.queryByText('기록 완료')).toBeNull()
   expect(area().querySelectorAll(SHAPES)).toHaveLength(0)
   expect(screen.queryByRole('button', { name: /다음 사람|결과 보기/ })).toBeNull()
   drawCm(5)
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
 })
 
 test('lostpointercapture도 시도를 무효로 한다', () => {
   mount()
   drag(20, 100, 20 + 5 * CM_PX, 100, false)
   fireEvent.lostPointerCapture(area(), { pointerId: 1 })
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.queryByText('기록했어요')).toBeNull()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.queryByText('기록 완료')).toBeNull()
 })
 
 test('정상 종료 뒤 늦게 오는 lostpointercapture는 기록을 지우지 않는다', () => {
   mount()
   drawCm(5)
   fireEvent.lostPointerCapture(area(), { pointerId: 1 })
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
 })
 
 test('그리는 폭은 SVG 실제 폭(clientWidth)을 따르고, 목표도 그 폭에 맞춘다', () => {
@@ -226,7 +226,7 @@ test('그리는 폭은 SVG 실제 폭(clientWidth)을 따르고, 목표도 그 �
   try {
     render(<RulerGame order={order} onFinish={vi.fn()} rng={() => 0.999999} now={now} />)
     expect(area().getAttribute('viewBox')).toBe('0 0 300 240')
-    expect(screen.getByText('7cm를 그어 보세요')).toBeTruthy()
+    expect(screen.getByText('7cm 긋기')).toBeTruthy()
   } finally {
     spy.mockRestore()
   }
@@ -239,7 +239,7 @@ test('두 번째 손가락은 선을 움직이거나 끝낼 수 없다', () => {
   fireEvent.pointerMove(area(), { clientX: 20 + 5 * CM_PX, clientY: 100, pointerId: 1 })
   fireEvent.pointerMove(area(), { clientX: 300, clientY: 100, pointerId: 2 })
   fireEvent.pointerUp(area(), { clientX: 300, clientY: 100, pointerId: 2 })
-  expect(screen.queryByText('기록했어요')).toBeNull()
+  expect(screen.queryByText('기록 완료')).toBeNull()
   fireEvent.pointerUp(area(), { clientX: 20 + 5 * CM_PX, clientY: 100, pointerId: 1 })
-  expect(screen.getByText('기록했어요')).toBeTruthy()
+  expect(screen.getByText('기록 완료')).toBeTruthy()
 })

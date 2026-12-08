@@ -1,0 +1,49 @@
+.crank-dial {
+  position: relative;
+  width: 100%;
+  max-width: 250px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 2px var(--pl-line);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.crank-dial.crank-on { box-shadow: inset 0 0 0 2px var(--pl-primary); }
+/* 손가락 각도만큼 통째로 도는 층 */
+.crank-spin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.crank-arm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 4px;
+  background: var(--pl-line);
+}
+.crank-knob {
+  position: absolute;
+  left: 86%;
+  top: 50%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pl-primary);
+  transform: translate(-50%, -50%);
+}
+.crank-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pl-text-3);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}

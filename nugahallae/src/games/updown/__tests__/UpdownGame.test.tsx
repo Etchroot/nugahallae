@@ -26,8 +26,8 @@ const submit = (v: string) => {
 
 test('규칙 띠, 차례, 범위, 입력 속성이 보인다', () => {
   render(<UpdownGame order={order} onFinish={() => {}} rng={RNG} />)
-  expect(screen.getByText('폭탄 숫자를 부르면 벌칙! 범위 안에서 골라요')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('범위 안에서 숫자 고르기 폭탄 숫자를 부르면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByText('1 ~ 100')).toBeTruthy()
   expect(input().getAttribute('inputmode')).toBe('numeric')
   expect(input().getAttribute('pattern')).toBe('[0-9]*')
@@ -37,17 +37,17 @@ test('규칙 띠, 차례, 범위, 입력 속성이 보인다', () => {
 test('범위 밖·빈 값은 인라인 안내, 차례 안 넘어감', () => {
   render(<UpdownGame order={order} onFinish={() => {}} rng={RNG} />)
   submit('101')
-  expect(screen.getByText('1~100 사이 숫자를 입력해요')).toBeTruthy()
+  expect(screen.getByText('1~100 사이 숫자 입력')).toBeTruthy()
   submit('')
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
 })
 
 test('입력을 고치면 인라인 안내가 사라진다', () => {
   render(<UpdownGame order={order} onFinish={() => {}} rng={RNG} />)
   submit('101')
-  expect(screen.getByText('1~100 사이 숫자를 입력해요')).toBeTruthy()
+  expect(screen.getByText('1~100 사이 숫자 입력')).toBeTruthy()
   fireEvent.change(input(), { target: { value: '5' } })
-  expect(screen.queryByText('1~100 사이 숫자를 입력해요')).toBeNull()
+  expect(screen.queryByText('1~100 사이 숫자 입력')).toBeNull()
 })
 
 test('UP/DOWN으로 범위가 좁혀지고 기록 칩이 남고 입력이 비워지고 포커스 유지', () => {
@@ -59,7 +59,7 @@ test('UP/DOWN으로 범위가 좁혀지고 기록 칩이 남고 입력이 비워
   expect(screen.getByText(`${order[0].emoji} 30`)).toBeTruthy()
   expect(input().value).toBe('')
   expect(document.activeElement).toBe(input())
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   submit('80')
   expect(screen.getByText('DOWN')).toBeTruthy()
   expect(screen.getByText('31 ~ 79')).toBeTruthy()
@@ -72,7 +72,7 @@ test('폭탄 숫자를 부르면 연출 후 onFinish 1회(그 말), haptic error
   submit('60')
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 펑!`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 펑`)).toBeTruthy()
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)

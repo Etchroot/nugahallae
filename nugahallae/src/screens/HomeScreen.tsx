@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { GAMES, findGame } from '../games/registry'
-import type { GameDefinition } from '../games/types'
-import { PIECES } from '../domain/pieces'
+import { GAME_CATEGORIES } from '../games/types'
+import type { GameCategory, GameDefinition } from '../games/types'
 import { isSoundEnabled, loadSound, playClick, setSoundEnabled } from '../platform/sound'
 import './screens.css'
 
@@ -10,10 +10,6 @@ interface Props {
   /** 최근 한 게임 id(최신순). 검색 중에는 보이지 않는다 */
   recent?: string[]
 }
-
-const STICKERS = ['fox', 'frog', 'penguin', 'chick', 'pig']
-  .map((id) => PIECES.find((p) => p.id === id))
-  .filter((p) => p !== undefined)
 
 function SearchIcon() {
   return (
@@ -49,23 +45,40 @@ function SoundIcon({ on }: { on: boolean }) {
   )
 }
 
+function ChevronIcon() {
+  return (
+    <svg className="hm-chev" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 function GameCard({ g, testId, onPick }: { g: GameDefinition; testId: string; onPick: (id: string) => void }) {
   return (
     <button type="button" className="hm-card" data-testid={testId} onClick={() => onPick(g.id)}>
-      {g.badge && (
-        <span className={`hm-badge ${g.badge === 'NEW' ? 'hm-badge-new' : 'hm-badge-hot'}`}>{g.badge}</span>
-      )}
-      <span className="hm-ico" style={{ background: g.tint ?? '#f2f4f6' }} aria-hidden="true">
+      <span className="hm-ico" aria-hidden="true">
         {g.icon}
       </span>
-      <span className="hm-name">{g.title}</span>
-      <span className="hm-desc">{g.summary}</span>
+      <span className="hm-text">
+        <span className="hm-name">
+          {g.title}
+          {g.badge && (
+            <span className={`hm-badge ${g.badge === 'NEW' ? 'hm-badge-new' : 'hm-badge-hot'}`}>{g.badge}</span>
+          )}
+        </span>
+        <span className="hm-desc">{g.summary}</span>
+      </span>
+      <ChevronIcon />
     </button>
   )
 }
 
+type Filter = '전체' | GameCategory
+const FILTERS: readonly Filter[] = ['전체', ...GAME_CATEGORIES]
+
 export function HomeScreen({ onPickGame, recent = [] }: Props) {
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<Filter>('전체')
   const [soundOn, setSoundOn] = useState(isSoundEnabled)
   useEffect(() => {
     let alive = true
@@ -77,31 +90,41 @@ export function HomeScreen({ onPickGame, recent = [] }: Props) {
     }
   }, [])
   const q = query.trim().toLowerCase()
+  // 검색어가 있으면 분류와 상관없이 전체에서 찾는다
   const shown = q
     ? GAMES.filter((g) => (g.title + ' ' + g.summary).toLowerCase().includes(q))
-    : GAMES
-  const recentGames = q
-    ? []
-    : recent
-        .map((id) => findGame(id))
-        .filter((g) => g !== undefined)
-        .slice(0, 2)
+    : filter === '전체'
+      ? GAMES
+      : GAMES.filter((g) => g.category === filter)
+  const recentGames =
+    q || filter !== '전체'
+      ? []
+      : recent
+          .map((id) => findGame(id))
+          .filter((g) => g !== undefined)
+          .slice(0, 2)
 
   return (
     <div className="hm-page">
-      <section className="hm-hero">
-        {STICKERS.map((p, i) => (
-          <span key={p.id} className={`hm-sticker hm-s${i + 1}`} aria-hidden="true">
-            {p.emoji}
-          </span>
-        ))}
-        <p className="hm-eyebrow">폰 하나로 정하는</p>
-        <h1 className="hm-title">누가할래</h1>
-        <p className="hm-copy">
-          오늘의 벌칙,
-          <br />
-          게임 한 판으로 끝!
-        </p>
+      <header className="hm-head">
+        <div className="hm-top">
+          <h1 className="hm-title">누가할래</h1>
+          <button
+            type="button"
+            className="hm-sound"
+            aria-label={soundOn ? '소리 끄기' : '소리 켜기'}
+            aria-pressed={soundOn}
+            onClick={() => {
+              const next = !soundOn
+              setSoundEnabled(next)
+              setSoundOn(next)
+              if (next) playClick()
+            }}
+          >
+            <SoundIcon on={soundOn} />
+          </button>
+        </div>
+        <p className="hm-copy">폰 하나로 벌칙자 정하기</p>
         <label className="hm-search">
           <SearchIcon />
           <input
@@ -110,7 +133,7 @@ export function HomeScreen({ onPickGame, recent = [] }: Props) {
             inputMode="search"
             enterKeyHint="search"
             value={query}
-            placeholder="어떤 게임 할까요?"
+            placeholder="게임 이름 검색"
             aria-label="게임 검색"
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -120,7 +143,17 @@ export function HomeScreen({ onPickGame, recent = [] }: Props) {
             </button>
           )}
         </label>
-      </section>
+      </header>
+
+      {!q && (
+        <div className="hm-chips" role="group" aria-label="게임 분류">
+          {FILTERS.map((f) => (
+            <button key={f} type="button" className="hm-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {f}
+            </button>
+          ))}
+        </div>
+      )}
 
       <section className="hm-body">
         {recentGames.length > 0 && (
@@ -128,7 +161,7 @@ export function HomeScreen({ onPickGame, recent = [] }: Props) {
             <div className="hm-sec">
               <h2>최근 한 게임</h2>
             </div>
-            <ul className="hm-grid hm-recent">
+            <ul className="hm-list hm-recent">
               {recentGames.map((g) => (
                 <li key={g.id}>
                   <GameCard g={g} testId="recent-card" onPick={onPickGame} />
@@ -138,31 +171,15 @@ export function HomeScreen({ onPickGame, recent = [] }: Props) {
           </>
         )}
         <div className="hm-sec">
-          <h2>게임 고르기</h2>
-          <span className="hm-sec-end">
-            <span>{shown.length}개</span>
-            <button
-              type="button"
-              className="hm-sound"
-              aria-label={soundOn ? '소리 끄기' : '소리 켜기'}
-              aria-pressed={soundOn}
-              onClick={() => {
-                const next = !soundOn
-                setSoundEnabled(next)
-                setSoundOn(next)
-                if (next) playClick()
-              }}
-            >
-              <SoundIcon on={soundOn} />
-            </button>
-          </span>
+          <h2>게임 목록</h2>
+          <span>{shown.length}개</span>
         </div>
         {shown.length === 0 ? (
           <p className="hm-empty" role="status">
-            {`'${query.trim()}'에 맞는 게임이 없어요`}
+            {q ? `'${query.trim()}' 검색 결과 없음` : '해당 분류 게임 없음'}
           </p>
         ) : (
-          <ul className="hm-grid">
+          <ul className="hm-list">
             {shown.map((g) => (
               <li key={g.id}>
                 <GameCard g={g} testId="game-card" onPick={onPickGame} />

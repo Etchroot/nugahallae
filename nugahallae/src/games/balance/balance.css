@@ -1,0 +1,32 @@
+.balance-view {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.balance-bar { fill: var(--pl-text-2); }
+.balance-stand { fill: var(--pl-line); }
+.balance-ground { stroke: var(--pl-line); stroke-width: 2; stroke-linecap: round; }
+.balance-pad {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.balance-key {
+  min-height: 84px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  word-break: keep-all;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.balance-key.balance-on { background: var(--pl-rule-bg); color: var(--pl-rule-text); }
+.balance-key:disabled { color: var(--pl-disabled-text); }

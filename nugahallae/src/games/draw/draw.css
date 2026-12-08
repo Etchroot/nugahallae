@@ -1,0 +1,66 @@
+.draw-secret {
+  display: block;
+  min-height: 48px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.draw-secret.draw-hidden {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 48px;
+  color: var(--pl-text-3);
+}
+.draw-bar {
+  width: 100%;
+  max-width: 420px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--pl-surface-2);
+  overflow: hidden;
+}
+.draw-fill {
+  height: 100%;
+  border-radius: 7px;
+  background: var(--pl-primary);
+}
+.draw-fill.draw-low { background: var(--pl-danger); }
+.draw-board {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+.draw-canvas {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.draw-line {
+  fill: none;
+  stroke: var(--pl-text);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draw-clear {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pl-surface-2);
+  color: var(--pl-text-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  touch-action: manipulation;
+}

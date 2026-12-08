@@ -42,7 +42,7 @@ export function CrocGame({
       const loser = next.loser
       void haptic('error')
       playSfx('croc.chomp')
-      setOverlay(`${pieceLabel(loser)} 콱!`)
+      setOverlay(`${pieceLabel(loser)} 콱`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     }
   }
@@ -65,8 +65,8 @@ export function CrocGame({
 
   return (
     <div className="cr-root">
-      <div className="cr-bar">아픈 이빨은 딱 하나! 물리면 벌칙</div>
-      <div className="cr-turn">👉 {pieceLabel(currentPlayer(state, order))} 차례예요</div>
+      <div className="cr-bar">{'아픈 이빨은 딱 하나\n물리면 벌칙'}</div>
+      <div className="cr-turn">{pieceLabel(currentPlayer(state, order))} 차례</div>
       <div className="cr-stage">
         <div className={bitten ? 'cr-croc cr-bite' : 'cr-croc'}>
           <div className="cr-jaw cr-top">
@@ -84,7 +84,7 @@ export function CrocGame({
           </div>
         )}
       </div>
-      <p className="cr-hint">이빨을 하나씩 눌러요</p>
+      <p className="cr-hint">이빨 하나씩 누르기</p>
     </div>
   )
 }

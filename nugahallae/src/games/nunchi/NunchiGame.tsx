@@ -13,7 +13,7 @@ import type { Press } from './logic'
 import '../shared/record.css'
 import './nunchi.css'
 
-const RULE = '동시에 누르면 벌칙! 마지막까지 못 누르면 벌칙'
+const RULE = '동시에 누르면 벌칙\n마지막까지 못 누르면 벌칙'
 
 type Phase = 'ready' | 'count' | 'play' | 'done'
 
@@ -100,7 +100,7 @@ export function NunchiGame({
     setP('done')
     void haptic('error')
     playSfx(kind === 'overlap' ? 'nunchi.clash' : 'loseSting')
-    setOverlay(`${pieceLabel(order[loser])} ${kind === 'overlap' ? '겹쳤어요' : '마지막이에요'}`)
+    setOverlay(`${pieceLabel(order[loser])} ${kind === 'overlap' ? '겹침' : '마지막'}`)
     later(() => onFinishRef.current(order[loser]), END_EFFECT_MS)
   }
 
@@ -118,8 +118,8 @@ export function NunchiGame({
   }
 
   let guide = ' '
-  if (phase === 'ready') guide = retry ? '다시 해 주세요' : '둘러앉아 손가락을 준비해요'
-  else if (phase === 'play') guide = '차례 없이 자기 칸을 한 번 눌러요'
+  if (phase === 'ready') guide = retry ? '다시 하기' : '둘러앉아 손가락 준비'
+  else if (phase === 'play') guide = '차례 없이 자기 칸 한 번 누르기'
 
   return (
     <div className="rg-root">

@@ -5,9 +5,9 @@ const definition: GameDefinition = {
   id: 'trace',
   icon: '〰️',
   title: '선 따라 그리기',
-  summary: '벽에 닿으면 끝, 가장 짧게 간 사람이 벌칙',
-  rule: '꾸불꾸불한 길을 손가락으로 따라 그려요. 벽에 닿거나 손을 떼면 거기서 끝! 가장 짧게 간 사람이 벌칙이에요. 모두 같은 길이에요.',
-  tint: '#e8f0ff',
+  summary: '벽에 닿지 않고 길 따라가기',
+  rule: '손가락으로 길 따라 그리기. 벽에 닿거나 손을 떼면 끝. 가장 짧게 가면 벌칙.',
+  category: '감각',
   order: 13,
   Component: lazyGame(() => import('./TraceGame').then((m) => ({ default: m.TraceGame }))),
 }

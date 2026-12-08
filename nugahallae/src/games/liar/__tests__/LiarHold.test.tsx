@@ -37,13 +37,13 @@ const ev = (type: string, pointerId: number): Event => {
 }
 const fire = (el: Element, type: string, id = 1) => act(() => { el.dispatchEvent(ev(type, id)) })
 const winFire = (type: string, id = 1) => act(() => { window.dispatchEvent(ev(type, id)) })
-const holdBtn = () => screen.getByRole('button', { name: '꾹 눌러서 확인' })
+const holdBtn = () => screen.getByRole('button', { name: '꾹 눌러 확인' })
 const html = () => document.body.innerHTML
 
 function setup(liarIdx = 0) {
   const onFinish = vi.fn()
   const r = render(<LiarGame order={order} onFinish={onFinish} rng={mkRng(liarIdx)} now={now} />)
-  click('제시어 확인 시작')
+  click('제시어 확인')
   return { onFinish, ...r }
 }
 function peekAll() {
@@ -57,13 +57,13 @@ function peekAll() {
 test('버튼이 pointerup을 못 받아도 window pointerup으로 가려지고 다시 누를 수 있다', () => {
   setup(0)
   fire(holdBtn(), 'pointerdown', 1)
-  expect(screen.getByText('당신이 라이어예요')).toBeTruthy()
+  expect(screen.getByText('당신은 라이어')).toBeTruthy()
   winFire('pointerup', 2) // 다른 포인터는 무시
-  expect(screen.getByText('당신이 라이어예요')).toBeTruthy()
+  expect(screen.getByText('당신은 라이어')).toBeTruthy()
   winFire('pointerup', 1)
   expect(html()).not.toContain('라이어예요')
   fire(holdBtn(), 'pointerdown', 3)
-  expect(screen.getByText('당신이 라이어예요')).toBeTruthy()
+  expect(screen.getByText('당신은 라이어')).toBeTruthy()
   winFire('pointercancel', 3)
   expect(html()).not.toContain('라이어예요')
 })
@@ -75,7 +75,7 @@ test('setPointerCapture가 실패해도 pointerleave로 가려진다', () => {
     throw new Error('no capture')
   }
   fire(b, 'pointerdown', 1)
-  expect(screen.getByText('당신이 라이어예요')).toBeTruthy()
+  expect(screen.getByText('당신은 라이어')).toBeTruthy()
   fire(b, 'pointerout', 1) // React의 onPointerLeave는 pointerout에서 파생된다
   expect(html()).not.toContain('라이어예요')
 })
@@ -99,7 +99,7 @@ test('다른 손가락이 누르고 있을 때 다음 사람을 눌러도 카드
   setup(0)
   fire(holdBtn(), 'pointerdown', 1)
   click('다음 사람')
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   expect(html()).not.toContain('라이어예요')
   expect(html()).not.toContain('김밥')
   fire(holdBtn(), 'pointerup', 1)
@@ -113,7 +113,7 @@ test('토론·투표 단계에서도 제시어와 라이어 문구가 DOM에 없
   peekAll()
   expect(html()).not.toContain('김밥')
   expect(html()).not.toContain('라이어예요')
-  click('투표하러 가기')
+  click('투표 시작')
   expect(html()).not.toContain('김밥')
   expect(html()).not.toContain('라이어예요')
   expect(html()).not.toContain('라이어는 ')
@@ -122,7 +122,7 @@ test('토론·투표 단계에서도 제시어와 라이어 문구가 DOM에 없
 test('투표는 pointerdown만으로는 선택되지 않는다(스크롤 오선택 방지)', () => {
   setup()
   peekAll()
-  click('투표하러 가기')
+  click('투표 시작')
   fireEvent.pointerDown(screen.getByRole('button', { name: pieceLabel(order[1]) }))
-  expect((screen.getByRole('button', { name: '확인했어요' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((screen.getByRole('button', { name: '확정' }) as HTMLButtonElement).disabled).toBe(true)
 })

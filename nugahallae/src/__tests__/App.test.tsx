@@ -93,19 +93,17 @@ test('사용자 키 확인이 실패해도 홈이 정상으로 보인다', async
   getUserKey.mockRejectedValue(new Error('x'))
   renderApp()
   await act(async () => {})
-  expect(screen.getByText('게임 고르기')).toBeInTheDocument()
+  expect(screen.getByText('게임 목록')).toBeInTheDocument()
 })
 
 test('게임 플레이에 들어가면 기록이 저장되고, 홈에 최근 한 게임이 보인다', async () => {
   renderApp()
   expect(screen.queryByText('최근 한 게임')).not.toBeInTheDocument()
   fireEvent.click(screen.getByText('돌림판'))
-  fireEvent.click(screen.getByText('동물 고르기 시작'))
   for (let i = 1; i <= 4; i++) {
     fireEvent.click(screen.getAllByTestId('piece-card').find((c) => !(c as HTMLButtonElement).disabled)!)
-    fireEvent.click(screen.getByText('확인했어요'))
   }
-  fireEvent.click(screen.getByText('시작하기'))
+  fireEvent.click(screen.getByText('게임 시작'))
   await waitFor(() => expect(JSON.parse(store.get('nugahallae:history') ?? 'null')?.recent).toEqual(['roulette']))
   act(() => backHandler!())
   fireEvent.click(screen.getByText('그만하기'))
@@ -115,7 +113,7 @@ test('게임 플레이에 들어가면 기록이 저장되고, 홈에 최근 한
 
 test('홈 화면이 보인다', () => {
   renderApp()
-  expect(screen.getByText('게임 고르기')).toBeInTheDocument()
+  expect(screen.getByText('게임 목록')).toBeInTheDocument()
 })
 
 test('홈에서 뒤로가기 → 확인 창 없이 closeApp 한 번', () => {
@@ -130,7 +128,7 @@ test('준비 화면에서 뒤로가기는 홈으로 가고 앱은 닫히지 않�
   renderApp()
   fireEvent.click(screen.getByText('돌림판'))
   act(() => backHandler!())
-  expect(screen.getByText('게임 고르기')).toBeInTheDocument()
+  expect(screen.getByText('게임 목록')).toBeInTheDocument()
   expect(closeApp).not.toHaveBeenCalled()
 })
 
@@ -144,13 +142,11 @@ test('언마운트 시 onBack 해제', () => {
 async function goToPlay() {
   renderApp()
   fireEvent.click(screen.getByText('돌림판'))
-  fireEvent.click(screen.getByText('동물 고르기 시작'))
   for (let i = 1; i <= 4; i++) {
-    expect(screen.getByText(`${i}번째 사람, 내 동물을 하나 골라요`)).toBeInTheDocument()
+    expect(screen.getByText(`${i}번째 사람 동물 선택`)).toBeInTheDocument()
     fireEvent.click(screen.getAllByTestId('piece-card').find((c) => !(c as HTMLButtonElement).disabled)!)
-    fireEvent.click(screen.getByText('확인했어요'))
   }
-  fireEvent.click(screen.getByText('시작하기'))
+  fireEvent.click(screen.getByText('게임 시작'))
   // 게임 화면은 고를 때 내려받는 코드라서 뜰 때까지 기다린다
   expect(await screen.findByRole('button', { name: '돌리기' })).toBeInTheDocument()
 }
@@ -168,7 +164,7 @@ test('그만하기는 홈으로 간다', async () => {
   await goToPlay()
   act(() => backHandler!())
   fireEvent.click(screen.getByText('그만하기'))
-  expect(screen.getByText('게임 고르기')).toBeInTheDocument()
+  expect(screen.getByText('게임 목록')).toBeInTheDocument()
 })
 
 test('다이얼로그가 열린 상태에서 뒤로가기는 다이얼로그를 닫는다', async () => {

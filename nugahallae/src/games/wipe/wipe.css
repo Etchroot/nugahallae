@@ -1,0 +1,27 @@
+.wipe-frame {
+  width: 100%;
+  max-width: 248px;
+  box-sizing: content-box;
+  border: 6px solid var(--pl-surface);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--pl-line);
+}
+.wipe-pane {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--pl-rule-bg);
+  touch-action: none;
+}
+.wipe-cell {
+  background: var(--pl-text-3);
+  opacity: 0.4;
+  transition: opacity 120ms ease-out;
+}
+.wipe-cell.wipe-s1 { opacity: 0.5; }
+.wipe-cell.wipe-s2 { opacity: 0.6; }
+.wipe-cell.wipe-clean { opacity: 0; }

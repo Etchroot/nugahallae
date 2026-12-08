@@ -1,0 +1,12 @@
+/* 그림을 검은 그림자로: 고르고 나면 shadow-lit으로 원래 색을 보여 준다 */
+.shadow-pic {
+  height: 148px;
+  font-size: 120px;
+  line-height: 148px;
+  text-align: center;
+  filter: brightness(0);
+}
+.shadow-pic.shadow-lit { filter: none; }
+/* 공용 보기 버튼 위에 정답·오답 표시: 같은 클래스를 겹쳐 우선순위를 올린다 */
+.shadow-right.shadow-right { background: var(--pl-success-bg); color: var(--pl-success-text); }
+.shadow-wrong.shadow-wrong { color: var(--pl-danger-text); box-shadow: inset 0 0 0 2px var(--pl-danger); }

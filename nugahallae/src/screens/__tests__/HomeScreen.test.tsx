@@ -7,22 +7,46 @@ function renderHome(onPickGame = vi.fn()) {
   render(<HomeScreen onPickGame={onPickGame} />)
   return onPickGame
 }
-const search = () => screen.getByPlaceholderText('어떤 게임 할까요?')
+const search = () => screen.getByPlaceholderText('게임 이름 검색')
 const cards = () => screen.getAllByTestId('game-card')
 
-test('히어로 문구와 검색창', () => {
+test('제목·한 줄 소개·검색창', () => {
   renderHome()
-  expect(screen.getByText('폰 하나로 정하는')).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '누가할래' })).toBeInTheDocument()
-  expect(screen.getByText(/오늘의 벌칙,/)).toBeInTheDocument()
-  expect(screen.getByText(/게임 한 판으로 끝!/)).toBeInTheDocument()
+  expect(screen.getByText('폰 하나로 벌칙자 정하기')).toBeInTheDocument()
   expect(search()).toBeInTheDocument()
+})
+
+test('분류 칩: 누르면 그 분류만 보이고, 전체를 누르면 돌아온다', () => {
+  renderHome()
+  const chip = (name: string) => screen.getByRole('button', { name })
+  expect(chip('전체')).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(chip('말하기'))
+  const talk = GAMES.filter((g) => g.category === '말하기')
+  expect(talk.length).toBeGreaterThan(0)
+  expect(cards()).toHaveLength(talk.length)
+  expect(screen.getByText('라이어 게임')).toBeInTheDocument()
+  expect(screen.queryByText('돌림판')).not.toBeInTheDocument()
+  fireEvent.click(chip('전체'))
+  expect(cards()).toHaveLength(GAMES.length)
+})
+
+test('검색 중에는 분류 칩을 숨기고 전체에서 찾는다', () => {
+  renderHome()
+  fireEvent.click(screen.getByRole('button', { name: '말하기' }))
+  fireEvent.change(search(), { target: { value: '돌림판' } })
+  expect(screen.queryByRole('button', { name: '말하기' })).not.toBeInTheDocument()
+  expect(cards()).toHaveLength(1)
+})
+
+test('모든 게임에 분류가 있다', () => {
+  expect(GAMES.filter((g) => !g.category).map((g) => g.id)).toEqual([])
 })
 
 test('카드는 registry 수와 같고 개수가 보인다', () => {
   renderHome()
   expect(cards()).toHaveLength(GAMES.length)
-  expect(screen.getByText('게임 고르기')).toBeInTheDocument()
+  expect(screen.getByText('게임 목록')).toBeInTheDocument()
   expect(screen.getByText(`${GAMES.length}개`)).toBeInTheDocument()
   expect(screen.getByText('인기')).toBeInTheDocument()
   expect(screen.getByText('NEW')).toBeInTheDocument()
@@ -39,7 +63,7 @@ test('검색: 부분 일치, 공백 무시, 결과 없음, 지우면 복귀', ()
   expect(screen.getByText('사다리 타기')).toBeInTheDocument()
   fireEvent.change(search(), { target: { value: '없는게임' } })
   expect(screen.queryAllByTestId('game-card')).toHaveLength(0)
-  expect(screen.getByText("'없는게임'에 맞는 게임이 없어요")).toBeInTheDocument()
+  expect(screen.getByText("'없는게임' 검색 결과 없음")).toBeInTheDocument()
   fireEvent.change(search(), { target: { value: '' } })
   expect(cards()).toHaveLength(GAMES.length)
   expect(screen.getByText(`${GAMES.length}개`)).toBeInTheDocument()
@@ -47,7 +71,7 @@ test('검색: 부분 일치, 공백 무시, 결과 없음, 지우면 복귀', ()
 
 test('한 줄 설명으로도 검색된다', () => {
   renderHome()
-  fireEvent.change(search(), { target: { value: '꾹 눌러' } })
+  fireEvent.change(search(), { target: { value: '꾹 눌러 붓기' } })
   expect(cards()).toHaveLength(1)
 })
 
@@ -93,10 +117,10 @@ describe('최근 한 게임', () => {
     expect(screen.queryByText('최근 한 게임')).not.toBeInTheDocument()
     expect(screen.queryAllByTestId('recent-card')).toHaveLength(0)
   })
-  test('기록이 있으면 게임 고르기 위에 최대 2개, game-card 개수는 그대로', () => {
+  test('기록이 있으면 게임 목록 위에 최대 2개, game-card 개수는 그대로', () => {
     renderRecent(['pour', 'roulette', 'ladder'])
     const head = screen.getByText('최근 한 게임')
-    const pick = screen.getByText('게임 고르기')
+    const pick = screen.getByText('게임 목록')
     expect(head.compareDocumentPosition(pick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const rc = screen.getAllByTestId('recent-card')
     expect(rc).toHaveLength(2)

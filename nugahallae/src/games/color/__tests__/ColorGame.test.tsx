@@ -11,7 +11,7 @@ vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 const order = drawPieces(3, () => 0.5)
 let clock = 0
 const now = () => clock
-const RULE = '글자 뜻 말고 색을 골라요! 가장 느리면 벌칙'
+const RULE = '글자 뜻 말고 색 고르기 가장 느리면 벌칙'
 const seededRng = () => {
   let s = 42
   return () => {
@@ -71,7 +71,7 @@ const next = () => {
 test('규칙 띠·차례·시작 버튼', () => {
   mount()
   expect(screen.getByText(RULE)).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
 
@@ -201,7 +201,7 @@ test('모두 끝나면 가장 느린 사람이 onFinish로 1회, 햅틱 error 1�
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].className).toContain('rg-lose')
-  expect(screen.getByText(`${pieceLabel(order[1])} 12.00초로 가장 느렸어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 12.00초로 가장 느림`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(RECORD_END_MS - 1)
@@ -217,10 +217,10 @@ test('다음 사람 연타 가드', () => {
   run(9000)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
 test('카운트다운·플레이 중 백그라운드 → 무효, 같은 사람이 다시', () => {
@@ -233,7 +233,7 @@ test('카운트다운·플레이 중 백그라운드 → 무효, 같은 사람�
   setVisibility('visible')
   advance(5000)
   expect(screen.queryByTestId('color-word')).toBeNull()
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
 
   startRound()
   clock += 500
@@ -242,11 +242,11 @@ test('카운트다운·플레이 중 백그라운드 → 무효, 같은 사람�
   act(() => { document.dispatchEvent(new Event('visibilitychange')) })
   setVisibility('visible')
   expect(screen.queryByTestId('color-word')).toBeNull()
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   run(7000)
   expect(screen.getByText('7.00초')).toBeTruthy()
-  expect(screen.queryByText('다시 해 주세요')).toBeNull()
+  expect(screen.queryByText('다시 하기')).toBeNull()
 })
 
 test('진행 중 언마운트 → onFinish·햅틱 없음, 타이머 정리', () => {

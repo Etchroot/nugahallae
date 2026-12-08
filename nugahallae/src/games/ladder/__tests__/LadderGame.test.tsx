@@ -9,7 +9,7 @@ import { haptic } from '../../../platform/sdk'
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
 const order = drawPieces(4, () => 0.5)
-const rule = '벌칙 칸은 딱 하나! 차례대로 내 동물을 눌러 내려가요'
+const rule = '벌칙 칸은 하나 차례대로 내 동물 선택'
 
 function seeded(seed: number) {
   let s = seed >>> 0
@@ -34,7 +34,7 @@ const pieceBtn = (i: number) => screen.getByRole('button', { name: pieceLabel(or
 test('규칙 띠와 차례가 보이고 차례 아닌 말은 disabled', () => {
   render(<LadderGame order={order} onFinish={() => {}} rng={rngA()} />)
   expect(screen.getByText(rule)).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(pieceBtn(0).disabled).toBe(false)
   for (let i = 1; i < order.length; i++) expect(pieceBtn(i).disabled).toBe(true)
   expect(screen.getAllByText('?').length).toBe(order.length)
@@ -72,7 +72,7 @@ test('끝까지 진행하면 벌칙 도착 말로 onFinish 1회, 햅틱 정확�
     advance(TRACE_MS)
     if (i < loserIdx) advance(500) // 탭 가드(400ms) 지나기
   }
-  expect(screen.getByText(`${pieceLabel(order[loserIdx])} 벌칙!`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[loserIdx])} 벌칙`)).toBeTruthy()
   expect(onFinish).not.toHaveBeenCalled()
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()

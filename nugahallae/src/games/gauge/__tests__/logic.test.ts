@@ -53,5 +53,5 @@ test('문구', () => {
   const r = makeRecord(piece[0], 12.34)
   expect(r.d).toBe(12.3)
   expect(recordText(r)).toBe('중앙에서 12.3')
-  expect(whyText(makeRecord(piece[0], 5))).toBe('중앙에서 5.0 벗어났어요')
+  expect(whyText(makeRecord(piece[0], 5))).toBe('중앙에서 5.0 벗어남')
 })

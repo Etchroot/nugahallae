@@ -1,0 +1,28 @@
+.rpsorder-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.rpsorder-hand { font-size: 72px; line-height: 1.1; }
+.rpsorder-name { font-size: 17px; font-weight: 600; color: var(--pl-text-2); }
+.rpsorder-order { font-size: 32px; font-weight: 700; line-height: 1.3; }
+.rpsorder-win { color: var(--pl-primary); }
+.rpsorder-lose { color: var(--pl-danger-text); }
+.rpsorder-tie { color: var(--pl-warn-text); }
+.rpsorder-picks {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rpsorder-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+}
+.rpsorder-pick-hand { font-size: 36px; line-height: 1.1; }

@@ -1,91 +1,112 @@
 # 누가할래
 
-폰 하나를 돌려가며 각자 동물을 고르고, 미니게임으로 당번·벌칙 걸릴 사람을 정하는 앱인토스(Apps in Toss) WebView 미니앱입니다. 로그인 없이 바로 쓰고, 결과는 기다림 없이 바로 보여 줍니다.
+폰 하나로 벌칙자 한 명을 정하는 미니게임 모음입니다. 토스 앱 안에서 실행되는 앱인토스(Apps in Toss) 미니앱이고, 웹 데모로도 바로 해 볼 수 있습니다.
 
-## 기능
+**데모**: https://etchroot.github.io/nugahallae/ (휴대폰 브라우저 권장)
 
-- 홈에서 미니게임 30종 중 고르기(검색 가능, 최근 한 게임 표시)
-- 인원수 2~10명 선택 → 동물 카드가 한꺼번에 나타나고, 한 명씩 자기 동물을 골라 기억하기(고른 순서 = 차례)
-- 게임 진행(돌림판, 잔 채우기, 사다리 타기, 라이어 게임 등) — 게임마다 규칙이 화면 위에 한 줄로 나옴
-- 결과는 바로 표시하고 `한 판 더` / `다른 게임`
-- 효과음(코드로 합성, 파일 없음)과 홈의 소리 켜기/끄기
-- 토스 앱 밖(일반 브라우저)에서는 SDK 호출이 실패해도 기본값으로 계속 동작
+## 서비스 소개
 
-## 실행 방법
+### 어떤 서비스인가
+
+여럿이 모였을 때 "누가 할래?"를 게임 한 판으로 정합니다. 설거지 당번, 발표 순서, 심부름 갈 사람처럼 누군가 한 명이 맡아야 하는 일에 씁니다.
+
+- 폰 한 대면 충분합니다. 각자 앱을 깔거나 방을 만들 필요가 없습니다.
+- 로그인도, 이름 입력도 없습니다. 인원수를 정하고 각자 동물 하나를 고르면 바로 시작합니다.
+- 게임이 끝나는 순간 결과가 나옵니다. 한 판에 1~2분이면 끝납니다.
+- 게임은 100가지이고, 규칙은 두세 줄이면 설명이 끝납니다.
+
+### 왜 만들었나
+
+누가 할지 정할 때마다 가위바위보나 사다리 타기만 하게 됩니다. 매번 같은 방식이라 식상하고, 다른 게임을 하려면 도구를 챙기거나 규칙을 설명하느라 시간이 듭니다.
+
+누가할래는 이 준비 과정을 없앴습니다. 꺼내서 게임을 고르고 동물만 누르면 되고, 게임이 많아서 매번 다른 방식으로 정할 수 있습니다. 정하는 과정 자체가 짧은 놀이가 되는 것이 목표입니다.
+
+돈이 오가는 내용은 다루지 않습니다. 결과는 "벌칙"과 "통과"로만 표현하고, 금전·사행성 표현은 자동 검사로 막습니다.
+
+## 사용 흐름
+
+1. **게임 고르기**: 홈에서 분류(운·순발력·감각·두뇌·눈치·말하기)나 검색으로 찾습니다.
+2. **인원과 동물 선택**: 인원수(2~10명)만큼 동물이 나타나고, 한 명씩 자기 동물을 누릅니다. 누른 순서가 차례입니다.
+3. **게임**: 화면 위에 규칙이 한두 줄로 나옵니다.
+4. **결과**: 벌칙자가 바로 표시됩니다. `한 판 더` 또는 `다른 게임`.
+
+## 게임 100가지
+
+| 분류 | 개수 | 예시 |
+|---|---|---|
+| 운 | 15 | 돌림판, 사다리 타기, 악어 이빨, 제비뽑기, 윷 던지기, 지뢰 밭 |
+| 순발력 | 21 | 반응속도, 연타 대결, 두더지 잡기, 제기차기, 청기 백기, 단체 줄넘기 |
+| 감각 | 25 | 게이지 멈추기, 타이머 멈추기, 다트 던지기, 동그라미 그리기, 양 세기 |
+| 두뇌 | 20 | 31 게임, 짝 맞추기, 암산 대결, OX 퀴즈, 틀린 그림 찾기, 숫자 퍼즐 |
+| 눈치 | 9 | 눈치 게임, 잔 채우기, 이미지 게임, 소수결, 무궁화 꽃이 피었습니다 |
+| 말하기 | 10 | 라이어 게임, 끝말잇기, 초성 말하기, 몸으로 말해요, 그림 퀴즈 |
+
+진행 방식은 네 가지입니다.
+
+- **기록형**: 한 사람씩 같은 조건으로 하고, 기록이 가장 나쁜 사람이 벌칙
+- **차례형**: 돌아가며 하다가 걸리는 사람이 벌칙
+- **동시형**: 모두 자기 칸에 손가락을 올리고 한꺼번에 진행
+- **진행형**: 폰은 문제와 시간만 맡고, 사람들이 말이나 몸으로 진행
+
+기록형은 모든 사람에게 같은 문제를 줍니다. 동점이면 무작위로 정합니다.
+
+## 실행
 
 Node.js 20 이상이 필요합니다.
 
 ```bash
 cd nugahallae
 npm install
-npm run dev
+npm run dev:web   # 일반 브라우저에서 확인 (웹 데모와 같은 구성)
+npm run dev       # 앱인토스 개발 환경
 ```
-
-브라우저에서 터미널에 표시된 주소(기본 http://localhost:5173)를 엽니다.
 
 ## 테스트
 
 ```bash
 cd nugahallae
-npm test
-npx tsc -b   # 타입 검사
+npm test          # 자동 테스트
+npx tsc -b        # 타입 검사
+npm run lint
 ```
 
-## 빌드
+게임마다 로직 테스트와 끝까지 진행하는 화면 테스트가 있습니다. 문구 금지어, 화면 색, 스타일 이름 겹침도 테스트가 검사합니다.
 
-이 앱은 빌드가 두 가지입니다.
+## 빌드와 배포
 
-- **토스 앱 번들**: `npm run build` → `nugahallae/build/nugahallae-v<버전>.ait`. 버전은 `nugahallae/ait-version.txt`에 적고(큰 변화는 정수, 작은 패치는 소수점 뒤), 같은 버전이 이미 있으면 빌드를 거부해 덮어쓰지 않습니다.
-  토스 디자인 시스템(TDS)을 쓰며, 앱인토스(토스 앱 안)에서 실행됩니다.
-  `ait build`를 쓰므로 앱인토스 콘솔의 앱 등록(appName `nugahallae`)이 맞아야 하고, 배포(`npm run deploy`)에는 콘솔 로그인/API 키가 필요합니다.
-- **데모 웹 빌드**: `npm run build:pages` → `nugahallae/dist-pages/` (로컬 확인은 `npm run dev:web`).
-  TDS는 앱인토스 밖에서 실행되지 않으므로, 이 빌드에서만 `src/web/`의 대체 부품으로 바꿔 끼웁니다(`vite.config.ts`의 `--mode web`). 게임 로직과 화면 흐름은 토스 앱 번들과 같습니다.
+| 대상 | 명령 | 결과물 |
+|---|---|---|
+| 웹 데모 | `npm run build:pages` | `nugahallae/dist-pages/` |
+| 토스 앱 번들 | `npm run build` | `nugahallae/build/nugahallae-v<버전>.ait` |
 
-## 배너 광고
-
-- 홈·준비·결과 화면 맨 위에 배너 광고 한 줄이 흐름대로 놓입니다(게임 진행 화면에는 두지 않습니다 — 비게임 출시 기준 "스크롤 가능한 화면에만", 광고 정책 "게임 플레이 영역과 인접 배치 금지").
-- 광고 그룹 ID는 빌드할 때 `VITE_AD_GROUP_ID`로 넣습니다. 제출용 값은 `nugahallae/.env.production`에 콘솔에서 발급받은 ID를 적고, 비어 있으면 광고를 쓰지 않습니다.
-- 토스 앱 5.241.0 미만이거나 웹 데모처럼 지원하지 않는 환경에서는 배너 자리가 생기지 않습니다. 샌드박스 앱은 인앱 광고를 지원하지 않으므로, 콘솔의 QR로 테스트합니다.
-- 콘솔 QR 테스트용 빌드(테스트 광고 ID, 화면 맨 위에 광고 상태 글자가 보임): 리스트형 `AD_TEST=1 npm run build` → `build/nugahallae-v<버전>-adtest.ait`, 피드형 `AD_TEST=feed npm run build` → `...-adtest-feed.ait`. 제출용으로 쓰지 마세요.
-
-`main` 브랜치에 push하면 `.github/workflows/pages.yml`이 데모 웹 빌드를 GitHub Pages에 배포합니다.
-
-## 데모 주소
-
-https://etchroot.github.io/nugahallae/ (휴대폰 브라우저로 여는 것을 권장합니다)
-
-## 문서
-
-- [설계 문서](docs/superpowers/specs/2026-10-28-nugahallae-design.md)
-- [구현 계획](docs/superpowers/plans/2026-10-28-nugahallae-skeleton.md)
-- [AI 활용 과정 기록](docs/ai-usage.md) — 작업 방식, 사용한 스킬·도구, AI 실수를 잡아 고친 사례, 프롬프트 변경 기록
-- [프롬프트 기록](docs/프롬프트.md) — 대화에서 입력한 말(원문)과 의도·결과, 말을 바꿔 간 기록
-- [사용자 테스트·지표 측정 계획](docs/test-plan.md) — 지표 정의, 시나리오, 기록 양식
-- 데일리 스크럼: [1일차 (10/28)](docs/daily-scrum/2026-10-28.md)
-- 발표자료(웹, 클릭으로 넘김·PDF 포함): [서비스 소개](docs/deck/index.html), [앱인토스 출시 과정](docs/deck-launch/index.html), 대본은 [script.md](docs/deck-launch/script.md)
-- 앱인토스 등록용 이미지·문구: [docs/store-assets](docs/store-assets/listing.md)
+- 웹 데모는 `main`에 push하면 GitHub Pages에 자동 배포됩니다.
+- 토스 앱 번들의 버전은 `nugahallae/ait-version.txt`에 적습니다. 같은 버전이 이미 있으면 빌드를 거부합니다.
+- 토스 디자인 시스템(TDS)은 토스 앱 밖에서 실행되지 않습니다. 그래서 웹 데모 빌드에서만 `src/web/`의 대체 부품을 씁니다. 게임과 화면 흐름은 두 빌드가 같습니다.
+- 배너 광고는 홈·준비·결과 화면 위쪽에만 나오고 게임 중에는 나오지 않습니다. 광고 그룹 ID는 `nugahallae/.env.production`의 `VITE_AD_GROUP_ID`로 넣습니다.
 
 ## 폴더 구조
 
 ```
-.github/workflows/pages.yml   GitHub Pages 배포
-nugahallae/
-  src/
-    app/        화면 전환 흐름(flow)
-    domain/     동물(pieces), 난수(rng), 설정(settings), 기록(history)
-    platform/   토스 SDK 래퍼(실패 시 기본값), 효과음(sound.ts)
-    screens/    홈 · 준비 · 플레이 · 결과 화면
-    components/ 공통 컴포넌트
-    games/      미니게임 30종 (registry.ts, types.ts, <id>/)
-    web/        데모 웹 빌드 전용 TDS 대체 부품
-    __tests__/  앱 테스트, 금지어 가드(copy-guard)
+nugahallae/src/
+  screens/     홈 · 준비 · 게임 · 결과 화면
+  games/       게임 100개 (<id>/ 폴더 하나가 게임 하나), shared/ 공용 부품
+  domain/      동물, 난수, 설정, 기록, 문장 나누기
+  platform/    토스 SDK 연결, 효과음, 광고
+  components/  공통 부품
+  web/         웹 데모 전용 TDS 대체 부품
+docs/          계획서, 기록, 발표자료, 등록용 이미지
 ```
 
-## 게임 추가 방법
+## 게임 추가
 
-1. `nugahallae/src/games/<id>/` 폴더를 만들고 게임 컴포넌트를 작성합니다.
-2. `nugahallae/src/games/<id>/definition.ts`에서 `GameDefinition`(`games/types.ts`)을 `export default` 하면 목록에 자동으로 나타납니다. 자세한 방법은 [games/README.md](nugahallae/src/games/README.md)를 보세요.
+`nugahallae/src/games/<id>/` 폴더를 만들고 `definition.ts`에서 게임 정의를 내보내면 홈 목록에 자동으로 나타납니다. 다른 파일은 고치지 않습니다. 화면 틀, 문구 말투, 지켜야 할 규칙은 [games/README.md](nugahallae/src/games/README.md)에 있습니다.
 
-모든 게임(30종)이 이 방식으로 등록돼 있고, 홈 목록 순서는 `definition.ts`의 `order` 값(작은 수가 먼저)으로 정합니다.
+## 문서
 
-문구는 `copy-guard` 테스트가 검사하는 금지어를 피해야 합니다. 결과는 "걸렸다", "차례", "통과", "벌칙"으로 표현합니다.
+- [2.0 구현 계획서](docs/superpowers/plans/2026-12-08-nugahallae-100-games.md): 화면 정리와 게임 100개
+- [처음 설계 문서](docs/superpowers/specs/2026-10-28-nugahallae-design.md)
+- [AI 활용 과정 기록](docs/ai-usage.md)
+- [프롬프트 기록](docs/프롬프트.md)
+- [사용자 테스트·지표 측정 계획](docs/test-plan.md)
+- 발표자료: [서비스 소개](docs/deck/index.html), [앱인토스 출시 과정](docs/deck-launch/index.html)
+- [앱인토스 등록용 이미지·문구](docs/store-assets/listing.md)

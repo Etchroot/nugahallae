@@ -19,9 +19,9 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
-const ready = () => screen.getByRole('button', { name: '준비됐어요' })
+const ready = () => screen.getByRole('button', { name: '준비 완료' })
 const skip = () => screen.getByRole('button', { name: '숫자 넘기기' })
-const clap = () => screen.getByRole('button', { name: '짝!' })
+const clap = () => screen.getByRole('button', { name: '짝' })
 const num = () => Number(document.querySelector('.c3-num')!.textContent)
 const startTurn = () => {
   advance(150)
@@ -38,8 +38,8 @@ const passTurn = (n: number) => {
 
 test('규칙 띠와 준비 화면: 차례 문구와 준비됐어요 버튼', () => {
   render(<Clap369Game order={order} onFinish={() => {}} />)
-  expect(screen.getByText('3·6·9가 들어가면 짝! 놓치면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('3·6·9가 들어가면 짝 놓치면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(ready()).toBeTruthy()
 })
 
@@ -68,9 +68,9 @@ test('통과하면 다음 사람 준비 화면, haptic tap 1회, 150ms 동안은
   fireEvent.pointerDown(skip())
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   fireEvent.pointerDown(ready())
-  expect(screen.queryByRole('button', { name: '짝!' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '짝' })).toBeNull()
   advance(150)
   fireEvent.pointerDown(ready())
   expect(num()).toBe(2)
@@ -91,7 +91,7 @@ test('짝이 필요 없는데 짝을 누르면 패배: error 1회, onFinish 1회
   fireEvent.pointerDown(clap())
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[0])} 짝을 놓쳤어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 짝 놓침`)).toBeTruthy()
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -125,7 +125,7 @@ test('숫자 3: 짝 한 번이면 통과, 넘기기는 패배', () => {
   startTurn()
   expect(num()).toBe(3)
   fireEvent.pointerDown(clap())
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   unmount()
 
   const f2 = vi.fn()
@@ -149,7 +149,7 @@ test('숫자 33: 짝 두 번 통과(탭마다 햅틱 없음), 세 번째는 이�
   expect(num()).toBe(33)
   fireEvent.pointerDown(clap())
   expect(haptic).toHaveBeenCalledTimes(1)
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
 })
 
 test('숫자 33에서 짝이 한 번 모자라면 시간 초과로 패배', () => {
@@ -170,15 +170,15 @@ test('99를 통과하면 1로 돌아간다', () => {
   expect(num()).toBe(1)
 })
 
-test('백그라운드로 가면 그 시도는 무효: 같은 사람 준비 화면 + 다시 해 주세요', () => {
+test('백그라운드로 가면 그 시도는 무효: 같은 사람 준비 화면 + 다시 하기', () => {
   const onFinish = vi.fn()
   render(<Clap369Game order={order} onFinish={onFinish} />)
   startTurn()
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' })
   act(() => { document.dispatchEvent(new Event('visibilitychange')) })
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
   advance(20000)
   expect(onFinish).not.toHaveBeenCalled()
   startTurn()
@@ -198,10 +198,10 @@ test('키보드 Enter: 한 번 누르면 짝 1회만 센다(keydown은 막지 �
   expect(fireEvent.keyDown(b, { key: 'Enter' })).toBe(true)
   fireEvent.click(b, { detail: 0 })
   expect(num()).toBe(33)
-  expect(screen.queryByRole('button', { name: '준비됐어요' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '준비 완료' })).toBeNull()
   fireEvent.keyDown(b, { key: 'Enter' })
   fireEvent.click(b, { detail: 0 })
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
 })
 
 test('키보드 Space: keydown/keyup/click 한 번이 짝 1회로 센다', () => {
@@ -214,9 +214,9 @@ test('키보드 Space: keydown/keyup/click 한 번이 짝 1회로 센다', () =>
     fireEvent.click(b, { detail: 0 })
   }
   press()
-  expect(screen.queryByRole('button', { name: '준비됐어요' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '준비 완료' })).toBeNull()
   press()
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
 })
 
 test('포인터 탭의 click(detail>=1)은 중복으로 세지 않는다', () => {
@@ -224,9 +224,9 @@ test('포인터 탭의 click(detail>=1)은 중복으로 세지 않는다', () =>
   to33()
   fireEvent.pointerDown(clap())
   fireEvent.click(clap(), { detail: 1 })
-  expect(screen.queryByRole('button', { name: '준비됐어요' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '준비 완료' })).toBeNull()
   fireEvent.pointerDown(clap())
-  expect(screen.getByRole('button', { name: '준비됐어요' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
 })
 
 test('now 주입: 마감 1ms 전 탭은 통과, 마감 시각 탭은 패배', () => {
@@ -237,7 +237,7 @@ test('now 주입: 마감 1ms 전 탭은 통과, 마감 시각 탭은 패배', ()
   fireEvent.pointerDown(ready())
   t = 1000 + limitMs(1) - 1
   fireEvent.pointerDown(skip())
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   first.unmount()
 
   t = 5000
@@ -246,7 +246,7 @@ test('now 주입: 마감 1ms 전 탭은 통과, 마감 시각 탭은 패배', ()
   fireEvent.pointerDown(ready())
   t = 5000 + limitMs(1)
   fireEvent.pointerDown(skip())
-  expect(screen.getByText(`${pieceLabel(order[0])} 짝을 놓쳤어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 짝 놓침`)).toBeTruthy()
   expect(haptic).toHaveBeenLastCalledWith('error')
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)

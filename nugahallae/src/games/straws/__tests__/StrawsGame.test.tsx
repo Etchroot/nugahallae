@@ -26,8 +26,8 @@ const pick = (i: number) => {
 
 test('규칙 띠, 차례 문구, 막대 수 = 인원수', () => {
   render(<StrawsGame order={order} onFinish={() => {}} rng={() => 0} />)
-  expect(screen.getByText('짧은 막대는 딱 하나! 뽑으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('짧은 막대는 하나 뽑으면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getAllByRole('button', { name: /^막대 / })).toHaveLength(3)
 })
 
@@ -44,12 +44,12 @@ test('긴 막대를 뽑으면 통과가 뜨고 그 막대는 비활성, 다음 �
   pick(1)
   expect(straw(1).disabled).toBe(true)
   expect(screen.getByText('통과')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
   advance(400)
   fireEvent.click(straw(1))
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
 test('연타·동시 입력(400ms 안)은 한 번만 처리', () => {
@@ -57,7 +57,7 @@ test('연타·동시 입력(400ms 안)은 한 번만 처리', () => {
   pick(1)
   fireEvent.click(straw(2))
   expect(straw(2).disabled).toBe(false)
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
 test('짧은 막대: 오버레이, error 1회, END_EFFECT_MS 뒤 onFinish 1회, 이후 입력 무시', () => {
@@ -65,7 +65,7 @@ test('짧은 막대: 오버레이, error 1회, END_EFFECT_MS 뒤 onFinish 1회, 
   render(<StrawsGame order={order} onFinish={onFinish} rng={() => 0} />)
   pick(1)
   pick(0)
-  expect(screen.getByText(`${pieceLabel(order[1])} 짧은 막대!`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 짧은 막대`)).toBeTruthy()
   expect(haptic).toHaveBeenLastCalledWith('error')
   expect(haptic).toHaveBeenCalledTimes(2)
   advance(END_EFFECT_MS - 1)

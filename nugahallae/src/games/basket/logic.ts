@@ -93,5 +93,5 @@ export function recordText(r: BasketRecord): string {
   return `${r.made}/${THROWS}`
 }
 export function whyText(r: BasketRecord): string {
-  return `${r.made}개 넣었어요`
+  return `${r.made}개 넣음`
 }

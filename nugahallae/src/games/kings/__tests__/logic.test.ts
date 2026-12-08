@@ -23,7 +23,7 @@ test('효과 카드는 12종이고 문구가 지시서와 같다', () => {
   expect(EFFECTS.length).toBe(12)
   expect(EFFECTS[0]).toMatchObject({ kind: 'again', text: '한 번 더 뽑기' })
   expect(EFFECTS[1]).toMatchObject({ kind: 'skip', text: '다음 사람 건너뛰기' })
-  expect(EFFECTS.filter((e) => e.text === '쉬어 가요 (아무 일 없음)').length).toBe(2)
+  expect(EFFECTS.filter((e) => e.text === '쉬어 가기 (아무 일 없음)').length).toBe(2)
   expect(EFFECTS.filter((e) => e.kind === 'say').length).toBe(10)
 })
 

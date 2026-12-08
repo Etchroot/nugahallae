@@ -13,7 +13,7 @@ import type { Press } from './logic'
 import '../shared/record.css'
 import './lasttouch.css'
 
-const RULE = '신호가 뜨면 빨리 누르기! 가장 늦으면 벌칙'
+const RULE = '신호가 뜨면 빨리 누르기\n가장 늦으면 벌칙'
 
 type Phase = 'ready' | 'count' | 'wait' | 'signal' | 'done'
 
@@ -109,21 +109,21 @@ export function LastTouchGame({
     if (phaseRef.current !== 'signal') return
     const r = judgeLast(pressesRef.current, n, signalAt.current, rng)
     setTimes(r.times)
-    decide(r.loser, '가장 늦었어요')
+    decide(r.loser, '가장 늦음')
   }
 
   const onTileDown = (index: number, at: number) => {
     const p = phaseRef.current
     if (p === 'wait') {
       playSfx('buzz')
-      decide(index, '너무 빨랐어요')
+      decide(index, '신호 전에 누름')
       return
     }
     if (p !== 'signal') return
     // 신호 타이머가 돈 직후 처리됐지만 실제로는 신호보다 먼저 닿은 터치
     if (at < signalAt.current) {
       playSfx('buzz')
-      decide(index, '너무 빨랐어요')
+      decide(index, '신호 전에 누름')
       return
     }
     if (pressesRef.current.some((x) => x.index === index)) return
@@ -134,9 +134,9 @@ export function LastTouchGame({
   }
 
   let msg = ' '
-  if (phase === 'ready') msg = retry ? '다시 해 주세요' : '시작하면 신호를 기다려요'
-  else if (phase === 'wait') msg = '신호를 기다려요'
-  else if (phase === 'signal') msg = '지금!'
+  if (phase === 'ready') msg = retry ? '다시 하기' : '시작 후 신호 기다리기'
+  else if (phase === 'wait') msg = '신호 기다리기'
+  else if (phase === 'signal') msg = '지금'
   else if (phase === 'count') msg = String(cd)
 
   return (
@@ -158,9 +158,9 @@ export function LastTouchGame({
           renderStatus={(i) => {
             if (times) {
               const t = times[i]
-              return t === null ? '못 눌렀어요' : `${(t / 1000).toFixed(2)}초`
+              return t === null ? '못 누름' : `${(t / 1000).toFixed(2)}초`
             }
-            return pressed.includes(i) ? '눌렀어요' : ''
+            return pressed.includes(i) ? '누름' : ''
           }}
         />
         {overlay && (

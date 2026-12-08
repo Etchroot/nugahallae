@@ -16,7 +16,7 @@ import type { RulerRecord } from './logic'
 import '../shared/record.css'
 import './ruler.css'
 
-const RULE = '자 없이 감으로! 가장 많이 틀리면 벌칙'
+const RULE = '자 없이 감으로 긋기\n가장 많이 틀리면 벌칙'
 const AREA_H = 240
 
 type Phase = 'ready' | 'drawing' | 'done'
@@ -253,19 +253,19 @@ export function RulerGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage rul-stage">
-        <div className="rul-target-text">{target}cm를 그어 보세요</div>
+        <div className="rul-target-text">{target}cm 긋기</div>
         <div className="rul-msg">
           {phase === 'done'
-            ? '기록했어요'
+            ? '기록 완료'
             : msg === 'short'
-              ? '조금 더 길게 그어 주세요'
+              ? '더 길게 긋기'
               : msg === 'retry'
-                ? '다시 해 주세요'
+                ? '다시 하기'
                 : phase === 'drawing'
                   ? ' '
-                  : '빈 곳을 누르고 옆으로 끌어 보세요'}
+                  : '빈 곳을 누르고 옆으로 끌기'}
         </div>
         <svg
           ref={svgRef}

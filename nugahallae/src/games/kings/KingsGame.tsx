@@ -74,7 +74,7 @@ export function KingsGame({
       playSfx('loseSting')
       const loser = r.state.loserIdx === null ? null : order[r.state.loserIdx]
       if (loser) {
-        setOverlay(`${pieceLabel(loser)} 마지막 왕을 뽑았어요`)
+        setOverlay(`${pieceLabel(loser)} 마지막 왕 뽑음`)
         timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
       }
     }
@@ -93,8 +93,8 @@ export function KingsGame({
 
   return (
     <div className="kg-root">
-      <div className="kg-bar">왕 카드는 4장! 네 번째 왕을 뽑으면 벌칙</div>
-      <div className="kg-turn">👉 {pieceLabel(who)} 차례예요</div>
+      <div className="kg-bar">{'왕 카드는 4장\n네 번째 왕을 뽑으면 벌칙'}</div>
+      <div className="kg-turn">{pieceLabel(who)} 차례</div>
       <div className="kg-count">{`왕 ${state.kings}/${KING_COUNT}`}</div>
       <div className="kg-stage">
         <ul className="kg-grid">
@@ -133,14 +133,14 @@ export function KingsGame({
         {showing ? (
           <>
             <p className="kg-result" role="status">
-              {showing.kind === 'king' ? '왕이에요' : showing.text}
+              {showing.kind === 'king' ? '왕 뽑음' : showing.text}
             </p>
             <button type="button" className="kg-ok" onClick={guard(ok)}>
-              확인했어요
+              확인
             </button>
           </>
         ) : (
-          <p className="kg-hint">{state.phase === 'over' ? ' ' : '카드를 한 장 골라요'}</p>
+          <p className="kg-hint">{state.phase === 'over' ? ' ' : '카드 한 장 고르기'}</p>
         )}
       </div>
     </div>

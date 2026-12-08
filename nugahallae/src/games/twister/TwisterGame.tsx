@@ -14,7 +14,7 @@ import type { TwisterRecord } from './logic'
 import '../shared/record.css'
 import './twister.css'
 
-const RULE = '틀리면 가장 나쁨! 모두 맞히면 가장 느린 사람이 벌칙'
+const RULE = '틀리면 벌칙\n모두 맞히면 느린 사람 벌칙'
 
 type Phase = 'ready' | 'reading' | 'judge' | 'done'
 
@@ -117,13 +117,13 @@ export function TwisterGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage tw-field">
         <p className="tw-sentence">{sentence}</p>
         <div className="tw-note">
-          {phase === 'judge' && '맞았는지는 함께 있는 사람들이 판정해요'}
-          {phase === 'ready' && retry && '다시 해 주세요'}
-          {phase === 'reading' && '소리 내어 읽어요'}
+          {phase === 'judge' && '다른 사람들이 판정'}
+          {phase === 'ready' && retry && '다시 하기'}
+          {phase === 'reading' && '소리 내어 읽기'}
           {phase === 'done' && lastRec ? recordText(lastRec) : null}
         </div>
       </div>
@@ -135,7 +135,7 @@ export function TwisterGame({
         )}
         {phase === 'reading' && (
           <button key="stop" type="button" className="rg-btn" onClick={guard(stop)}>
-            다 읽었어요
+            다 읽음
           </button>
         )}
         {phase === 'judge' && (
@@ -144,7 +144,7 @@ export function TwisterGame({
               성공
             </button>
             <button type="button" className="rg-btn rg-danger tw-big tw-bad" onClick={guard(judge(false))}>
-              틀렸어요
+              실패
             </button>
           </div>
         )}

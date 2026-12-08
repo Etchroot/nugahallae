@@ -30,14 +30,14 @@ afterEach(() => vi.useRealTimers())
 
 const mount = (rng = () => 0, onFinish: (p: unknown) => void = () => {}) =>
   render(<TopicBombGame order={order} onFinish={onFinish} rng={rng} now={now} />)
-const start = () => fireEvent.click(screen.getByRole('button', { name: '시작하기' }))
+const start = () => fireEvent.click(screen.getByRole('button', { name: '시작' }))
 const pass = () => fireEvent.click(screen.getByRole('button', { name: '넘기기' }))
 
 test('규칙 띠, 주제, 시작 버튼, 주제 바꾸기', () => {
   mount()
-  expect(screen.getByText('주제에 맞는 말을 하고 넘기기! 터지면 벌칙')).toBeTruthy()
+  expect(screen.getByText('주제에 맞는 말 하고 넘기기 터지면 벌칙')).toBeTruthy()
   expect(screen.getByText(TOPICS[0])).toBeTruthy()
-  expect(screen.getByRole('button', { name: '시작하기' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   expect(screen.getByRole('button', { name: /^주제 바꾸기/ })).toBeTruthy()
 })
 
@@ -57,7 +57,7 @@ test('시작하면 주제는 계속 보이고 바꾸기는 사라진다', () => 
   start()
   expect(screen.getByTestId('tb-topic').textContent).toBe(TOPICS[0])
   expect(screen.queryByRole('button', { name: /^주제 바꾸기/ })).toBeNull()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByRole('button', { name: '넘기기' })).toBeTruthy()
 })
 
@@ -65,19 +65,19 @@ test('시작 직후 400ms 안의 넘기기 탭은 무시, 이후 넘기기는 ta
   mount()
   start()
   pass() // 더블탭
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   advance(400)
   pass()
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
   pass() // 연타
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   advance(400)
   pass()
   advance(400)
   pass()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
 })
 
 test('터지면 들고 있는 사람 패배: 오버레이, error 1회, 500ms 뒤 onFinish 1회', () => {
@@ -92,7 +92,7 @@ test('터지면 들고 있는 사람 패배: 오버레이, error 1회, 500ms 뒤
   advance(1)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 폭탄이 터졌어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 펑`)).toBeTruthy()
   advance(400)
   fireEvent.click(screen.getByRole('button', { name: '넘기기' })) // 터진 뒤 입력 무시
   advance(END_EFFECT_MS - 400 - 1)
@@ -113,7 +113,7 @@ test('큰 시간 점프(타이머 지연)에도 실제 경과 시간으로 정�
     clock += FUSE + 5000
     vi.advanceTimersByTime(100)
   })
-  expect(screen.getByText(`${pieceLabel(order[0])} 폭탄이 터졌어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 펑`)).toBeTruthy()
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
 })
@@ -154,7 +154,7 @@ test('심지 시간은 DOM에 드러나지 않는다(숫자·aria·data·title)'
 test('불 붙이기 연타는 심지를 한 번만 시작', () => {
   const onFinish = vi.fn()
   mount(() => 0, onFinish)
-  const b = screen.getByRole('button', { name: '시작하기' })
+  const b = screen.getByRole('button', { name: '시작' })
   fireEvent.click(b)
   fireEvent.click(b)
   advance(FUSE + 5000)
@@ -195,7 +195,7 @@ test('심지가 이미 다 탔는데 틱이 아직 안 돈 상태에서 넘기�
     clock += FUSE + 1000 // 타이머는 돌리지 않고 시계만 감
   })
   pass()
-  expect(screen.getByText(`${pieceLabel(order[0])} 폭탄이 터졌어요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 펑`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(END_EFFECT_MS)

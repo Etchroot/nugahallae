@@ -32,7 +32,7 @@ const run = (rng: () => number) => {
   fireEvent.click(screen.getByRole('button', { name: '불 붙이기' }))
   for (let k = 0; k < 10; k++) {
     advance(1000)
-    fireEvent.pointerDown(screen.getByRole('button', { name: /^탭탭! 넘기기/ }), { button: 0 })
+    fireEvent.pointerDown(screen.getByRole('button', { name: /^넘기기/ }), { button: 0 })
   }
   const r = {
     sfx: vi.mocked(playSfx).mock.calls.map((c) => [...c]),

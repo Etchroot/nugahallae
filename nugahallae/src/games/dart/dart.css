@@ -1,0 +1,29 @@
+.dart-board {
+  display: block;
+  width: 100%;
+  max-width: min(420px, 44vh);
+  aspect-ratio: 1;
+  touch-action: none;
+}
+.dart-ring-a { fill: var(--pl-surface); stroke: var(--pl-line); stroke-width: 1; }
+.dart-ring-b { fill: var(--pl-surface-2); stroke: var(--pl-line); stroke-width: 1; }
+.dart-bull { fill: var(--pl-danger); }
+.dart-aim { fill: none; stroke: var(--pl-text); stroke-width: 2.5; stroke-linecap: round; }
+.dart-pin { stroke: var(--pl-surface); stroke-width: 2; }
+.dart-shots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.dart-shot {
+  min-width: 56px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--pl-text);
+}
+.dart-shot.dart-empty { color: var(--pl-disabled-text); }

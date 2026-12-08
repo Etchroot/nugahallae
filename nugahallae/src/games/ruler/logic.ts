@@ -49,5 +49,5 @@ export function recordText(r: RulerRecord): string {
 }
 
 export function whyText(r: RulerRecord): string {
-  return `${r.err.toFixed(1)}cm 차이 났어요`
+  return `${r.err.toFixed(1)}cm 차이`
 }

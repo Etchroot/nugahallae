@@ -1,0 +1,23 @@
+.towel-scene {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  max-height: 170px;
+}
+.towel-path {
+  fill: none;
+  stroke: var(--pl-line);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+.towel-face {
+  font-size: 17px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.towel-runner { fill: var(--pl-text-2); }
+.towel-cloth {
+  fill: var(--pl-danger);
+  stroke: var(--pl-surface);
+  stroke-width: 2;
+}

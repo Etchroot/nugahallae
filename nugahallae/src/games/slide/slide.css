@@ -1,0 +1,52 @@
+.slide-board {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--pl-rule-bg);
+  box-shadow: 0 0 0 3px var(--pl-text-3);
+  overflow: hidden;
+  touch-action: none;
+}
+.slide-cells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+.slide-cell { box-shadow: inset 0 0 0 1px var(--pl-surface); }
+.slide-cell.slide-wall { background: var(--pl-text-3); box-shadow: none; }
+.slide-cell.slide-exit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pl-success-bg);
+  box-shadow: inset 0 0 0 3px var(--pl-success-text);
+  color: var(--pl-success-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.slide-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16.666%;
+  height: 16.666%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms ease-out;
+  pointer-events: none;
+}
+.slide-piece span {
+  width: 78%;
+  height: 78%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+}

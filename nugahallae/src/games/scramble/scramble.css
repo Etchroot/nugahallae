@@ -1,0 +1,47 @@
+.scramble-row {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.scramble-slot,
+.scramble-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 위 칸: 비어 있으면 밑줄만 */
+.scramble-slot {
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--pl-line);
+  border-radius: 0;
+}
+.scramble-slot.scramble-filled {
+  border-radius: 12px;
+  background: var(--pl-rule-bg);
+  box-shadow: none;
+  color: var(--pl-rule-text);
+}
+.scramble-tile {
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+}
+.scramble-tile:active { background: var(--pl-surface-2); }
+/* 위로 올라간 타일의 빈자리 */
+.scramble-tile.scramble-used {
+  background: var(--pl-surface-2);
+  box-shadow: none;
+  color: transparent;
+}

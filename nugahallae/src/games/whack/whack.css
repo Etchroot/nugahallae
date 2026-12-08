@@ -1,0 +1,65 @@
+.whack-info {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--pl-text-2);
+}
+.whack-info b {
+  margin-right: 2px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--pl-text);
+}
+.whack-board {
+  width: 100%;
+  max-width: 340px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  touch-action: none;
+}
+.whack-hole {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pl-line);
+  overflow: hidden;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.whack-hole.whack-hit { background: var(--pl-success-bg); }
+.whack-mole {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 22%;
+  bottom: -18%;
+  border-radius: 50% 50% 0 0;
+  background: var(--pl-warn);
+  pointer-events: none;
+}
+.whack-eye {
+  position: absolute;
+  top: 26%;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pl-text);
+}
+.whack-eye.whack-eye-l { left: 26%; }
+.whack-eye.whack-eye-r { right: 26%; }
+.whack-nose {
+  position: absolute;
+  left: 38%;
+  right: 38%;
+  top: 44%;
+  aspect-ratio: 3 / 2;
+  border-radius: 50%;
+  background: var(--pl-surface);
+}

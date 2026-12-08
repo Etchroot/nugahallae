@@ -1,0 +1,31 @@
+.chamcham-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  width: 168px;
+  height: 168px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 4px var(--pl-text);
+  transition: transform 0.12s ease-out;
+}
+.chamcham-eye {
+  width: 20px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--pl-text);
+  transition: transform 0.12s ease-out;
+}
+/* 고개를 돌리면 얼굴이 살짝 움직이고 눈은 그쪽 가장자리로 몰린다 */
+.chamcham-face.chamcham-left { transform: translateX(-28px); }
+.chamcham-face.chamcham-right { transform: translateX(28px); }
+.chamcham-face.chamcham-left .chamcham-eye { transform: translateX(-38px); }
+.chamcham-face.chamcham-right .chamcham-eye { transform: translateX(38px); }
+.chamcham-face.chamcham-caught { box-shadow: inset 0 0 0 4px var(--pl-danger); }
+.chamcham-face.chamcham-caught .chamcham-eye { background: var(--pl-danger); }
+@media (prefers-reduced-motion: reduce) {
+  .chamcham-face,
+  .chamcham-eye { transition: none; }
+}

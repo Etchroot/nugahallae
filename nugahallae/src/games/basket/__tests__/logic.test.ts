@@ -113,8 +113,8 @@ describe('기록', () => {
     expect(THROWS).toBe(3)
     const r = makeRecord(a, 2)
     expect(recordText(r)).toBe('2/3')
-    expect(whyText(r)).toBe('2개 넣었어요')
-    expect(whyText(makeRecord(a, 0))).toBe('0개 넣었어요')
+    expect(whyText(r)).toBe('2개 넣음')
+    expect(whyText(makeRecord(a, 0))).toBe('0개 넣음')
   })
 })
 

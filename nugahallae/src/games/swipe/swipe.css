@@ -1,0 +1,34 @@
+.swipe-pad {
+  width: 100%;
+  max-width: 420px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 20px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  touch-action: none;
+  outline: none;
+}
+.swipe-arrow {
+  width: 56%;
+  max-width: 200px;
+  height: auto;
+}
+.swipe-arrow.swipe-blue { color: var(--pl-primary); }
+.swipe-arrow.swipe-red { color: var(--pl-danger); }
+.swipe-count {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--pl-text-2);
+}
+.swipe-miss {
+  min-height: 24px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pl-danger-text);
+}

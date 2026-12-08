@@ -78,12 +78,10 @@ test('준비 화면에도 배너가 있고, 게임이 시작되면 배너를 걷
   await screen.findByTestId('top-banner')
   fireEvent.click(screen.getByText('돌림판'))
   expect(screen.getByTestId('top-banner')).toBeInTheDocument()
-  fireEvent.click(screen.getByText('동물 고르기 시작'))
   for (let i = 1; i <= 4; i++) {
     fireEvent.click(screen.getAllByTestId('piece-card').find((c) => !(c as HTMLButtonElement).disabled)!)
-    fireEvent.click(screen.getByText('확인했어요'))
   }
-  fireEvent.click(screen.getByText('시작하기'))
+  fireEvent.click(screen.getByText('게임 시작'))
   expect(await screen.findByRole('button', { name: '돌리기' })).toBeInTheDocument()
   expect(screen.queryByTestId('top-banner')).not.toBeInTheDocument()
   expect(detach).toHaveBeenCalled()

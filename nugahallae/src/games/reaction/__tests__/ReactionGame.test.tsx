@@ -48,18 +48,18 @@ const foul = () => {
 
 test('규칙 띠, 차례, 준비 패드가 보인다', () => {
   mount()
-  expect(screen.getByText('초록색이 되면 탭! 가장 느리면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('초록색이 되면 누르기 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(pad().textContent).toBe('탭해서 준비')
 })
 
-test('탭 → 대기(빨강) → 지금!! → 반응 시간 ms 표시', () => {
+test('탭 → 대기(빨강) → 지금 → 반응 시간 ms 표시', () => {
   mount()
   tapPad()
-  expect(pad().textContent).toBe('초록색이 되면 탭!')
+  expect(pad().textContent).toBe('초록색이 되면 누르기')
   expect(pad().getAttribute('data-state')).toBe('wait')
   advance(WAIT)
-  expect(pad().textContent).toBe('지금!!')
+  expect(pad().textContent).toBe('지금')
   expect(pad().getAttribute('data-state')).toBe('go')
   advance(312)
   tapPad()
@@ -75,9 +75,9 @@ test('빨간색일 때 누르면 부정출발, 시작 직후 더블탭은 무시
   expect(pad().getAttribute('data-state')).toBe('wait')
   advance(400)
   tapPad() // 진짜 부정출발
-  expect(pad().textContent).toBe('부정출발! 🚫')
+  expect(pad().textContent).toBe('부정출발')
   advance(WAIT * 3) // 취소된 타이머가 초록으로 바꾸지 않는다
-  expect(pad().textContent).toBe('부정출발! 🚫')
+  expect(pad().textContent).toBe('부정출발')
 })
 
 test('끝난 뒤 패드 입력은 무시', () => {
@@ -102,7 +102,7 @@ test('가장 느린 사람이 onFinish로 1회, haptic error 1회, 마지막 버
   expect(items[2].className).toContain('rg-lose')
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 520ms로 제일 느렸어요 🐢`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 520ms로 가장 느림`)).toBeTruthy()
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -121,9 +121,9 @@ test('부정출발은 최악 기록, 동점이면 동점자 중 랜덤 문구', 
   foul()
   next()
   const items = screen.getAllByRole('listitem')
-  expect(items.map((l) => l.querySelector('b')?.textContent)).toEqual(['300 ms', '부정출발 🚫', '부정출발 🚫'])
+  expect(items.map((l) => l.querySelector('b')?.textContent)).toEqual(['300 ms', '부정출발', '부정출발'])
   // rng=0 → 동점 후보 중 첫 번째(order[0])
-  expect(screen.getByText(`${pieceLabel(order[0])} 부정출발로 탈락했어요 🚫 (동점자 중 랜덤)`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 부정출발 (동점자 중 랜덤)`)).toBeTruthy()
   advance(RECORD_END_MS)
   expect(onFinish).toHaveBeenCalledWith(order[0])
   expect(onFinish).toHaveBeenCalledTimes(1)
@@ -158,7 +158,7 @@ test('결과 직후(100ms 안) 다음 사람을 눌러도 건너뛰지 않는다
   reactAfter(300)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(pad().textContent).toBe('300 ms')
 })
 

@@ -64,5 +64,5 @@ test('기록 문구: 벌점 1초, 실수 표시', () => {
   expect(r.ms).toBe(10000)
   expect(recordText(r)).toBe('10.00초 (실수 1)')
   expect(recordText(makeRecord(p, 9876, 0))).toBe('9.88초')
-  expect(whyText(r)).toBe('10.00초로 가장 느렸어요')
+  expect(whyText(r)).toBe('10.00초로 가장 느림')
 })

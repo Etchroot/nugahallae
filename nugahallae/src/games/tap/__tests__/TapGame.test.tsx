@@ -48,8 +48,8 @@ const setHidden = (hidden: boolean) => {
 
 test('규칙 띠, 차례, 시작 패드가 보인다', () => {
   mount()
-  expect(screen.getByText('5초 동안 연타! 가장 적으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('5초 동안 연타 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(pad().textContent).toBe('탭해서 시작')
 })
 
@@ -100,7 +100,7 @@ test('가장 적게 누른 사람이 onFinish로 1회, haptic error 1회, 마지
   expect(items[2].className).toContain('rg-lose')
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 5초 동안 5번밖에 못 눌렀어요 🐌`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 5초 동안 5번만 누름`)).toBeTruthy()
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -118,7 +118,7 @@ test('최소 동점이면 동점자 중 랜덤 문구', () => {
   next()
   round(5)
   next()
-  expect(screen.getByText(`${pieceLabel(order[0])} 5초 동안 5번밖에 못 눌렀어요 🐌 (동점자 중 랜덤)`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 5초 동안 5번만 누름 (동점자 중 랜덤)`)).toBeTruthy()
   advance(RECORD_END_MS)
   expect(onFinish).toHaveBeenCalledWith(order[0])
 })
@@ -170,14 +170,14 @@ test('5초 동안 화면이 숨겨졌으면 그 시도는 무효, 같은 사람�
   advance(1000)
   setHidden(false)
   advance(5000)
-  expect(screen.getByText('다시 해 주세요')).toBeTruthy()
+  expect(screen.getByText('다시 하기')).toBeTruthy()
   expect(pad().textContent).toBe('탭해서 시작')
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.queryByRole('button', { name: '다음 사람' })).toBeNull()
   // 다시 시작하면 안내가 사라지고 정상 진행
   clock += 500
   tapPad()
-  expect(screen.queryByText('다시 해 주세요')).toBeNull()
+  expect(screen.queryByText('다시 하기')).toBeNull()
   advance(2100)
   tapPad(6)
   advance(5000)
@@ -196,10 +196,10 @@ test('연타 막판 탭 직후(100ms 안) 나타난 다음 사람 버튼은 눌�
   advance(100)
   expect(pad().textContent).toContain('11회')
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
 })
 
 test('다음 사람 직후(100ms 안) 패드를 눌러도 다음 사람이 시작되지 않는다', () => {

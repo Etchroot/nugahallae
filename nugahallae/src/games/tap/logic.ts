@@ -34,5 +34,5 @@ export function recordText(n: number): string {
 }
 
 export function whyText(n: number): string {
-  return `5초 동안 ${n}번밖에 못 눌렀어요 🐌`
+  return `5초 동안 ${n}번만 누름`
 }

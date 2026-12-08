@@ -1,0 +1,22 @@
+.stack-field {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: min(300px, 40vh);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  touch-action: none;
+}
+.stack-block {
+  position: absolute;
+  height: 10%;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border-bottom: 2px solid var(--pl-surface);
+}
+.stack-base { background: var(--pl-text-3); }
+.stack-moving { opacity: 0.75; }
+.stack-miss { background: var(--pl-danger); opacity: 0.6; }
+.stack-count { color: var(--pl-text); }

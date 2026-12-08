@@ -41,5 +41,5 @@ export function recordText(r: GaugeRecord): string {
 }
 
 export function whyText(r: GaugeRecord): string {
-  return `중앙에서 ${r.d.toFixed(1)} 벗어났어요`
+  return `중앙에서 ${r.d.toFixed(1)} 벗어남`
 }

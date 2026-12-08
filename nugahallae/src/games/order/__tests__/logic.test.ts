@@ -30,5 +30,5 @@ test('벌점은 실수당 1초, 기록 문구', () => {
   const r2 = makeRecord(p, 12340, 2)
   expect(r2.ms).toBe(14340)
   expect(recordText(r2)).toBe('14.34초 (실수 2)')
-  expect(whyText(r2)).toBe('14.34초로 가장 느렸어요')
+  expect(whyText(r2)).toBe('14.34초, 가장 느림')
 })

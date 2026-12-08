@@ -1,0 +1,30 @@
+.chosung-pair {
+  display: block;
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  /* 자간만큼 오른쪽으로 밀리는 것을 되돌린다 */
+  margin-right: -0.12em;
+}
+.chosung-bar {
+  width: 100%;
+  max-width: 420px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--pl-surface-2);
+  overflow: hidden;
+}
+.chosung-fill {
+  height: 100%;
+  border-radius: 7px;
+  background: var(--pl-primary);
+}
+.chosung-fill.chosung-low { background: var(--pl-danger); }
+.chosung-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}

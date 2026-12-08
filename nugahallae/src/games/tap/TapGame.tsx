@@ -147,7 +147,7 @@ export function TapGame({
   if (ranked) {
     return (
       <div className="rg-root">
-        <div className="rg-bar">5초 동안 연타! 가장 적으면 벌칙</div>
+        <div className="rg-bar">{'5초 동안 연타\n가장 적으면 벌칙'}</div>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r.v) }))} />
         {overlay && (
           <div className="rg-overlay" role="status">
@@ -165,12 +165,12 @@ export function TapGame({
         ? String(cd ?? '')
         : round.phase === 'go'
           ? String(round.count)
-          : `${round.count}회 끝!`
+          : `${round.count}회 끝`
 
   return (
     <div className="rg-root">
-      <div className="rg-bar">5초 동안 연타! 가장 적으면 벌칙</div>
-      <div className="rg-turn">👉 {pieceLabel(piece)} 차례예요</div>
+      <div className="rg-bar">{'5초 동안 연타\n가장 적으면 벌칙'}</div>
+      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
       <div className="rg-stage">
         <button
           key={idx}
@@ -189,7 +189,7 @@ export function TapGame({
           {label}
         </button>
         <p className="tp-retry" role="status">
-          {retry ? '다시 해 주세요' : ''}
+          {retry ? '다시 하기' : ''}
         </p>
         <div className="tp-bar" aria-hidden="true">
           <i

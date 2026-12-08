@@ -40,11 +40,11 @@ const ev = (type: string, pointerId: number): Event => {
   return e
 }
 const fire = (el: Element, type: string) => act(() => { el.dispatchEvent(ev(type, 1)) })
-const holdBtn = () => screen.getByRole('button', { name: '꾹 눌러서 확인' })
+const holdBtn = () => screen.getByRole('button', { name: '꾹 눌러 확인' })
 
 test('제시어 확인 소리는 라이어든 아니든 똑같다', () => {
   render(<LiarGame order={order} onFinish={() => {}} rng={mkRng(1)} now={now} />)
-  click('제시어 확인 시작')
+  click('제시어 확인')
   const perPerson: unknown[][] = []
   for (let i = 0; i < order.length; i++) {
     vi.mocked(playSfx).mockClear()
@@ -61,13 +61,13 @@ test('제시어 확인 소리는 라이어든 아니든 똑같다', () => {
 
 test('투표할 때 누구를 골라도 같은 소리이고, 동물 울음은 내지 않는다', () => {
   render(<LiarGame order={order} onFinish={() => {}} rng={mkRng(0)} now={now} />)
-  click('제시어 확인 시작')
+  click('제시어 확인')
   for (let i = 0; i < order.length; i++) {
     fire(holdBtn(), 'pointerdown')
     fire(holdBtn(), 'pointerup')
     click('다음 사람')
   }
-  click('투표하러 가기')
+  click('투표 시작')
   const picks: unknown[][] = []
   for (const p of order.slice(1)) {
     vi.mocked(playSfx).mockClear()
@@ -79,7 +79,7 @@ test('투표할 때 누구를 골라도 같은 소리이고, 동물 울음은 �
   for (let v = 0; v < order.length; v++) {
     const other = order[(v + 1) % order.length]
     fireEvent.click(screen.getByRole('button', { name: pieceLabel(other) }))
-    click('확인했어요')
+    click('확정')
   }
   expect(playAnimal).not.toHaveBeenCalled()
 })

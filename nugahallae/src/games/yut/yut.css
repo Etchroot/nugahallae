@@ -1,0 +1,46 @@
+.yut-sticks {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  height: 180px;
+}
+/* 등(둥근 면): 나무색에 홈 세 줄 */
+.yut-stick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  width: 36px;
+  height: 150px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: var(--pl-basket-fill);
+  box-shadow: inset 0 0 0 2px var(--pl-warn);
+}
+.yut-stick i {
+  display: block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pl-warn-text);
+}
+/* 배(평평한 면): 밝은 속살 */
+.yut-stick.yut-flat {
+  border-radius: 6px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 2px var(--pl-line);
+}
+.yut-toss { animation: yut-drop 0.3s ease-out; }
+.yut-toss:nth-child(1) { rotate: -7deg; }
+.yut-toss:nth-child(2) { rotate: 4deg; }
+.yut-toss:nth-child(3) { rotate: -3deg; }
+.yut-toss:nth-child(4) { rotate: 8deg; }
+@keyframes yut-drop {
+  from { transform: translateY(-36px); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yut-toss { animation: none; }
+}

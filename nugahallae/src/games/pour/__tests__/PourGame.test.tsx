@@ -8,7 +8,7 @@ import { haptic } from '../../../platform/sdk'
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
 const order = drawPieces(3, () => 0.5)
-const passName = '다음 사람에게 넘기기'
+const passName = '넘기기'
 
 beforeEach(() => {
   vi.useFakeTimers({
@@ -29,8 +29,8 @@ const press = (ms: number) => {
 
 test('규칙 띠와 차례가 보인다', () => {
   render(<PourGame order={order} onFinish={() => {}} />)
-  expect(screen.getByText('꾹 누르면 붓고, 떼면 멈춰요. 넘치게 하면 벌칙!')).toBeTruthy()
-  expect(screen.getByText(`👉 ${pieceLabel(order[0])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText('꾹 누르면 붓기, 떼면 멈춤 넘치게 하면 벌칙')).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
   expect(screen.getByText('살짝 탭하면 한 방울, 꾹 누르면 콸콸')).toBeTruthy()
 })
 
@@ -106,7 +106,7 @@ test('누르는 중에 넘기기를 누르면 붓기가 끝나고 다음 사람�
   fireEvent.pointerDown(cup())
   advance(300)
   fireEvent.click(passBtn())
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   const v = volume()
   advance(2000)
   expect(volume()).toBe(v)
@@ -121,13 +121,13 @@ test('넘기기 연타해도 차례는 한 번만 넘어가고, 400ms 안에는 
   advance(399)
   press(100) // 잠금 중이라 무시됨
   fireEvent.click(passBtn())
-  expect(screen.getByText(`👉 ${pieceLabel(order[1])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
   expect(passBtn().disabled).toBe(true)
   advance(1)
   press(100)
   expect(passBtn().disabled).toBe(false)
   fireEvent.click(passBtn())
-  expect(screen.getByText(`👉 ${pieceLabel(order[2])} 차례예요`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[2])} 차례`)).toBeTruthy()
 })
 
 test('넘긴 직후 400ms 안의 잔 누르기는 무시된다', () => {
@@ -151,7 +151,7 @@ test('limit 고정 후 계속 부으면 넘치고 END_EFFECT_MS 뒤 onFinish가 
   fireEvent.pointerUp(cup())
   expect(haptic).toHaveBeenCalledWith('error')
   expect(vi.mocked(haptic).mock.calls.filter((c) => c[0] === 'error')).toHaveLength(1)
-  expect(screen.getByText(`${pieceLabel(order[0])} 넘쳤다!`)).toBeTruthy() // 넘친 즉시 표시
+  expect(screen.getByText(`${pieceLabel(order[0])} 넘쳐서 벌칙`)).toBeTruthy() // 넘친 즉시 표시
   expect(onFinish).not.toHaveBeenCalled()
   advance(END_EFFECT_MS - 100) // 넘침은 7800ms 안 어딘가(<=~70ms 전)라 여유를 둔다
   expect(onFinish).not.toHaveBeenCalled()
@@ -206,6 +206,6 @@ test('화면에 limit 수치나 디버그 텍스트가 없다(넘침 연출 후�
   advance(7800)
   fireEvent.pointerUp(cup())
   check()
-  expect(screen.getByText(/넘쳤다!$/)).toBeTruthy()
+  expect(screen.getByText(/넘쳐서 벌칙$/)).toBeTruthy()
   check()
 })

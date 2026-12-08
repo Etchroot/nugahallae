@@ -1,0 +1,41 @@
+.bounce-wrap {
+  width: 100%;
+  max-width: 280px;
+}
+.bounce-board {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bounce-frame { fill: var(--pl-surface); stroke: var(--pl-text-3); stroke-width: 2; }
+.bounce-divider { stroke: var(--pl-line); stroke-width: 2; }
+.bounce-arrow { stroke: var(--pl-primary); stroke-width: 5; stroke-linecap: round; fill: none; }
+.bounce-arrow-head { fill: var(--pl-primary); }
+.bounce-start { fill: var(--pl-primary); }
+.bounce-path { stroke: var(--pl-text-3); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+.bounce-ball { fill: var(--pl-danger); }
+.bounce-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 4px;
+  padding: 0 1.5%;
+  gap: 4px;
+}
+.bounce-slot {
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.bounce-slot:disabled { color: var(--pl-disabled-text); }
+.bounce-slot.bounce-picked { box-shadow: inset 0 0 0 3px var(--pl-primary); color: var(--pl-text); }
+.bounce-slot.bounce-right { background: var(--pl-success-bg); color: var(--pl-success-text); box-shadow: none; }
+.bounce-slot.bounce-miss { box-shadow: inset 0 0 0 3px var(--pl-danger); color: var(--pl-danger-text); }

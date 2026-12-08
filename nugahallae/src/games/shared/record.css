@@ -15,6 +15,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   word-break: keep-all;
+  white-space: pre-line;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -128,3 +129,53 @@
 }
 .rg-rank b { font-weight: 700; white-space: nowrap; }
 .rg-rank li.rg-lose { background: var(--pl-danger-fill); color: #fff; box-shadow: none; }
+.rg-turn-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 1;
+  vertical-align: -7px;
+}
+/* 보조 버튼(회색): 넘기기·다시 하기처럼 덜 중요한 동작 */
+.rg-btn.rg-sub { background: var(--pl-surface-2); color: var(--pl-text-2); }
+/* 무대 안의 큰 숫자·기록 문구 */
+.rg-big { font-size: 40px; font-weight: 700; line-height: 1.2; text-align: center; }
+.rg-note { min-height: 24px; font-size: 17px; font-weight: 600; color: var(--pl-text-2); text-align: center; }
+/* 무대 안의 흰 카드(문제·제시어) */
+.rg-card {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 24px 20px;
+  border-radius: 20px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+/* 보기 버튼 묶음(2열). 한 줄로 쓰려면 rg-choices-1 */
+.rg-choices { width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rg-choices.rg-choices-1 { grid-template-columns: minmax(0, 1fr); }
+.rg-choice {
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  color: var(--pl-text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  word-break: keep-all;
+  touch-action: manipulation;
+}
+.rg-choice:active { background: var(--pl-surface-2); }
+.rg-choice:disabled { color: var(--pl-disabled-text); }

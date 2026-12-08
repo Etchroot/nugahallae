@@ -79,7 +79,7 @@ export function WiresGame({
     const loser = s.loserIdx === null ? null : order[s.loserIdx]
     if (!loser) return
     setOverlay(
-      s.reason === 'timeout' ? `${pieceLabel(loser)} 시간이 다 됐어요` : `${pieceLabel(loser)} 펑!`,
+      s.reason === 'timeout' ? `${pieceLabel(loser)} 시간 초과` : `${pieceLabel(loser)} 펑`,
     )
     timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
   }
@@ -158,8 +158,8 @@ export function WiresGame({
 
   return (
     <div className="wr-root">
-      <div className="wr-bar">틀린 전선은 딱 하나! 자르면 펑</div>
-      <div className="wr-turn">👉 {pieceLabel(who)} 차례예요</div>
+      <div className="wr-bar">{'틀린 전선은 하나\n자르면 벌칙'}</div>
+      <div className="wr-turn">{pieceLabel(who)} 차례</div>
       <div className="wr-time" aria-hidden="true">
         <div className="wr-time-fill" data-testid="wr-bar-fill" style={{ width: `${fill}%` }} />
       </div>
@@ -193,13 +193,13 @@ export function WiresGame({
           </div>
         )}
       </div>
-      {retry && <p className="wr-retry">다시 해 주세요</p>}
+      {retry && <p className="wr-retry">다시 하기</p>}
       {state.phase === 'ready' ? (
         <button type="button" className="wr-ready" onClick={guard(begin)}>
-          준비됐어요
+          준비 완료
         </button>
       ) : (
-        <p className="wr-hint">{over ? ' ' : '시간 안에 전선 하나를 골라 잘라요'}</p>
+        <p className="wr-hint">{over ? ' ' : '시간 안에 전선 하나 자르기'}</p>
       )}
     </div>
   )

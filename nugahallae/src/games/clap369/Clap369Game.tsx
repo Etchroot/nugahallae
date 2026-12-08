@@ -54,7 +54,7 @@ export function Clap369Game({
     const loser = order[r.turn % order.length]
     void haptic('error')
     playSfx('loseSting')
-    setOverlay(`${pieceLabel(loser)} 짝을 놓쳤어요`)
+    setOverlay(`${pieceLabel(loser)} 짝 놓침`)
     timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
   }
 
@@ -128,11 +128,11 @@ export function Clap369Game({
   const player = order[turn % order.length]
   return (
     <div className="c3-root">
-      <div className="c3-bar">3·6·9가 들어가면 짝! 놓치면 벌칙</div>
+      <div className="c3-bar">{'3·6·9가 들어가면 짝\n놓치면 벌칙'}</div>
       {phase === 'ready' && (
         <div className="c3-stage">
-          <div className="c3-turn">👉 {pieceLabel(player)} 차례예요</div>
-          {retry && <p className="c3-retry">다시 해 주세요</p>}
+          <div className="c3-turn">{pieceLabel(player)} 차례</div>
+          {retry && <p className="c3-retry">다시 하기</p>}
           <button
             type="button"
             className="c3-ready"
@@ -144,7 +144,7 @@ export function Clap369Game({
               if (e.detail === 0) start()
             }}
           >
-            준비됐어요
+            준비 완료
           </button>
         </div>
       )}
@@ -178,7 +178,7 @@ export function Clap369Game({
               onPointerDown={onPointer('clap')}
               onClick={onClick('clap')}
             >
-              짝!
+              짝
             </button>
           </div>
           {overlay && (

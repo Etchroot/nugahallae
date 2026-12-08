@@ -67,5 +67,5 @@ export function recordText(r: ColorRecord): string {
 }
 
 export function whyText(r: ColorRecord): string {
-  return `${secText(r.ms)}로 가장 느렸어요`
+  return `${secText(r.ms)}로 가장 느림`
 }

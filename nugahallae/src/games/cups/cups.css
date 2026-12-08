@@ -1,0 +1,43 @@
+.cups-table {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 170px;
+  border-bottom: 4px solid var(--pl-line);
+}
+.cups-cup {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 33.333%;
+  height: 170px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.cups-body {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 110px;
+  background: var(--pl-warn);
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  transition: transform 220ms ease-out;
+}
+.cups-cup.cups-up .cups-body { transform: translateY(-52px); }
+.cups-cup.cups-wrong .cups-body { background: var(--pl-disabled-text); }
+.cups-ball {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  border-radius: 16px;
+  background: var(--pl-danger);
+}

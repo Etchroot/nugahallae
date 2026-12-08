@@ -12,8 +12,8 @@ import { END_EFFECT_MS } from '../shared/timing'
 import './tower.css'
 
 const MESSAGES = {
-  top: '맨 윗줄은 뺄 수 없어요',
-  last: '이 줄의 마지막 블록은 못 빼요',
+  top: '맨 윗줄은 빼기 금지',
+  last: '줄의 마지막 블록은 빼기 금지',
 } as const
 
 /** 무너질 때 블록마다 흩어지는 방향·거리. rng로 만들어 테스트가 결정적이다 */
@@ -80,7 +80,7 @@ export function TowerGame({
     void haptic('error')
     playSfx('tower.collapse')
     setFlying(scatter(rng))
-    setOverlay(`${pieceLabel(loser)} 와르르!`)
+    setOverlay(`${pieceLabel(loser)} 와르르`)
     timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
   }
 
@@ -91,8 +91,8 @@ export function TowerGame({
 
   return (
     <div className="tw-root">
-      <div className="tw-bar">블록을 하나씩 빼기! 무너뜨리면 벌칙</div>
-      <div className="tw-turn">👉 {pieceLabel(holder)} 차례예요</div>
+      <div className="tw-bar">{'블록 하나씩 빼기\n무너뜨리면 벌칙'}</div>
+      <div className="tw-turn">{pieceLabel(holder)} 차례</div>
       <div className="tw-msg" role="status" aria-live="polite">
         {msg}
       </div>

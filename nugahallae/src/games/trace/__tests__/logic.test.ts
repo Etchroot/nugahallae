@@ -194,13 +194,13 @@ test('모두 완주면 가장 느린 사람이 꼴찌', () => {
   ]
   const s = settleWorst(rows, (r) => traceScore(r.progress, r.timeSec), 'lower', () => 0)
   expect(s.loser.piece.id).toBe(piece[1].id)
-  expect(whyText(s.loser)).toBe('가장 느렸어요')
+  expect(whyText(s.loser)).toBe('가장 느림')
 })
 
 test('기록 문구: 퍼센트는 내림(미완주는 최대 99%)', () => {
   const r = makeRecord(piece[0], { progress: 0.4567, timeSec: null })
   expect(recordText(r)).toBe('45%')
-  expect(whyText(r)).toBe('45%에서 멈췄어요')
+  expect(whyText(r)).toBe('45%에서 멈춤')
   expect(recordText(makeRecord(piece[0], { progress: 0.9999, timeSec: null }))).toBe('99%')
   expect(recordText(makeRecord(piece[0], { progress: 1, timeSec: 7.234 }))).toBe('완주 7.23초')
 })

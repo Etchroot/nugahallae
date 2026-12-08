@@ -1,0 +1,45 @@
+.runaway-field {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 300px;
+  border-radius: 20px;
+  background: var(--pl-surface);
+  box-shadow: inset 0 0 0 1px var(--pl-line);
+  touch-action: manipulation;
+}
+/* 버튼 가운데가 움직이는 범위: 가장자리에서 버튼 반지름 + 여백만큼 안쪽 */
+.runaway-area {
+  position: absolute;
+  inset: 40px;
+}
+.runaway-btn,
+.runaway-ghost {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.runaway-btn {
+  padding: 0;
+  border: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.runaway-ghost {
+  border: 3px solid var(--pl-line);
+  background: var(--pl-surface-2);
+}
+.runaway-dots {
+  display: flex;
+  gap: 8px;
+}
+.runaway-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pl-line);
+}
+.runaway-dot.runaway-on { background: var(--pl-primary); }

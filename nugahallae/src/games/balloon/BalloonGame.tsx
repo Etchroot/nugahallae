@@ -50,7 +50,7 @@ export function BalloonGame({
       const loser = next.loser
       void haptic('error')
       playSfx('balloon.pop')
-      setOverlay(`${pieceLabel(loser)} 펑!`)
+      setOverlay(`${pieceLabel(loser)} 펑`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     }
   }
@@ -69,8 +69,8 @@ export function BalloonGame({
 
   return (
     <div className="bl-root">
-      <div className="bl-bar">1~3번 펌프하고 넘기기! 터뜨리면 벌칙</div>
-      <div className="bl-turn">👉 {pieceLabel(holder)} 차례예요</div>
+      <div className="bl-bar">{'1~3번 펌프하고 넘기기\n터뜨리면 벌칙'}</div>
+      <div className="bl-turn">{pieceLabel(holder)} 차례</div>
       <div className="bl-stage">
         <div
           className={popped ? 'bl-balloon bl-popped' : 'bl-balloon'}
@@ -86,10 +86,10 @@ export function BalloonGame({
         )}
       </div>
       <button type="button" className="bl-pump" disabled={!canPump(state)} onClick={doPump}>
-        {`💨 펌프! (${state.mine}/${MAX_PUMP})`}
+        {`펌프 (${state.mine}/${MAX_PUMP})`}
       </button>
       <button type="button" className="bl-pass" disabled={!canPass(state)} onClick={guard(doPass)}>
-        다음 사람에게 넘기기
+        넘기기
       </button>
     </div>
   )
