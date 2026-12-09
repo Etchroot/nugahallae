@@ -6,8 +6,12 @@ export const TARGET = 0.8
 export const FRICTION = 0.5
 /** 처음 속도 상한(길이/초) */
 export const V_MAX = 1.2
-/** 손가락 빠르기 → 돌의 처음 속도 */
-export const FLICK_GAIN = 0.4
+/**
+ * 손가락 빠르기 → 돌의 처음 속도.
+ * 0.4에서는 길(약 320px)을 초당 700px로 천천히 밀어야 과녁에 섰고 가볍게 튕기면 모두 길 밖이었다.
+ * 0.2로 낮춰 초당 1400px 안팎의 가벼운 밀기가 과녁 근처에 서게 한다.
+ */
+export const FLICK_GAIN = 0.2
 /** 이보다 느리면 민 것으로 치지 않는다(다시 밀기) */
 export const V_MIN = 0.15
 /** 한 사람이 미는 횟수 */
@@ -18,7 +22,7 @@ export const OUT = 100
 export interface CurlingRecord {
   piece: Piece
   tries: number[]
-  /** 두 번 중 더 좋은 기록: 과녁 중심과의 거리(길 길이 대비 %) */
+  /** 두 번 중 더 좋은 기록: 과녁 중심과의 거리(길 전체를 100칸으로 본 칸 수) */
   best: number
 }
 
@@ -56,7 +60,7 @@ export function slideAt(v0: number, elapsedMs: number): number {
   return v0 * t - (FRICTION * t * t) / 2
 }
 
-/** 한 번 민 기록: 과녁 중심과의 거리(%). 길 밖이면 100 */
+/** 한 번 민 기록: 과녁 중심과의 거리(칸, 길 전체 = 100칸). 길 밖이면 100 */
 export function missOf(v0: number): number {
   if (isOut(v0)) return OUT
   return Math.round(Math.abs(stopDistance(v0) - TARGET) * 1000) / 10
@@ -67,13 +71,13 @@ export function makeRecord(piece: Piece, tries: number[]): CurlingRecord {
 }
 
 export function missText(miss: number): string {
-  return miss >= OUT ? '길 밖' : `${miss.toFixed(1)}%`
+  return miss >= OUT ? '길 밖' : `${miss.toFixed(1)}칸`
 }
 
 export function recordText(r: CurlingRecord): string {
-  return r.best >= OUT ? '길 밖' : `과녁에서 ${r.best.toFixed(1)}%`
+  return r.best >= OUT ? '길 밖' : `과녁에서 ${r.best.toFixed(1)}칸`
 }
 
 export function whyText(r: CurlingRecord): string {
-  return r.best >= OUT ? '두 번 다 길 밖' : `과녁에서 ${r.best.toFixed(1)}% 벗어남`
+  return r.best >= OUT ? '두 번 다 길 밖' : `과녁에서 ${r.best.toFixed(1)}칸 벗어남`
 }

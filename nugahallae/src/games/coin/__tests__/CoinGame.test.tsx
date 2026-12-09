@@ -1,7 +1,7 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
-import { CoinGame, FLIP_MS } from '../CoinGame'
+import { CoinGame, FLIP_MS, REVEAL_MS } from '../CoinGame'
 import { END_EFFECT_MS } from '../../shared/timing'
 import { haptic } from '../../../platform/sdk'
 
@@ -31,7 +31,7 @@ const turn = () => screen.getByTestId('turn-label').textContent
 
 test('규칙 띠·차례·버튼·사람 칩이 보인다', () => {
   render(<CoinGame order={order} onFinish={() => {}} rng={rng} />)
-  expect(screen.getByText('뒷면이면 남기. 끝까지 남으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('뒷면이면 남기 끝까지 남으면 벌칙')).toBeTruthy()
   expect(turn()).toContain(order[0].animalName)
   expect(screen.getAllByRole('listitem')).toHaveLength(3)
 })
@@ -63,6 +63,13 @@ test('뒷면만 남고, 혼자 남은 사람이 onFinish로 한 번 불린다', 
   flip(0.1)
   expect(turn()).toContain(order[2].animalName)
   flip(0.9)
+  // 마지막 동전 면을 먼저 보여 주고, 그 뒤에 알림이 뜬다
+  expect(screen.getByTestId('coin-disc').textContent).toBe('뒤')
+  expect(screen.getByText(`${pieceLabel(order[2])} 뒷면`)).toBeTruthy()
+  expect(button().disabled).toBe(true)
+  advance(REVEAL_MS - 1)
+  expect(haptic).not.toHaveBeenCalled()
+  advance(1)
   expect(screen.getByText(`${pieceLabel(order[2])} 끝까지 남음`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   fireEvent.click(button())
@@ -82,6 +89,28 @@ test('모두 앞면이면 같은 사람들이 다시 던진다', () => {
   expect(screen.getByText('모두 앞면, 그대로 다시 던지기')).toBeTruthy()
   expect(screen.queryByLabelText(/빠짐$/)).toBeNull()
   expect(turn()).toContain(order[0].animalName)
+})
+
+test('남은 사람이 모두 뒷면이면 아무도 빠지지 않았다고 알린다', () => {
+  render(<CoinGame order={order} onFinish={() => {}} rng={rng} />)
+  flip(0.9)
+  flip(0.9)
+  flip(0.9)
+  expect(screen.getByText('모두 뒷면, 그대로 다시 던지기')).toBeTruthy()
+  expect(screen.queryByLabelText(/빠짐$/)).toBeNull()
+})
+
+test('마지막 면을 보여 주는 도중 언마운트하면 onFinish가 불리지 않는다', () => {
+  const onFinish = vi.fn()
+  const { unmount } = render(<CoinGame order={order} onFinish={onFinish} rng={rng} />)
+  flip(0.9)
+  flip(0.1)
+  flip(0.1)
+  advance(REVEAL_MS - 1)
+  unmount()
+  expect(vi.getTimerCount()).toBe(0)
+  advance(5000)
+  expect(onFinish).not.toHaveBeenCalled()
 })
 
 test('뒤집히는 도중 언마운트하면 타이머가 남지 않는다', () => {

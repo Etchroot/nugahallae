@@ -6,7 +6,7 @@ import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
-import { END_EFFECT_MS } from '../shared/timing'
+import { setResultReason } from '../shared/resultDetail'
 import {
   ARM_MS,
   addFinger,
@@ -20,6 +20,11 @@ import type { FingerState } from './logic'
 import './finger.css'
 
 const RING = 88
+/**
+ * 찍힌 뒤 결과 화면으로 넘어가기까지. 동물이 자동 배정이라 누가 걸렸는지는
+ * 손가락 밑 빨간 고리로만 알 수 있어, 고리를 읽을 수 있을 만큼 둔다.
+ */
+export const PICK_SHOW_MS = 1500
 
 interface Pos {
   x: number
@@ -84,8 +89,9 @@ export function FingerGame({
     const loser = order[done.targetSlot]
     void haptic('error')
     playSfx('loseSting')
+    setResultReason('빛에 찍힘')
     setOverlay(`${pieceLabel(loser)} 찍힘`)
-    schedule(() => onFinishRef.current(loser), END_EFFECT_MS)
+    schedule(() => onFinishRef.current(loser), PICK_SHOW_MS)
   }
 
   const place = (e: ReactPointerEvent<HTMLDivElement>): Pos => {
@@ -197,7 +203,7 @@ export function FingerGame({
           </div>
         )}
       </div>
-      <p className="fg-hint">{running ? '손가락을 떼면 다시 시작' : ' '}</p>
+      <p className="fg-hint">{running ? '손가락을 떼면 다시 시작' : state.phase === 'done' ? '빨간 고리가 찍힌 손가락' : ' '}</p>
     </div>
   )
 }

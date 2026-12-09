@@ -75,5 +75,5 @@ test('기록은 차이의 절댓값 합', () => {
   expect(r.diffs).toEqual([0.31, 0.5, 2])
   expect(r.total).toBe(2.81)
   expect(recordText(r)).toBe('차이 합 2.81초')
-  expect(whyText(r)).toBe('차이 합 2.81초로 가장 큼')
+  expect(whyText(r)).toBe('차이 합 2.81초')
 })

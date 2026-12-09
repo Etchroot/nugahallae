@@ -32,7 +32,7 @@ export interface CrossingRecord {
   left: number
 }
 
-/** 차선 5개의 속도·간격. 모두에게 같은 길을 준다 */
+/** 차선 5개의 속도·간격 */
 export function makeLanes(rng: Rng): Lane[] {
   return Array.from({ length: LANE_COUNT }, (_, i) => {
     const carW = 0.16 + rng() * 0.06
@@ -40,6 +40,17 @@ export function makeLanes(rng: Rng): Lane[] {
     const speed = (0.22 + rng() * 0.2) * (i % 2 === 0 ? 1 : -1)
     return { speed, period, carW, offset: rng() * period }
   })
+}
+
+/**
+ * 사람마다 쓸 길. 속도·간격·차 길이는 모두 같고(난이도 같음) 차가 출발하는 위치만 새로 뽑는다.
+ * 앞사람을 보고 "시작하고 몇 박자 뒤에 가면 된다"를 외워도 쓸 수 없다.
+ */
+export function makeLaneSets(people: number, rng: Rng): Lane[][] {
+  const base = makeLanes(rng)
+  return Array.from({ length: people }, (_, p) =>
+    p === 0 ? base : base.map((l) => ({ ...l, offset: rng() * l.period })),
+  )
 }
 
 /** 시작 후 ms에 길 위에 걸쳐 있는 차들의 왼쪽 끝 위치 */

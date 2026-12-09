@@ -15,7 +15,7 @@
   box-shadow: inset 0 0 0 1px var(--pl-line);
 }
 .spotdiff-cell {
-  height: 36px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,12 +24,12 @@
   border-radius: 8px;
   background: transparent;
   font: inherit;
-  font-size: 24px;
+  font-size: 30px;
   line-height: 1;
 }
 /* 아래 판은 누르는 칸 */
 .spotdiff-tap {
-  height: 44px;
+  height: 46px;
   background: var(--pl-surface-2);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

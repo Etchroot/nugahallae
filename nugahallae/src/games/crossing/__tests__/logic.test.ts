@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import {
-  GOAL_ROW, LANE_COUNT, LIMIT_MS, PLAYER_W, PLAYER_X, ROW_COUNT, carsAt, hitAtRow, hitsCar, makeLanes, makeRecord,
+  GOAL_ROW, LANE_COUNT, LIMIT_MS, PLAYER_W, PLAYER_X, ROW_COUNT, carsAt, hitAtRow, hitsCar, makeLaneSets, makeLanes, makeRecord,
   recordText, scoreOf, whyText,
 } from '../logic'
 import type { Lane } from '../logic'
@@ -33,6 +33,20 @@ test('차선은 번갈아 반대 방향이고, 차 사이로 지나갈 틈이 �
     })
   }
   expect(makeLanes(seeded(7))).toEqual(makeLanes(seeded(7)))
+})
+
+test('사람마다 속도·간격은 같고 차의 출발 위치만 다르다', () => {
+  const sets = makeLaneSets(4, seeded(9))
+  expect(sets).toHaveLength(4)
+  expect(sets[0]).toEqual(makeLanes(seeded(9)))
+  for (let p = 1; p < sets.length; p++) {
+    sets[p].forEach((l, i) => {
+      expect([l.speed, l.period, l.carW]).toEqual([sets[0][i].speed, sets[0][i].period, sets[0][i].carW])
+      expect(l.offset).toBeGreaterThanOrEqual(0)
+      expect(l.offset).toBeLessThanOrEqual(l.period)
+    })
+    expect(sets[p].map((l) => l.offset)).not.toEqual(sets[p - 1].map((l) => l.offset))
+  }
 })
 
 test('차 위치는 시간에 비례해 움직이고 간격마다 되풀이된다', () => {

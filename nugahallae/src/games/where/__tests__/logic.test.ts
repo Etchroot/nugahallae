@@ -6,8 +6,10 @@ import {
   MIN_MOVES,
   ROUNDS,
   STEP_MS,
+  makeAllRoutes,
   makeRecord,
   makeRoutes,
+  roundsFor,
   recordText,
   step,
   watchMs,
@@ -59,10 +61,30 @@ test('같은 rng면 같은 문제, 극단값에서도 깨지지 않는다', () =
   expect(makeRoutes(() => 1)[0].moves).toHaveLength(MAX_MOVES)
 })
 
+test('사람마다 새 문제, 문제 수와 화살표 수 구성은 모두 같다', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const all = makeAllRoutes(seeded(seed), 4)
+    expect(all).toHaveLength(4)
+    const shape = all[0].map((r) => r.moves.length)
+    for (const routes of all) expect(routes.map((r) => r.moves.length)).toEqual(shape)
+    expect(new Set(all.map((routes) => JSON.stringify(routes))).size).toBeGreaterThan(1)
+  }
+})
+
+test('인원이 많으면 문제 수를 줄인다', () => {
+  expect(roundsFor(2)).toBe(4)
+  expect(roundsFor(5)).toBe(4)
+  expect(roundsFor(6)).toBe(3)
+  expect(roundsFor(8)).toBe(3)
+  expect(roundsFor(9)).toBe(2)
+  expect(roundsFor(10)).toBe(2)
+  expect(makeAllRoutes(seeded(3), 10)[0]).toHaveLength(2)
+})
+
 test('보는 시간과 문구', () => {
   const r = makeRoutes(seeded(2))[0]
   expect(watchMs(r)).toBe(DOT_MS + r.moves.length * STEP_MS)
   expect(recordText(makeRecord(piece, 4321, 0))).toBe('4.32초')
   expect(recordText(makeRecord(piece, 9000, 1))).toBe('9.00초 (틀림 1)')
-  expect(whyText(makeRecord(piece, 9000, 1))).toBe('9.00초로 가장 오래 걸림')
+  expect(whyText(makeRecord(piece, 9000, 1))).toBe('9.00초로 가장 느림')
 })

@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { FlagsGame } from '../FlagsGame'
-import { ANSWERS, INPUT_LOCK_MS, LIMIT_MS, makeQuestions } from '../logic'
+import { ANSWERS, INPUT_LOCK_MS, LIMIT_MS, kindOf, makeQuestions, remix } from '../logic'
 import type { Answer } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
@@ -14,7 +14,11 @@ const seeded = (seed: number) => () => {
   return seed / 4294967296
 }
 const SEED = 21
-const questions = makeQuestions(seeded(SEED))
+// 컴포넌트와 같은 순서로 rng를 쓴다: 바탕 → 첫 사람 문제 → 둘째 사람 문제
+const stream = seeded(SEED)
+const base = makeQuestions(stream)
+const questions = remix(base, stream)
+const questions2 = remix(base, stream)
 let clock = 0
 const now = () => clock
 
@@ -47,8 +51,8 @@ const next = () => {
   fireEvent.click(screen.getByRole('button', { name: /^(다음 사람|결과 보기)$/ }))
 }
 /** 문제마다 gap ms를 쓰며 열 문제를 모두 맞힌다 */
-const solveAll = (gap: number) => {
-  for (const q of questions) {
+const solveAll = (gap: number, qs = questions) => {
+  for (const q of qs) {
     advance(gap)
     press(q.answer)
   }
@@ -56,7 +60,7 @@ const solveAll = (gap: number) => {
 
 test('처음에는 두 깃발이 내려가 있고, 시작하면 첫 명령과 버튼 다섯 개가 나온다', () => {
   mount()
-  expect(screen.getByText('말 그대로 깃발 움직이기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('말 그대로 깃발 움직이기 가장 느리면 벌칙')).toBeTruthy()
   expect(pair().dataset.blue).toBe('down')
   expect(pair().dataset.white).toBe('down')
   expect(screen.queryByTestId('flags-command')).toBeNull()
@@ -114,11 +118,15 @@ test('틀린 만큼 1초씩 더해지고, 느린 사람이 벌칙으로 한 번 
   expect(pair().dataset.white).toBe('down')
   start()
   advance(300)
-  press(wrongOf(questions[0].answer))
-  press(wrongOf(questions[0].answer))
-  solveAll(400)
+  // 둘째 사람은 새 문제를 받는다(종류 구성은 같음)
+  expect(screen.getByTestId('flags-command').textContent).toBe(questions2[0].text)
+  expect(questions2.map((q) => q.text)).not.toEqual(questions.map((q) => q.text))
+  expect(questions2.map(kindOf).sort()).toEqual(questions.map(kindOf).sort())
+  press(wrongOf(questions2[0].answer))
+  press(wrongOf(questions2[0].answer))
+  solveAll(400, questions2)
   // 0.3초 + 0.4초 × 10 + 실수 2번
-  expect(screen.getByTestId('flags-status').textContent).toBe('6.30초 (실수 2번)')
+  expect(screen.getByTestId('flags-status').textContent).toBe('6.30초 (실수 2번 +2초)')
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[1].textContent).toContain(pieceLabel(order[1]))

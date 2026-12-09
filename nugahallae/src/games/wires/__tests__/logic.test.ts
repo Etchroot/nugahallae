@@ -1,11 +1,24 @@
 import { test, expect } from 'vitest'
 import { TURN_MS, wireCount, wireSpecs, initWires, startTurn, cutWire, cancelTurn } from '../logic'
 
-test('전선 수는 인원 + 3, 최대 12', () => {
-  expect(wireCount(2)).toBe(5)
-  expect(wireCount(6)).toBe(9)
-  expect(wireCount(9)).toBe(12)
-  expect(wireCount(10)).toBe(12)
+test('전선 수는 인원의 배수(6명 이하 2배, 7명 이상 인원 수), 최대 12', () => {
+  expect(wireCount(2)).toBe(4)
+  expect(wireCount(3)).toBe(6)
+  expect(wireCount(6)).toBe(12)
+  expect(wireCount(7)).toBe(7)
+  expect(wireCount(10)).toBe(10)
+})
+
+test('모든 인원에서 차례와 상관없이 걸릴 확률이 같다', () => {
+  for (let players = 2; players <= 10; players++) {
+    const count = wireCount(players)
+    expect(count % players).toBe(0)
+    expect(count).toBeLessThanOrEqual(12)
+    // 틀린 전선이 k번째로 잘릴 확률은 모두 1/count → 사람별 자르는 횟수가 같으면 공평
+    const turns = Array.from({ length: players }, () => 0)
+    for (let k = 0; k < count; k++) turns[k % players]++
+    expect(new Set(turns).size).toBe(1)
+  }
 })
 
 test('전선은 번호·색·무늬가 모두 다르게 조합된다', () => {
@@ -18,11 +31,11 @@ test('전선은 번호·색·무늬가 모두 다르게 조합된다', () => {
 
 test('틀린 전선은 정확히 하나이고 rng로 재현된다', () => {
   expect(initWires(4, () => 0).bad).toBe(0)
-  expect(initWires(4, () => 0.9999).bad).toBe(6)
+  expect(initWires(4, () => 0.9999).bad).toBe(7)
   const c = initWires(4, () => 0.5)
   expect(c).toEqual(initWires(4, () => 0.5))
   expect(c.cut.every((x) => !x)).toBe(true)
-  expect(c.cut.length).toBe(7)
+  expect(c.cut.length).toBe(8)
 })
 
 test('준비 단계에서는 자를 수 없고, 시작하면 자를 수 있다', () => {
@@ -87,10 +100,10 @@ test('cancelTurn은 같은 사람 준비 단계로 되돌린다', () => {
 })
 
 test('안전한 전선이 모두 잘린 뒤에는 남은 전선이 틀린 전선', () => {
-  let s = initWires(2, () => 0) // 5개, bad=0
-  for (const i of [1, 2, 3, 4]) s = cutWire(startTurn(s), i, 0).state
-  expect(s.cut.filter(Boolean).length).toBe(4)
+  let s = initWires(2, () => 0) // 4개, bad=0
+  for (const i of [1, 2, 3]) s = cutWire(startTurn(s), i, 0).state
+  expect(s.cut.filter(Boolean).length).toBe(3)
   const r = cutWire(startTurn(s), 0, 0)
   expect(r.result).toBe('boom')
-  expect(r.state.loserIdx).toBe(0) // idx 4 % 2
+  expect(r.state.loserIdx).toBe(1) // idx 3 % 2
 })

@@ -24,7 +24,8 @@ export function ChompGame({ order, onFinish }: GameProps) {
     else playSfx('pop')
   }
 
-  const onlyHot = remaining(state) === 1 && state.alive[HOT]
+  // 매운 조각을 먹은 뒤에도 안내가 되돌아가지 않게 한다
+  const onlyHot = state.loser !== null || (remaining(state) === 1 && state.alive[HOT])
 
   return (
     <GameFrame

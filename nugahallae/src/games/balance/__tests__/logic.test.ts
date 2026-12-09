@@ -24,8 +24,9 @@ const run = (s: BallState, input: Input, wind: number, ms: number, dt = 0.01) =>
   return s
 }
 
-test('바람 일정은 rng로 정해지고 30초를 덮는다. 뒤로 갈수록 세질 수 있다', () => {
+test('바람 일정은 rng로 정해지고 상한(20초)을 덮는다. 뒤로 갈수록 세질 수 있다', () => {
   const w = makeWind(() => 0.5)
+  expect(LIMIT_MS).toBe(20000)
   expect(w.length * WIND_SEG_MS).toBeGreaterThanOrEqual(LIMIT_MS)
   expect(w).toEqual(makeWind(() => 0.5))
   expect(w.every((v) => v > 0)).toBe(true)

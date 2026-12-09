@@ -8,6 +8,9 @@ import { playSfx, playTickTrain, startLoop } from '../../platform/sound'
 import type { LoopHandle } from '../../platform/sound'
 import { END_EFFECT_MS } from '../shared/timing'
 import { useScreenGuard } from '../shared/useScreenGuard'
+import { TurnLabel } from '../shared/TurnLabel'
+import { setResultReason } from '../shared/resultDetail'
+import '../shared/record.css'
 import {
   MAX_SWAPS,
   TOPICS,
@@ -75,7 +78,8 @@ export function TopicBombGame({
       playSfx('boom')
       const loser = next.loserIdx === null ? null : order[next.loserIdx]
       if (loser) {
-        setOverlay(`${pieceLabel(loser)} 펑`)
+        setResultReason('폭탄이 터짐')
+        setOverlay(`${pieceLabel(loser)}\n폭탄이 터짐`)
         timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
       }
       return
@@ -147,11 +151,7 @@ export function TopicBombGame({
           {TOPICS[state.topic]}
         </strong>
       </div>
-      {idle ? (
-        <p className="tb-turn">{pieceLabel(order[0])}부터 시작</p>
-      ) : (
-        <p className="tb-turn">{pieceLabel(holder)} 차례</p>
-      )}
+      <TurnLabel piece={idle ? order[0] : holder} suffix={idle ? '부터 시작' : '차례'} />
       <div className="tb-stage">
         <div
           key={passKey}
@@ -168,7 +168,7 @@ export function TopicBombGame({
         )}
       </div>
       <p className="tb-hint">
-        {idle ? '주제는 시작 전에만 변경' : '이미 나온 말 금지\n터지는 때는 무작위'}
+        {idle ? '주제는 시작 전에만 변경' : '이미 나온 말이면 다시 말하기\n터지는 때는 무작위'}
       </p>
       {idle ? (
         <div className="tb-actions">

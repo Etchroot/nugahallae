@@ -52,6 +52,6 @@ test('거리가 클수록 나쁨, 동점이면 tie', () => {
 test('문구', () => {
   const r = makeRecord(piece[0], 12.34)
   expect(r.d).toBe(12.3)
-  expect(recordText(r)).toBe('중앙에서 12.3')
-  expect(whyText(makeRecord(piece[0], 5))).toBe('중앙에서 5.0 벗어남')
+  expect(recordText(r)).toBe('중앙에서 12.3칸')
+  expect(whyText(makeRecord(piece[0], 5))).toBe('중앙에서 5.0칸 벗어남')
 })

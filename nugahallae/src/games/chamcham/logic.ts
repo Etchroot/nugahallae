@@ -5,6 +5,8 @@ export type Dir = 'left' | 'right'
 
 /** 한 사람이 피할 수 있는 최대 횟수 */
 export const MAX_DODGES = 10
+/** 이만큼 걸리면 차례가 끝난다. 한 번에 끝나면 0번 동점이 흔해 세 번으로 둔다 */
+export const MAX_CAUGHT = 3
 
 export interface ChamRecord {
   piece: Piece
@@ -18,16 +20,21 @@ export function phoneDir(rng: Rng): Dir {
 
 export interface Judged {
   dodges: number
-  /** 폰과 같은 쪽을 봤는지 */
+  /** 지금까지 걸린 횟수 */
+  misses: number
+  /** 이번에 폰과 같은 쪽을 봤는지 */
   caught: boolean
-  /** 이 사람의 차례가 끝났는지(걸렸거나 최대 횟수를 채움) */
+  /** 이 사람의 차례가 끝났는지(세 번 걸렸거나 최대 횟수를 채움) */
   over: boolean
 }
 
-export function judge(dodges: number, mine: Dir, phone: Dir): Judged {
-  if (mine === phone) return { dodges, caught: true, over: true }
+export function judge(dodges: number, misses: number, mine: Dir, phone: Dir): Judged {
+  if (mine === phone) {
+    const m = misses + 1
+    return { dodges, misses: m, caught: true, over: m >= MAX_CAUGHT }
+  }
   const n = dodges + 1
-  return { dodges: n, caught: false, over: n >= MAX_DODGES }
+  return { dodges: n, misses, caught: false, over: n >= MAX_DODGES }
 }
 
 export function recordText(r: ChamRecord): string {

@@ -2,14 +2,16 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { TwisterGame } from '../TwisterGame'
-import { SENTENCES } from '../logic'
+import { pickSentences } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
 const order = drawPieces(3, () => 0.5)
-const SENTENCE = SENTENCES[5] // rng 0.5
+// 사람마다 다른 문장(rng 0.5로 섞은 앞 세 개)
+const MINE = pickSentences(() => 0.5, 3)
+const turnText = (p: (typeof order)[number]) => `${p.colorName} ${p.animalName} 차례`
 let clock = 0
 const now = () => clock
 
@@ -51,19 +53,26 @@ const play = (ms: number, verdict: '성공' | '실패') => {
 }
 const next = () => click(/^(다음 사람|결과 보기)$/)
 
-test('규칙 띠·차례·문장이 처음부터 보인다', () => {
+test('규칙 띠·차례가 보이고, 문장은 시작을 눌러야 보인다', () => {
   mount()
   expect(screen.getByText('틀리면 벌칙 모두 맞히면 느린 사람 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
-  expect(screen.getByText(SENTENCE)).toBeTruthy()
-  expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
+  expect(screen.getByText(turnText(order[0]))).toBeTruthy()
+  expect(screen.queryByTestId('tw-sentence')).toBeNull()
+  expect(screen.getByText('시작 누르면 문장 표시')).toBeTruthy()
+  click('시작')
+  expect(screen.getByTestId('tw-sentence').textContent).toBe(MINE[0])
 })
 
-test('모두 같은 문장(다음 사람도 그대로)', () => {
+test('사람마다 다른 문장이고, 다음 사람도 시작 전에는 안 보인다', () => {
   mount()
   play(3000, '성공')
+  expect(screen.getByTestId('tw-sentence').textContent).toBe(MINE[0])
   next()
-  expect(screen.getByText(SENTENCE)).toBeTruthy()
+  expect(screen.queryByTestId('tw-sentence')).toBeNull()
+  click('시작')
+  expect(screen.getByTestId('tw-sentence').textContent).toBe(MINE[1])
+  expect(MINE[1]).not.toBe(MINE[0])
 })
 
 test('시간은 시작 탭부터 다 읽음 탭까지(주입 now)', () => {
@@ -106,7 +115,7 @@ test('판정 후 다음 버튼 연타는 한 번만 처리', () => {
   clock += 50
   const again = screen.queryByRole('button', { name: /^(다음 사람|결과 보기)$/ })
   if (again) fireEvent.click(again)
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByText(turnText(order[1]))).toBeTruthy()
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
 
@@ -120,7 +129,7 @@ test('백그라운드로 가면 그 시도는 무효 + 다시 하기(같은 사�
   })
   setVisibility('visible')
   expect(screen.getByText('다시 하기')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText(turnText(order[0]))).toBeTruthy()
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   // 다시 시작하면 새 시간으로 잰다
   click('시작')
@@ -138,7 +147,7 @@ test('틀린 사람이 가장 나쁨: onFinish 1회, 연출 문구, 햅틱 error
   next()
   play(3000, '성공')
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 틀림`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 틀리게 읽음`)).toBeTruthy()
   expect(vi.mocked(haptic).mock.calls.filter((c) => c[0] === 'error')).toHaveLength(1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(RECORD_END_MS)

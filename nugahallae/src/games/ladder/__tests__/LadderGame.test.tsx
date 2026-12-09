@@ -1,9 +1,9 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
-import { LadderGame } from '../LadderGame'
+import { LADDER_END_MS, LadderGame } from '../LadderGame'
 import { TRACE_MS, createLadder, traceLadder } from '../logic'
-import { END_EFFECT_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -34,7 +34,7 @@ const pieceBtn = (i: number) => screen.getByRole('button', { name: pieceLabel(or
 test('규칙 띠와 차례가 보이고 차례 아닌 말은 disabled', () => {
   render(<LadderGame order={order} onFinish={() => {}} rng={rngA()} />)
   expect(screen.getByText(rule)).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(pieceBtn(0).disabled).toBe(false)
   for (let i = 1; i < order.length; i++) expect(pieceBtn(i).disabled).toBe(true)
   expect(screen.getAllByText('?').length).toBe(order.length)
@@ -72,9 +72,11 @@ test('끝까지 진행하면 벌칙 도착 말로 onFinish 1회, 햅틱 정확�
     advance(TRACE_MS)
     if (i < loserIdx) advance(500) // 탭 가드(400ms) 지나기
   }
-  expect(screen.getByText(`${pieceLabel(order[loserIdx])} 벌칙`)).toBeTruthy()
+  // 차례 표시 자리에 벌칙 칸 도착만 알리고, 사다리를 가리는 알림 카드는 없다
+  expect(screen.getByRole('status').textContent).toContain(`${order[loserIdx].animalName} 벌칙 칸 도착`)
+  expect(getResultDetail().reason).toBe('벌칙 칸 도착')
   expect(onFinish).not.toHaveBeenCalled()
-  advance(END_EFFECT_MS - 1)
+  advance(LADDER_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
   expect(onFinish).toHaveBeenCalledTimes(1)
@@ -121,4 +123,18 @@ test('2명, 10명 모두 렌더된다', () => {
     expect(screen.getAllByText('?').length).toBe(n)
     unmount()
   }
+})
+
+test('8명 이상이면 큰 출발 버튼으로도 내려간다', () => {
+  const o = drawPieces(8, () => 0.5)
+  render(<LadderGame order={o} onFinish={() => {}} rng={rngA()} />)
+  fireEvent.click(screen.getByRole('button', { name: '출발' }))
+  expect((screen.getByRole('button', { name: '출발' }) as HTMLButtonElement).disabled).toBe(true)
+  advance(TRACE_MS)
+  expect(screen.getAllByText('?').length).toBe(7)
+})
+
+test('7명 이하는 출발 버튼 없이 동물 버튼만 쓴다', () => {
+  render(<LadderGame order={order} onFinish={() => {}} rng={rngA()} />)
+  expect(screen.queryByRole('button', { name: '출발' })).toBeNull()
 })

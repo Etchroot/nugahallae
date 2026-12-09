@@ -8,7 +8,11 @@ export const TAP_MS = 160
 export const DOME_RANGE = 14
 export const LIMIT_MIN = 6
 export const LIMIT_MAX = 14
-export const TREMBLE_RATIO = 0.8
+/**
+ * 잔 위로 이만큼 볼록 올라오면 붓는 동안 떨린다. 숨은 한계와 무관한 고정값이라
+ * 떨림으로 한계를 짐작할 수 없고, 한계가 가장 작아도(6) 0.3초쯤은 경고가 보인다.
+ */
+export const TREMBLE_FROM = 2
 
 export interface PourState {
   volume: number
@@ -58,5 +62,5 @@ export function domeLevel(volume: number): number {
 }
 
 export function isTrembling(s: PourState): boolean {
-  return s.phase === 'playing' && s.volume - CAP >= s.limit * TREMBLE_RATIO
+  return s.phase === 'playing' && s.volume - CAP >= TREMBLE_FROM
 }

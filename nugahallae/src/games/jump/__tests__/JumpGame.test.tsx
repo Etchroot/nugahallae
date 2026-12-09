@@ -56,7 +56,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('눌러서 뛰어넘기. 가장 적게 넘으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('눌러서 뛰어넘기 가장 적게 넘으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   expect(screen.getByTestId('jump-me').textContent).toBe(order[0].emoji)
@@ -122,7 +122,9 @@ test('끝까지 진행하면 가장 적게 넘은 사람으로 onFinish 1회', (
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[2]))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])} 2개로 가장 적게 넘음`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])}\n2개로 가장 적게 넘음`)
+  // 결과 목록도 공용 틀(규칙 띠 두 줄)을 쓴다
+  expect(screen.getByText('눌러서 뛰어넘기 가장 적게 넘으면 벌칙')).toBeTruthy()
   act(() => {
     vi.advanceTimersByTime(RECORD_END_MS - 1)
   })

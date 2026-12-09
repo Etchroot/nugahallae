@@ -46,6 +46,11 @@ export function makeRocks(rng: Rng): Rock[] {
   return out
 }
 
+/** 사람마다 가로 위치만 새로 뽑는다. 나오는 시각·속도는 그대로라 난이도는 같고, 앞사람 판을 외울 수 없다 */
+export function rerollX(rocks: Rock[], rng: Rng): Rock[] {
+  return rocks.map((r) => ({ ...r, x: ROCK_R + rng() * (FIELD_W - 2 * ROCK_R) }))
+}
+
 /** 그 시각의 돌 세로 위치(중심). 아직 안 나왔으면 null */
 export function rockY(rock: Rock, elapsedMs: number): number | null {
   if (elapsedMs < rock.at) return null

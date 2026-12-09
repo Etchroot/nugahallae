@@ -26,13 +26,6 @@
   font-weight: 700;
   text-align: center;
 }
-.pr-turn {
-  margin-top: 20px;
-  padding: 0 16px;
-  font-size: 20px;
-  font-weight: 700;
-  text-align: center;
-}
 .pr-stage {
   position: relative;
   flex: 1;
@@ -89,6 +82,7 @@
   font-size: 22px;
   font-weight: 700;
   text-align: center;
+  white-space: pre-line;
   z-index: 3;
 }
 .pr-hint {

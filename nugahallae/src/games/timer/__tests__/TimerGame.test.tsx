@@ -41,7 +41,7 @@ test('규칙 띠, 목표, 차례, 시작 버튼이 보인다', () => {
   mount()
   expect(screen.getByText('목표에서 가장 멀면 벌칙')).toBeTruthy()
   expect(screen.getByText('7.5초')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
 
@@ -58,14 +58,15 @@ test('1.5초 후 숫자가 가려지고, 멈추면 실제 시간과 기록이 �
   advance(5310)
   fireEvent.pointerDown(screen.getByRole('button', { name: '멈춤' }))
   expect(screen.getByLabelText('경과 시간').textContent).toBe('7.31')
-  expect(screen.getByText('7.31초 (±0.19)')).toBeTruthy()
+  expect(screen.getByText('목표와 0.19초 차이')).toBeTruthy()
+  expect(screen.queryByText(/7[.]31초/)).toBeNull()
 })
 
 test('마지막 사람 버튼은 결과 보기, 가장 먼 사람이 onFinish로 1회', () => {
   const onFinish = mount()
   play(7500) // d 0
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   play(9000) // d 1.5
   next()
   play(7000) // d 0.5
@@ -131,7 +132,7 @@ test('결과 연출 도중 언마운트 → onFinish 미호출', () => {
   next()
   play(9000)
   next()
-  advance(900)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()
@@ -142,11 +143,11 @@ test('멈춤 직후(100ms 안) 다음 사람을 눌러도 결과 화면을 건�
   play(7500)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
-  expect(screen.getByText('7.50초 (±0.00)')).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
+  expect(screen.getByText('목표와 0.00초 차이')).toBeTruthy()
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
 })
 
 test('다음 사람 직후(100ms 안) 시작을 눌러도 다음 사람의 타이머는 시작되지 않는다', () => {

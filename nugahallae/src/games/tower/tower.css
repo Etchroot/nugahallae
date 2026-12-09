@@ -57,11 +57,11 @@
   gap: 4px;
   width: min(300px, 80vw);
 }
-/* 블록 높이: 화면 높이에 맞춰 줄이되 28px 아래로는 내려가지 않는다(세로로 넘치면 스크롤) */
+/* 블록 높이: 화면 높이에 맞춰 줄이되 32px 아래로는 내려가지 않는다(세로로 넘치면 스크롤) */
 .tw-row {
   display: flex;
   gap: 4px;
-  height: clamp(28px, calc((100dvh - 200px) / 14 - 4px), 40px);
+  height: clamp(32px, calc((100dvh - 200px) / 10 - 4px), 44px);
 }
 .tw-blk {
   flex: 1;
@@ -98,7 +98,10 @@
   left: 50%;
   top: 40%;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: max-content;
   max-width: 88%;
+  white-space: pre-line;
   padding: 16px 24px;
   border-radius: 16px;
   background: var(--pl-surface);

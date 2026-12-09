@@ -10,7 +10,7 @@ import { useLoseFinish } from '../shared/useLoseFinish'
 import { SHOW_MS, boomDelay, judgeNerve, scoreAt } from './logic'
 import './nerve.css'
 
-const RULE = '터지기 전에 손 떼기. 점수 낮으면 벌칙'
+const RULE = '터질 때 누르고 있으면 벌칙. 모두 떼면 먼저 뗀 사람'
 
 type Phase = 'ready' | 'run' | 'done'
 
@@ -60,26 +60,29 @@ export function NerveGame({
     return h
   }
 
-  const settle = (didBoom: boolean) => {
+  /** holding[i]: 터지는 순간 누르고 있었는지(모두 미리 뗐으면 전부 false) */
+  const settle = (holding: boolean[]) => {
     stopClock()
     setP('done')
     const final = scoresRef.current.map((s) => s ?? 0)
     setScores(final)
-    setBoomed(didBoom)
+    setBoomed(holding.some(Boolean))
     timers.current.push(
       setTimeout(() => {
-        const r = judgeNerve(final, api.current.rng)
-        lose(order[r.loser], r.lowest.length > 1 ? '점수 가장 낮음 (동점자 중 랜덤)' : '점수 가장 낮음')
+        const r = judgeNerve(final, holding, api.current.rng)
+        const why = r.boomed ? '터질 때 누르고 있음' : '가장 먼저 뗌'
+        lose(order[r.loser], r.lowest.length > 1 ? `${why} (동점자 중 랜덤)` : why)
       }, SHOW_MS),
     )
   }
 
   const boom = () => {
     if (phaseRef.current !== 'run') return
+    const holding = scoresRef.current.map((s) => s === null)
     scoresRef.current = scoresRef.current.map((s) => s ?? 0)
     setCount(scoreAt(delay.current))
     playSfx('boom')
-    settle(true)
+    settle(holding)
   }
 
   const begin = () => {
@@ -123,7 +126,7 @@ export function NerveGame({
     scoresRef.current = scoresRef.current.map((s, k) => (k === i ? scoreAt(elapsed) : s))
     setScores(scoresRef.current)
     playSfx('stopClick')
-    if (scoresRef.current.every((s) => s !== null)) settle(false)
+    if (scoresRef.current.every((s) => s !== null)) settle(order.map(() => false))
   }
 
   const reset = () => {
@@ -187,7 +190,7 @@ export function NerveGame({
   let guide = '모두 자기 칸 꾹 누르면 시작'
   if (phase === 'ready' && retry) guide = '다시 모두 누르기'
   else if (phase === 'run') guide = '터지기 전에 떼기'
-  else if (phase === 'done') guide = boomed ? '펑. 누르고 있던 사람은 0점' : '모두 손 뗌'
+  else if (phase === 'done') guide = boomed ? '펑. 누르고 있던 사람 중 벌칙' : '모두 손 뗌'
 
   return (
     <GameFrame rule={RULE} guide={guide} overlay={overlay}>

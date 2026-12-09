@@ -11,9 +11,17 @@
   line-height: 48px;
   color: var(--pl-text-3);
 }
-.draw-bar {
+.draw-top {
   width: 100%;
   max-width: 420px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.draw-bar {
+  flex: 1;
+  min-width: 0;
   height: 14px;
   border-radius: 7px;
   background: var(--pl-surface-2);
@@ -49,9 +57,7 @@
   stroke-linejoin: round;
 }
 .draw-clear {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  flex: none;
   min-width: 72px;
   min-height: 44px;
   padding: 0 14px;

@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
-import { SWITCH_IGNORE_MS, judgeTap, limitMs, nextNumber } from './logic'
+import { TurnLabel } from '../shared/TurnLabel'
+import { useLoseFinish } from '../shared/useLoseFinish'
+import { SWITCH_IGNORE_MS, WHY_LATE, judgeTap, limitMs, nextNumber, wrongWhy } from './logic'
 import type { TapAction } from './logic'
-import { END_EFFECT_MS } from '../shared/timing'
+import '../shared/record.css'
 import './clap369.css'
 
-type Phase = 'ready' | 'run' | 'lost'
+type Phase = 'ready' | 'run'
 
 export function Clap369Game({
   order,
@@ -20,14 +21,12 @@ export function Clap369Game({
   const [n, setN] = useState(1)
   const [phase, setPhase] = useState<Phase>('ready')
   const [retry, setRetry] = useState(false)
-  const [overlay, setOverlay] = useState<string | null>(null)
+  const [claps, setClaps] = useState(0)
   const [runId, setRunId] = useState(0)
+  const { overlay, lose: loseFinish, done, isDone } = useLoseFinish(onFinish)
 
   const ref = useRef({ turn: 0, n: 1, phase: 'ready' as Phase, claps: 0, deadline: 0, lockUntil: 0 })
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const limitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
   const nowRef = useRef(now)
   nowRef.current = now
 
@@ -36,26 +35,32 @@ export function Clap369Game({
     limitTimer.current = null
   }
 
-  useEffect(() => {
-    const list = timers.current
-    return () => {
-      list.forEach(clearTimeout)
-      list.length = 0
-      clearLimit()
-    }
-  }, [])
+  useEffect(
+    () => () => {
+      if (limitTimer.current !== null) clearTimeout(limitTimer.current)
+    },
+    [],
+  )
 
-  const lose = () => {
+  const lose = (why: string) => {
     const r = ref.current
-    if (r.phase !== 'run') return
-    r.phase = 'lost'
+    if (r.phase !== 'run' || isDone()) return
     clearLimit()
-    setPhase('lost')
-    const loser = order[r.turn % order.length]
-    void haptic('error')
-    playSfx('loseSting')
-    setOverlay(`${pieceLabel(loser)} 짝 놓침`)
-    timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
+    loseFinish(order[r.turn % order.length], why)
+  }
+  const loseRef = useRef(lose)
+  loseRef.current = lose
+  const isDoneRef = useRef(isDone)
+  isDoneRef.current = isDone
+
+  /** 지금 숫자의 제한 시간을 새로 건다 */
+  const arm = () => {
+    const r = ref.current
+    const limit = limitMs(r.n)
+    r.deadline = nowRef.current() + limit
+    clearLimit()
+    limitTimer.current = setTimeout(() => loseRef.current(WHY_LATE), limit)
+    setRunId((v) => v + 1)
   }
 
   // 백그라운드로 가면 진행 중인 시도는 무효: 같은 사람 준비 화면부터 다시
@@ -63,11 +68,13 @@ export function Clap369Game({
     const onHide = () => {
       if (document.visibilityState !== 'hidden') return
       const r = ref.current
-      if (r.phase !== 'run') return
-      clearLimit()
+      if (r.phase !== 'run' || isDoneRef.current()) return
+      if (limitTimer.current !== null) clearTimeout(limitTimer.current)
+      limitTimer.current = null
       r.phase = 'ready'
       r.claps = 0
       r.lockUntil = nowRef.current() + SWITCH_IGNORE_MS
+      setClaps(0)
       setPhase('ready')
       setRetry(true)
     }
@@ -75,44 +82,45 @@ export function Clap369Game({
     return () => document.removeEventListener('visibilitychange', onHide)
   }, [])
 
+  // 준비 버튼은 첫 숫자(와 화면이 꺼졌다 돌아온 뒤)에만 누른다
   const start = () => {
     const r = ref.current
     if (r.phase !== 'ready' || nowRef.current() < r.lockUntil) return
     r.phase = 'run'
     r.claps = 0
     playSfx('tapSoft')
-    const limit = limitMs(r.n)
-    r.deadline = nowRef.current() + limit
-    clearLimit()
-    limitTimer.current = setTimeout(lose, limit)
+    setClaps(0)
     setRetry(false)
     setPhase('run')
-    setRunId((v) => v + 1)
+    arm()
   }
 
   const act = (action: TapAction) => {
     const r = ref.current
-    if (r.phase !== 'run') return
+    if (r.phase !== 'run' || isDone()) return
+    // 방금 넘어온 숫자에 앞사람의 연타가 들어가지 않게 잠깐 무시한다
+    if (nowRef.current() < r.lockUntil) return
     // 짝 소리는 맞든 틀리든 같다(판정은 그다음에 화면과 함께 알린다)
     playSfx(action === 'clap' ? 'clap.clap' : 'whoosh', action === 'clap' ? undefined : { gain: 0.6 })
-    if (nowRef.current() >= r.deadline) return lose()
+    if (nowRef.current() >= r.deadline) return lose(WHY_LATE)
     const res = judgeTap(r.n, r.claps, action)
-    if (res === 'wrong') return lose()
+    if (res === 'wrong') return lose(wrongWhy(r.n, action))
     if (res === 'continue') {
       r.claps += 1
+      setClaps(r.claps)
       return
     }
-    clearLimit()
-    r.phase = 'ready'
+    // 맞으면 준비 화면 없이 바로 다음 숫자·다음 사람
     r.claps = 0
     r.turn = (r.turn + 1) % order.length
     r.n = nextNumber(r.n)
     r.lockUntil = nowRef.current() + SWITCH_IGNORE_MS
     void haptic('tap')
     playSfx('chime', { gain: 0.5 })
+    setClaps(0)
     setTurn(r.turn)
     setN(r.n)
-    setPhase('ready')
+    arm()
   }
 
   const onPointer = (action: TapAction) => (e: PointerEvent) => {
@@ -128,10 +136,12 @@ export function Clap369Game({
   const player = order[turn % order.length]
   return (
     <div className="c3-root">
-      <div className="c3-bar">{'3·6·9가 들어가면 짝\n놓치면 벌칙'}</div>
+      <div className="c3-bar">{'3·6·9 개수만큼 짝\n틀리거나 늦으면 벌칙'}</div>
       {phase === 'ready' && (
         <div className="c3-stage">
-          <div className="c3-turn">{pieceLabel(player)} 차례</div>
+          <div className="c3-turn">
+            <TurnLabel piece={player} suffix={retry ? '차례' : '부터 시작'} />
+          </div>
           {retry && <p className="c3-retry">다시 하기</p>}
           <button
             type="button"
@@ -146,13 +156,22 @@ export function Clap369Game({
           >
             준비 완료
           </button>
+          <p className="c3-hint">맞히면 바로 다음 사람 차례</p>
         </div>
       )}
       {phase !== 'ready' && (
         <div className="c3-stage">
-          <div className="c3-turn">{pieceLabel(player)}</div>
-          <div className="c3-num" aria-live="off">
+          <div className="c3-turn">
+            <TurnLabel piece={player} />
+          </div>
+          <div key={n} className="c3-num" aria-live="off">
             {n}
+          </div>
+          {/* 친 횟수만 보여 준다(쳐야 할 횟수는 드러내지 않는다) */}
+          <div className="c3-claps" data-testid="c3-claps">
+            {Array.from({ length: claps }, (_, i) => (
+              <span key={i} className="c3-clap-dot" />
+            ))}
           </div>
           <div className="c3-limit" aria-hidden="true">
             <div
@@ -165,7 +184,7 @@ export function Clap369Game({
             <button
               type="button"
               className="c3-btn c3-skip"
-              disabled={phase === 'lost'}
+              disabled={done}
               onPointerDown={onPointer('skip')}
               onClick={onClick('skip')}
             >
@@ -174,7 +193,7 @@ export function Clap369Game({
             <button
               type="button"
               className="c3-btn c3-clap"
-              disabled={phase === 'lost'}
+              disabled={done}
               onPointerDown={onPointer('clap')}
               onClick={onClick('clap')}
             >

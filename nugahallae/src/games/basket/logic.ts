@@ -39,12 +39,34 @@ export interface BasketRecord {
   made: number
 }
 
-/** 판마다 한 번 정한다. 모든 사람이 같은 바구니 */
+/** 바구니 하나를 정한다(위치·입구 폭) */
 export function pickBasket(rng: Rng): Basket {
   const x = W * (0.2 + 0.6 * rng())
   const width = BALL_D * (2.2 + 0.8 * rng())
   return { x, width }
 }
+
+/**
+ * 사람마다, 던질 때마다 쓸 바구니. 입구 폭 하나와 중앙에서 떨어진 거리 THROWS개를 판마다 한 번 정하고,
+ * 사람마다 순서와 좌우만 바꾼다. 난이도는 모두 같고, 앞사람의 당김을 그대로 따라 할 수 없다.
+ */
+export function makeBaskets(rng: Rng, players: number): Basket[][] {
+  const base = Array.from({ length: THROWS }, () => pickBasket(rng))
+  const width = base[0].width
+  const dists = base.map((b) => Math.abs(b.x - W / 2))
+  return Array.from({ length: players }, () => {
+    const order = [...dists]
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(rng() * (i + 1)))
+      ;[order[i], order[j]] = [order[j], order[i]]
+    }
+    return order.map((d) => ({ x: W / 2 + (rng() < 0.5 ? -d : d), width }))
+  })
+}
+
+/** 예상 궤적은 비행의 처음 1/3만 그린다(방향만 알려 주고 착지점은 감으로) */
+export const PREVIEW_STEPS = 16
+export const PREVIEW_SHOWN = 5
 
 /** 당김 길이를 MAX_PULL로 제한(방향 유지). 그리기와 던지기가 같은 값을 쓴다 */
 export function clampPull(dx: number, dy: number): { dx: number; dy: number } {

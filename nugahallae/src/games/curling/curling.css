@@ -25,6 +25,15 @@
   top: 0;
   border-top: 2px dashed var(--pl-danger);
 }
+.curling-end-label {
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pl-danger);
+  pointer-events: none;
+}
 .curling-ring {
   position: absolute;
   left: 50%;

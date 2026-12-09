@@ -44,7 +44,7 @@ const playTurn = (a: number, b: number) => {
 
 test('시작 전에는 목표를 숨기고, 시작하면 목표 각도를 보여 준다', () => {
   render(<AngleGame order={order} onFinish={vi.fn()} rng={() => 0.5} now={now} />)
-  expect(screen.getByText('바늘을 그 각도로. 오차가 크면 벌칙')).toBeTruthy()
+  expect(screen.getByText('바늘을 그 각도로 오차가 크면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].animalName} 차례`)
   expect(screen.getByTestId('angle-target').textContent).toBe('?')
   tap('시작')
@@ -100,4 +100,22 @@ test('정하기 직후의 연타는 다음 단계를 건너뛰지 않는다', ()
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 문제' }))
   expect(screen.getByRole('button', { name: '다음 문제' })).toBeTruthy()
+})
+
+test('사람마다 다른 각도가 나온다', () => {
+  // 첫 사람 15·45도, 둘째 사람 165·135도
+  const seq = [0, 0, 0.9999, 0.9999]
+  let i = 0
+  const rng = () => seq[Math.min(i++, seq.length - 1)]
+  render(<AngleGame order={order} onFinish={vi.fn()} rng={rng} now={now} />)
+  tap('시작')
+  expect(screen.getByTestId('angle-target').textContent).toBe('15도')
+  tap('확정')
+  tap('다음 문제')
+  expect(screen.getByTestId('angle-target').textContent).toBe('45도')
+  tap('확정')
+  tap('다음 사람')
+  expect(screen.getByTestId('angle-target').textContent).toBe('?')
+  tap('시작')
+  expect(screen.getByTestId('angle-target').textContent).toBe('165도')
 })

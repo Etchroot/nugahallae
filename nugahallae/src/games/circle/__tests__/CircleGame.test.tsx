@@ -99,12 +99,12 @@ test('둥근 정도로 점수가 매겨지고, 가장 낮은 사람이 벌칙', 
   expect(onFinish).toHaveBeenCalledWith(order[1])
 })
 
-test('작거나 덜 돌았거나 닫히지 않으면 다시 그린다. 두 번까지', () => {
+test('작거나 거의 돌지 않았으면 다시 그린다. 두 번까지', () => {
   mount()
   draw(arc(20, 20))
   expect(note()).toBe('더 크게 그리기 (남은 기회 2번)')
   expect(score()).toBe('')
-  draw(arc(80, 80, 200))
+  draw(arc(200, 200, 120))
   expect(note()).toBe('한 바퀴 다 돌리기 (남은 기회 1번)')
   expect(screen.queryByRole('button')).toBeNull()
   // 세 번째에는 제대로 그리면 점수가 나온다
@@ -115,10 +115,10 @@ test('작거나 덜 돌았거나 닫히지 않으면 다시 그린다. 두 번�
 
 test('세 번 다 안 되면 0점', () => {
   mount()
-  draw(arc(80, 80, 320))
-  expect(note()).toBe('시작한 곳까지 잇기 (남은 기회 2번)')
-  draw(arc(80, 80, 320))
-  draw(arc(80, 80, 320))
+  draw(arc(200, 200, 120))
+  expect(note()).toBe('한 바퀴 다 돌리기 (남은 기회 2번)')
+  draw(arc(200, 200, 120))
+  draw(arc(200, 200, 120))
   expect(score()).toBe('0.0점')
   expect(note()).toBe('동그라미 실패')
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
@@ -126,6 +126,19 @@ test('세 번 다 안 되면 0점', () => {
   next()
   draw(arc(20, 20))
   expect(note()).toBe('더 크게 그리기 (남은 기회 2번)')
+})
+
+test('반 바퀴 넘게 그리고 끝을 잇지 않으면 다시 그리지 못하고 감점으로 확정', () => {
+  mount()
+  const open = arc(80, 80, 320)
+  draw(open)
+  expect(note()).toBe('끝을 잇지 않아 감점')
+  expect(score()).toBe(`${scoreOfPts(open).toFixed(1)}점`)
+  expect(scoreOfPts(open)).toBeLessThan(80)
+  expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
+  // 확정된 뒤에는 다시 그려도 점수가 바뀌지 않는다
+  draw(arc(80, 80))
+  expect(score()).toBe(`${scoreOfPts(open).toFixed(1)}점`)
 })
 
 test('끊긴 획은 세지 않는다', () => {
@@ -146,7 +159,7 @@ test('결과 연출 도중 언마운트하면 onFinish가 불리지 않는다', 
   next()
   draw(arc(100, 60))
   next()
-  advance(300)
+  advance(RECORD_END_MS - 1)
   unmount()
   expect(vi.getTimerCount()).toBe(0)
   advance(5000)

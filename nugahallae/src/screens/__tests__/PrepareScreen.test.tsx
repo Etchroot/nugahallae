@@ -2,6 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, act, fireEvent, within, cleanup } from '@testing-library/react'
 import { TDSMobileAITProvider } from '@toss/tds-mobile-ait'
 import { PrepareScreen } from '../PrepareScreen'
+import { PIECES } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import type { GameDefinition } from '../../games/types'
 
@@ -170,7 +171,7 @@ test("pieceMode 'auto' 게임은 동물 카드 없이 게임 시작만, onStart�
       <PrepareScreen game={auto} initialCount={4} onCountChosen={onCountChosen} onStart={onStart} />
     </TDSMobileAITProvider>,
   )
-  expect(screen.getByText('손가락을 올린 순서대로 차례 결정')).toBeInTheDocument()
+  expect(screen.getByText('동물 선택 없이 바로 시작')).toBeInTheDocument()
   expect(screen.queryAllByTestId('piece-card')).toHaveLength(0)
   fireEvent.click(screen.getByLabelText('인원 늘리기'))
   await advance(400)
@@ -180,4 +181,62 @@ test("pieceMode 'auto' 게임은 동물 카드 없이 게임 시작만, onStart�
   const got = onStart.mock.calls[0][0]
   expect(got).toHaveLength(5)
   expect(new Set(got.map((p) => p.id)).size).toBe(5)
+})
+
+test('직전 판 동물이 있으면 그대로 채워 두고 바로 시작할 수 있다', async () => {
+  const onStart = vi.fn<(order: Piece[]) => void>()
+  const last = PIECES.slice(2, 5)
+  render(
+    <TDSMobileAITProvider brandPrimaryColor="#3182F6">
+      <PrepareScreen game={game} initialCount={8} initialOrder={[...last]} onCountChosen={() => {}} onStart={onStart} />
+    </TDSMobileAITProvider>,
+  )
+  expect(shown()).toBe('3명')
+  expect(screen.getByText('지난 판 그대로')).toBeInTheDocument()
+  expect(ids()).toEqual(last.map((p) => p.id))
+  await advance(400)
+  fireEvent.click(screen.getByText('게임 시작'))
+  expect(onStart.mock.calls[0][0].map((p) => p.id)).toEqual(last.map((p) => p.id))
+})
+
+test('직전 판 동물이 있어도 다시 선택하면 처음부터 고른다', () => {
+  render(
+    <TDSMobileAITProvider brandPrimaryColor="#3182F6">
+      <PrepareScreen game={game} initialCount={4} initialOrder={PIECES.slice(0, 3)} onCountChosen={() => {}} onStart={() => {}} />
+    </TDSMobileAITProvider>,
+  )
+  fireEvent.click(screen.getByText('다시 선택'))
+  expect(screen.getByText('1번째 사람 동물 선택')).toBeInTheDocument()
+  expect(cards()).toHaveLength(3)
+})
+
+test('직전 판 인원이 이 게임 범위 밖이면 이어받지 않는다', () => {
+  render(
+    <TDSMobileAITProvider brandPrimaryColor="#3182F6">
+      <PrepareScreen
+        game={{ title: 't', rule: 'r', minPlayers: 3 } as unknown as GameDefinition}
+        initialCount={4}
+        initialOrder={PIECES.slice(0, 2)}
+        onCountChosen={() => {}}
+        onStart={() => {}}
+      />
+    </TDSMobileAITProvider>,
+  )
+  expect(shown()).toBe('4명')
+  expect(screen.getByText('1번째 사람 동물 선택')).toBeInTheDocument()
+})
+
+test('인원 +를 쉬지 않고 눌러도 누른 만큼 늘어난다', () => {
+  setup(2)
+  const p = plus()
+  // 한 번에 묶여 처리돼도(화면이 다시 그려지기 전) 빠지지 않아야 한다
+  act(() => {
+    for (let i = 0; i < 5; i++) p.click()
+  })
+  expect(shown()).toBe('7명')
+})
+
+test('7명 이상이면 동물 카드를 4열로 놓는다', () => {
+  setup(7)
+  expect(cards()[0].parentElement!.className).toContain('sc-pieces-many')
 })

@@ -3,9 +3,8 @@ import { join } from 'node:path'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
-import { FingerGame } from '../FingerGame'
+import { FingerGame, PICK_SHOW_MS } from '../FingerGame'
 import { ARM_MS, SPIN_MS } from '../logic'
-import { END_EFFECT_MS } from '../../shared/timing'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -50,7 +49,7 @@ test('손가락이 올라갈 때마다 터치 순서대로 말 고리가 생기�
   expect(haptic).not.toHaveBeenCalled()
 })
 
-test('3명 올림 → 1초+2초 뒤 찍힘 + haptic error 1회 → END_EFFECT_MS 뒤 onFinish 1회', () => {
+test('3명 올림 → 1초+2초 뒤 찍힘 + haptic error 1회 → 1.5초 동안 찍힌 고리 표시 → onFinish 1회', () => {
   const onFinish = vi.fn()
   render(<FingerGame order={order} onFinish={onFinish} rng={() => 0.5} />)
   down(1); down(2); down(3)
@@ -62,8 +61,15 @@ test('3명 올림 → 1초+2초 뒤 찍힘 + haptic error 1회 → END_EFFECT_MS
   expect(screen.getByText(`${pieceLabel(order[1])} 찍힘`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  advance(END_EFFECT_MS - 1)
+  // 찍힌 손가락의 고리와 안내를 읽을 수 있을 만큼 보여 준다
+  expect(PICK_SHOW_MS).toBeGreaterThanOrEqual(1500)
+  const picked = screen.getAllByTestId('finger-ring').filter((r) => r.className.includes('fg-picked'))
+  expect(picked).toHaveLength(1)
+  expect(picked[0].textContent).toContain(order[1].emoji)
+  expect(screen.getByText('빨간 고리가 찍힌 손가락')).toBeTruthy()
+  advance(PICK_SHOW_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
+  expect(screen.getAllByTestId('finger-ring').some((r) => r.className.includes('fg-picked'))).toBe(true)
   advance(1)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[1])
@@ -111,7 +117,7 @@ test('armed 중 인원 초과 손가락이 닿아도 타이머는 하나만(찍�
   down(4)
   advance(ARM_MS + SPIN_MS)
   expect(haptic).toHaveBeenCalledTimes(1)
-  advance(END_EFFECT_MS + 10000)
+  advance(PICK_SHOW_MS + 10000)
   expect(onFinish).toHaveBeenCalledTimes(1)
 })
 

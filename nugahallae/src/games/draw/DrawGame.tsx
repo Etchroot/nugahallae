@@ -196,7 +196,7 @@ export function DrawGame({
           ) : null
         ) : phase === 'draw' ? (
           <button type="button" className="rg-btn" onClick={guard(guessed)}>
-            정답
+            맞혔음
           </button>
         ) : (
           <NextButton last={isLast} onNext={guard(next)} />
@@ -231,11 +231,19 @@ export function DrawGame({
         </>
       ) : (
         <>
-          <div className="draw-bar" aria-hidden="true">
-            <div
-              className={'draw-fill' + (left < 0.2 ? ' draw-low' : '')}
-              style={{ width: `${Math.max(0, left) * 100}%` }}
-            />
+          <div className="draw-top">
+            <div className="draw-bar" aria-hidden="true">
+              <div
+                className={'draw-fill' + (left < 0.2 ? ' draw-low' : '')}
+                style={{ width: `${Math.max(0, left) * 100}%` }}
+              />
+            </div>
+            {/* 그림판을 덮지 않게 시간 막대 옆에 둔다 */}
+            {phase === 'draw' && (
+              <button type="button" className="draw-clear" onClick={clear}>
+                지우기
+              </button>
+            )}
           </div>
           <div className="draw-board">
             <svg
@@ -254,14 +262,9 @@ export function DrawGame({
                 <polyline key={k} className="draw-line" points={pts} />
               ))}
             </svg>
-            {phase === 'draw' && (
-              <button type="button" className="draw-clear" onClick={clear}>
-                지우기
-              </button>
-            )}
           </div>
           <p className="rg-note" data-testid="draw-note">
-            {phase === 'draw' || !last ? '그림만 보고 말로 맞히기' : `제시어 ${words[idx]} · ${recordText(last)}`}
+            {phase === 'draw' || !last ? '맞히면 그린 사람이 맞혔음 누르기' : `제시어 ${words[idx]} · ${recordText(last)}`}
           </p>
         </>
       )}

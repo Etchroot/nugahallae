@@ -8,7 +8,7 @@ export const TRUTHS: readonly string[] = [
   '처음으로 혼자 가 본 곳은?',
   '지금 가장 가고 싶은 여행지는?',
   '최근에 가장 잘 샀다고 생각한 물건은?',
-  '어릴 때 꿈은 무엇이었나요?',
+  '어릴 때 꿈은?',
   '하루만 투명해진다면 하고 싶은 일은?',
   '남들은 모르는 나만의 습관이 있다면?',
   '지금까지 받은 선물 중 가장 기억에 남는 것은?',
@@ -35,6 +35,14 @@ export const DARES: readonly string[] = [
   '다음 사람에게 인사 크게 하기',
   '30초 동안 존댓말만 쓰기',
 ]
+
+/** 룰렛 한 칸을 넘어가는 간격(ms): 60ms로 빠르게 시작해 260ms까지 점점 느려진다 */
+export const SPIN_STEPS = 18
+export function spinDelays(): number[] {
+  return Array.from({ length: SPIN_STEPS }, (_, k) =>
+    Math.round(60 + 200 * ((k + 1) / SPIN_STEPS) ** 2),
+  )
+}
 
 export type CardKind = 'truth' | 'dare'
 

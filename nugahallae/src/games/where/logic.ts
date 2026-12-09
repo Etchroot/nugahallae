@@ -3,6 +3,7 @@ import type { Rng } from '../../domain/rng'
 
 export const SIZE = 3
 export const CELLS = SIZE * SIZE
+/** 문제 수(5명 이하). 인원이 많으면 roundsFor로 줄인다 */
 export const ROUNDS = 4
 export const MIN_MOVES = 5
 export const MAX_MOVES = 7
@@ -15,6 +16,15 @@ export const ARROW_ON_MS = 520
 export const WRONG_MS = 3000
 /** 한 문제에서 답을 고를 수 있는 시간(넘기면 틀린 것으로 본다) */
 export const LIMIT_MS = 8000
+/** 답을 누른 뒤 판정(정답·오답)을 따로 보여 주는 시간 */
+export const JUDGE_MS = 700
+
+/** 한 사람이 문제당 7초쯤 걸린다. 인원이 많아도 한 판이 2~3분 안에 끝나게 문제 수를 줄인다 */
+export function roundsFor(players: number): number {
+  if (players >= 9) return 2
+  if (players >= 6) return 3
+  return ROUNDS
+}
 
 export type Dir = 'up' | 'down' | 'left' | 'right'
 export const DIRS: readonly Dir[] = ['up', 'right', 'down', 'left']
@@ -44,9 +54,15 @@ export function step(cell: number, dir: Dir): number | null {
 
 const pick = (n: number, rng: Rng) => Math.min(n - 1, Math.floor(rng() * n))
 
-export function makeRoute(rng: Rng): Route {
+/** 문제별 화살표 수. 판마다 한 번 정해 모든 사람이 같은 구성으로 푼다 */
+export function makeCounts(rng: Rng, rounds: number = ROUNDS): number[] {
+  return Array.from({ length: rounds }, () => MIN_MOVES + pick(MAX_MOVES - MIN_MOVES + 1, rng))
+}
+
+/** count를 주면 그 수만큼, 없으면 5~7개 중에서 고른다 */
+export function makeRoute(rng: Rng, fixed?: number): Route {
   const start = pick(CELLS, rng)
-  const count = MIN_MOVES + pick(MAX_MOVES - MIN_MOVES + 1, rng)
+  const count = fixed ?? MIN_MOVES + pick(MAX_MOVES - MIN_MOVES + 1, rng)
   const moves: Dir[] = []
   let cell = start
   for (let k = 0; k < count; k++) {
@@ -59,8 +75,16 @@ export function makeRoute(rng: Rng): Route {
   return { start, moves, end: cell }
 }
 
-export function makeRoutes(rng: Rng): Route[] {
+/** 한 사람 몫의 문제. counts(문제별 화살표 수)를 주면 그 구성 그대로 새 문제를 만든다 */
+export function makeRoutes(rng: Rng, counts?: number[]): Route[] {
+  if (counts) return counts.map((count) => makeRoute(rng, count))
   return Array.from({ length: ROUNDS }, () => makeRoute(rng))
+}
+
+/** 사람마다 새 문제(앞사람 답을 봐도 쓸 수 없다). 문제 수와 화살표 수 구성은 모두 같다 */
+export function makeAllRoutes(rng: Rng, players: number): Route[][] {
+  const counts = makeCounts(rng, roundsFor(players))
+  return Array.from({ length: players }, () => makeRoutes(rng, counts))
 }
 
 /** 화살표를 다 보여 주고 답을 받기 시작할 때까지 */
@@ -79,5 +103,5 @@ export function recordText(r: WhereRecord): string {
 }
 
 export function whyText(r: WhereRecord): string {
-  return `${sec(r.ms)}초로 가장 오래 걸림`
+  return `${sec(r.ms)}초로 가장 느림`
 }

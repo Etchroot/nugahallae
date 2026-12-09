@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { CHOICES, MAX_MS, PROVERBS, ROUNDS, makeQuestions, makeRecord, recordText, whyText } from '../logic'
+import { CHOICES, MAX_MS, PROVERBS, ROUNDS, makeQuestionSets, makeQuestions, makeRecord, recordText, whyText, wrongText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 const seeded = (seed: number) => {
@@ -34,6 +34,26 @@ test('문제는 5개, 보기 4개에 정답이 하나, 보기는 서로 다르�
       expect(PROVERBS.some((p) => p[0] === q.front && p[1] === q.back)).toBe(true)
     }
   }
+})
+
+test('사람마다 다른 문제: 10명까지 속담이 겹치지 않는다', () => {
+  for (const rng of [seeded(1), seeded(77), () => 0, () => 0.999999]) {
+    const sets = makeQuestionSets(10, rng)
+    expect(sets).toHaveLength(10)
+    expect(new Set(sets.flat().map((q) => q.front)).size).toBe(10 * ROUNDS)
+    for (const q of sets.flat()) {
+      expect(new Set(q.options).size).toBe(CHOICES)
+      expect(q.options).toContain(q.back)
+    }
+  }
+  makeQuestionSets(20, seeded(2)).forEach((s) => expect(new Set(s.map((q) => q.front)).size).toBe(ROUNDS))
+})
+
+test('오답 안내 문구', () => {
+  const [p] = drawPieces(2, () => 0.5)
+  expect(wrongText(makeRecord(p, 8350))).toBe('오답 없음')
+  expect(wrongText(makeRecord(p, 12000, 2))).toBe('오답 2개 +4초')
+  expect(wrongText(makeRecord(p, MAX_MS, 3))).toBe('시간 초과')
 })
 
 test('같은 rng면 같은 문제', () => {

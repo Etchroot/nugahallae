@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { notePitch, playSfx } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
@@ -176,7 +176,7 @@ export function OrderGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage">
         {phase === 'count' && <div className="og-count">{cd}</div>}
         {phase === 'play' && (

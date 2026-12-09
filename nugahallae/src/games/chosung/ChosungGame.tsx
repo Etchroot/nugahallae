@@ -113,8 +113,8 @@ export function ChosungGame({
           </div>
         ) : (
           <div className="chosung-actions">
-            <button type="button" className="rg-btn rg-danger" disabled={done} onClick={guard(said)}>
-              통과
+            <button type="button" className="rg-btn" disabled={done} onClick={guard(said)}>
+              말했음 · 다음 사람
             </button>
             <button type="button" className="rg-btn rg-sub" disabled={done} onClick={guard(wrong)}>
               틀린 말
@@ -136,7 +136,9 @@ export function ChosungGame({
         />
       </div>
       <p className="rg-note">
-        {phase === 'ready' ? '이 초성의 두 글자 낱말 말하기' : `제한 시간 ${limitSec}초 · 이미 나온 말 금지`}
+        {phase === 'ready'
+          ? '첫 제한 시간 8초 · 바퀴마다 1초 단축'
+          : `말하면 누르기 · 제한 시간 ${limitSec}초 · 이미 나온 말 금지`}
       </p>
     </GameFrame>
   )

@@ -148,7 +148,13 @@ export function HomeScreen({ onPickGame, recent = [] }: Props) {
       {!q && (
         <div className="hm-chips" role="group" aria-label="게임 분류">
           {FILTERS.map((f) => (
-            <button key={f} type="button" className="hm-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            <button key={f} type="button" className="hm-chip" aria-pressed={filter === f} onClick={(e) => {
+                setFilter(f)
+                // 내려가 있던 목록을 칩 바로 아래(목록 맨 위)로 올린다
+                const chips = e.currentTarget.parentElement
+                const scroller = chips?.closest('.app-body')
+                if (chips && scroller && scroller.scrollTop > chips.offsetTop) scroller.scrollTop = chips.offsetTop
+              }}>
               {f}
             </button>
           ))}

@@ -51,10 +51,12 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('과일은 받고 돌은 피하기. 가장 낮으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('과일은 받고 돌은 피하기 가장 낮으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   expect(screen.queryByTestId('catch-fruit')).toBeNull()
+  // 남은 시간·점수는 무대 밖에 둔다(떨어지는 과일과 겹치지 않게)
+  expect(screen.getByTestId('catch-field').contains(screen.getByTestId('catch-info'))).toBe(false)
 })
 
 test('바구니는 끌어서 움직이고 무대 밖으로 나가지 않는다', () => {
@@ -120,7 +122,8 @@ test('15초가 지나면 끝나고 끝까지 진행하면 최저 점수로 onFin
   const items = screen.getAllByRole('listitem')
   expect(items[0].textContent).toContain(pieceLabel(order[0]))
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 0점, 가장 낮음`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}
+0점, 가장 낮음`)
   act(() => {
     vi.advanceTimersByTime(RECORD_END_MS - 1)
   })

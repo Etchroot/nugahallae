@@ -1,12 +1,16 @@
 import type { Piece } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 
+/** 한 사람이 푸는 낱말 수(= LENGTHS의 길이) */
 export const ROUNDS = 4
 export const PENALTY_MS = 1000
 /** 한 사람의 상한 시간 */
 export const MAX_MS = 40000
 
-/** 누구나 아는 3~5글자 명사. 글자 순서를 바꿔 다른 낱말이 되는 것은 넣지 않는다 */
+/**
+ * 누구나 아는 3~4글자 명사. 글자 순서를 바꿔 다른 낱말이 되는 것은 넣지 않는다.
+ * 10명이 겹치지 않게 풀 수 있도록 세 글자 30개·네 글자 10개 이상을 둔다
+ */
 export const WORDS: readonly string[] = [
   '냉장고', '자전거', '무지개', '코끼리', '고양이', '강아지', '운동화', '도서관',
   '비행기', '지하철', '청소기', '세탁기', '선풍기', '컴퓨터', '우체국', '소방차',
@@ -15,8 +19,11 @@ export const WORDS: readonly string[] = [
   '교과서', '피아노', '무궁화', '태극기', '숟가락', '젓가락', '오징어', '고등어',
   '미역국', '운동장', '축구공', '동물원',
   '해바라기', '미끄럼틀', '바이올린', '해수욕장', '휴대전화', '고속도로', '횡단보도',
-  '아이스크림', '텔레비전', '크리스마스',
+  '고슴도치', '하모니카', '오토바이',
 ]
+
+/** 한 사람이 푸는 낱말의 글자 수 구성. 모든 사람이 같다(공정) */
+export const LENGTHS: readonly number[] = [3, 3, 3, 4]
 
 export interface Puzzle {
   word: string
@@ -48,11 +55,34 @@ export function scramble(word: string, rng: Rng): string[] {
   return tiles
 }
 
-/** 모두가 같이 풀 문제 */
-export function makePuzzles(rng: Rng, count = ROUNDS): Puzzle[] {
-  return shuffled(WORDS, rng)
-    .slice(0, count)
-    .map((word) => ({ word, tiles: scramble(word, rng) }))
+/**
+ * 사람 수만큼의 문제 묶음. 낱말은 사람끼리 겹치지 않게 나눠 주고(앞사람 답을 외워도 소용없게),
+ * 글자 수 구성(LENGTHS)은 모두 같다. 낱말이 모자라면 그 글자 수만 다시 섞어 쓴다
+ */
+export function makePuzzleSets(rng: Rng, people: number): Puzzle[][] {
+  const pool = new Map<number, string[]>()
+  const draw = (len: number): string => {
+    let list = pool.get(len)
+    if (!list || list.length === 0) {
+      list = shuffled(
+        WORDS.filter((w) => Array.from(w).length === len),
+        rng,
+      )
+      pool.set(len, list)
+    }
+    return list.pop() as string
+  }
+  return Array.from({ length: people }, () =>
+    LENGTHS.map((len) => {
+      const word = draw(len)
+      return { word, tiles: scramble(word, rng) }
+    }),
+  )
+}
+
+/** 한 사람의 문제 */
+export function makePuzzles(rng: Rng): Puzzle[] {
+  return makePuzzleSets(rng, 1)[0]
 }
 
 /** 고른 타일 번호 순서대로 이어 붙인 글자 */

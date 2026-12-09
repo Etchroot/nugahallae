@@ -57,6 +57,11 @@ export function makeQuestions(rng: Rng): MissingQuestion[] {
   return Array.from({ length: QUESTIONS }, () => makeQuestion(rng))
 }
 
+/** 사람 수만큼의 문제 묶음: 앞사람 답을 베낄 수 없게 사람마다 새로 만든다(문제 수·그림 수·보기 수는 같다) */
+export function makeQuestionSets(rng: Rng, players: number): MissingQuestion[][] {
+  return Array.from({ length: players }, () => makeQuestions(rng))
+}
+
 export function makeRecord(piece: Piece, ms: number, wrong: number): MissingRecord {
   return { piece, ms: Math.round(ms / 10) * 10, wrong }
 }

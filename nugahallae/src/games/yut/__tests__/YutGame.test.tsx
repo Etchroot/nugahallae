@@ -108,7 +108,7 @@ test('결과 연출 도중 언마운트하면 onFinish를 부르지 않는다', 
     toss()
     next()
   }
-  advance(300)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()

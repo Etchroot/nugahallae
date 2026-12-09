@@ -211,6 +211,11 @@ export function CatchGame({
         ) : null
       }
     >
+      {/* 남은 시간·점수는 무대 밖 한 줄: 떨어지는 과일과 겹치지 않는다 */}
+      <div className="catch-info" data-testid="catch-info">
+        <span>남은 시간 {left}초</span>
+        <span data-testid="catch-score">{score}점</span>
+      </div>
       <div
         className="catch-field"
         data-testid="catch-field"
@@ -220,10 +225,6 @@ export function CatchGame({
         onPointerCancel={onUp}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <div className="catch-info">
-          <span>남은 시간 {left}초</span>
-          <span data-testid="catch-score">{score}점</span>
-        </div>
         {shown.map((s) => (
           <div
             key={s.i}

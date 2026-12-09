@@ -2,13 +2,13 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { DartGame } from '../DartGame'
-import { LIMIT_MS, aimAt, distanceOf, makeSway, scoreOf } from '../logic'
+import { LIMIT_MS, aimAt, distanceOf, makeSway, rephase, scoreOf } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
 const order = drawPieces(2, () => 0.5)
-const sway = makeSway(() => 0.5)
+const sway = rephase(makeSway(() => 0.5), () => 0.5)
 const scoreAt = (ms: number) => scoreOf(distanceOf(aimAt(sway, ms)))
 /** from 이후(10ms 단위) 조건에 맞는 첫 시각 */
 const findTime = (from: number, ok: (score: number) => boolean) => {
@@ -112,6 +112,36 @@ test('제한 시간이 지나면 남은 발은 0점으로 끝난다', () => {
   advance(32)
   expect(screen.getByText(`시간 초과 · 합계 ${scoreAt(500)}점`)).toBeTruthy()
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
+})
+
+test('남은 시간 막대가 줄어들고, 시작 전에는 제한 시간을 알려 준다', () => {
+  mount()
+  expect(screen.getByText('20초 안에 세 발')).toBeTruthy()
+  const t0 = start()
+  clock = t0 + LIMIT_MS / 2
+  advance(16)
+  expect(screen.getByTestId('dart-time').style.width).toBe('50%')
+})
+
+test('조준점 출발 위치는 사람마다 새로 뽑는다(빠르기는 같음)', () => {
+  const base = makeSway(() => 0.5)
+  const a = rephase(base, () => 0.1)
+  const b = rephase(base, () => 0.7)
+  expect([a.px, a.py]).toEqual([base.px, base.py])
+  expect(a.phx).not.toBe(b.phx)
+  const seq = [0.5, 0.5, 0.5, 0.5, 0.1, 0.1, 0.7, 0.7]
+  let i = 0
+  render(<DartGame order={order} onFinish={vi.fn()} rng={() => seq[i++] ?? 0.5} now={now} />)
+  const t0 = start()
+  clock = t0 + 100
+  advance(16)
+  const first = screen.getByTestId('dart-aim').getAttribute('transform')
+  throwAt(t0, [300, 600, 900])
+  next()
+  const t1 = start()
+  clock = t1 + 100
+  advance(16)
+  expect(screen.getByTestId('dart-aim').getAttribute('transform')).not.toBe(first)
 })
 
 test('진행 중 언마운트하면 타이머가 남지 않고 onFinish도 없다', () => {

@@ -14,11 +14,12 @@ import {
   CELLS,
   DIR_NAME,
   DOT_MS,
+  JUDGE_MS,
   LIMIT_MS,
   STEP_MS,
   WRONG_MS,
+  makeAllRoutes,
   makeRecord,
-  makeRoutes,
   recordText,
   watchMs,
   whyText,
@@ -29,7 +30,7 @@ import './where.css'
 const RULE = '화살표 따라가기. 가장 느리면 벌칙'
 const TURN: Record<Dir, number> = { up: 0, right: 90, down: 180, left: 270 }
 
-type Phase = 'ready' | 'dot' | 'arrows' | 'answer' | 'done'
+type Phase = 'ready' | 'dot' | 'arrows' | 'answer' | 'judge' | 'done'
 
 function tap(fn: () => void) {
   return {
@@ -48,8 +49,10 @@ export function WhereGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [routes] = useState(() => makeRoutes(rng))
+  // 사람마다 새 문제. 문제 수·화살표 수 구성은 모두 같다
+  const [allRoutes] = useState(() => makeAllRoutes(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const routes = allRoutes[Math.min(idx, allRoutes.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [arrow, setArrow] = useState<Dir | null>(null)
@@ -125,16 +128,20 @@ export function WhereGame({
       playSfx('buzz')
       setNote(cell === null ? '시간 초과 +3초' : '오답 +3초')
     }
-    if (r.q + 1 < routes.length) {
-      showRoute(r.q + 1)
-      return
-    }
-    const rec = makeRecord(order[idx], r.ms, r.wrong)
-    playSfx('record')
-    prime()
-    setRecords((rs) => [...rs, rec])
-    setLast(rec)
-    setP('done')
+    // 판정을 잠깐 따로 보여 준 뒤 다음 문제(마지막 문제도 판정이 보인다)
+    setP('judge')
+    later(() => {
+      if (r.q + 1 < routes.length) {
+        showRoute(r.q + 1)
+        return
+      }
+      const rec = makeRecord(order[idx], r.ms, r.wrong)
+      playSfx('record')
+      prime()
+      setRecords((rs) => [...rs, rec])
+      setLast(rec)
+      setP('done')
+    }, JUDGE_MS)
   }
 
   const start = () => {
@@ -172,12 +179,14 @@ export function WhereGame({
     phase === 'ready'
       ? '점 자리에서 화살표대로 옮기기'
       : phase === 'dot'
-        ? `${progress} · ${note ? note + ' · ' : ''}시작 자리 보기`
+        ? `${progress} · 시작 자리 보기`
         : phase === 'arrows'
           ? `${progress} · 화살표대로 옮기기`
           : phase === 'answer'
             ? `${progress} · 마지막 자리 누르기`
-            : last
+            : phase === 'judge'
+              ? `${progress} · ${note}`
+              : last
               ? recordText(last)
               : ''
 
@@ -222,7 +231,7 @@ export function WhereGame({
             type="button"
             data-testid={`where-cell-${i}`}
             aria-label={`칸 ${i + 1}`}
-            className="where-cell"
+            className={'where-cell' + (phase === 'judge' && i === route.end ? ' where-right' : '')}
             {...tap(() => answer(i))}
           >
             {phase === 'dot' && i === route.start ? <span className="where-dot" data-testid="where-dot" /> : null}

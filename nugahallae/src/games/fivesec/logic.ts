@@ -24,8 +24,13 @@ export const TOPICS: readonly string[] = [
   '휴대폰으로 하는 일',
 ]
 
-/** 표시를 이만큼 먼저 받은 사람이 벌칙 */
+/** 실패를 이만큼 먼저 한 사람이 벌칙 */
 export const MAX_MARKS = 2
+/**
+ * 바퀴 수 상한. 모두 계속 성공해도 여기서 끝난다(5초 2바퀴 · 4초 2바퀴 · 3초 2바퀴).
+ * 10명이어도 60차례라 주제 96개가 되풀이되지 않는다.
+ */
+export const MAX_LAPS = 6
 
 /** 제한 시간: 처음 5초, 세 바퀴째부터 4초, 다섯 바퀴째부터 3초. lap은 0부터 */
 export function limitFor(lap: number): number {
@@ -51,9 +56,17 @@ export function shuffle<T>(list: readonly T[], rng: Rng): T[] {
   return out
 }
 
-/** 판정 결과를 반영한 표시 개수. 성공이면 그대로 */
+/** 판정 결과를 반영한 실패 횟수. 성공이면 그대로 */
 export function applyVerdict(marks: readonly number[], idx: number, success: boolean): number[] {
   return marks.map((m, i) => (i === idx && !success ? m + 1 : m))
+}
+
+/** 상한까지 돌았으면 실패가 가장 많은 사람이 벌칙. 동점이면 그중 rng로 고른다 */
+export function pickByMarks(marks: readonly number[], rng: Rng): { idx: number; tie: boolean } {
+  const top = Math.max(...marks)
+  const tied = marks.map((m, i) => (m === top ? i : -1)).filter((i) => i >= 0)
+  const k = Math.min(tied.length - 1, Math.floor(rng() * tied.length))
+  return { idx: tied[k], tie: tied.length > 1 }
 }
 
 export function isOut(marks: readonly number[], idx: number): boolean {

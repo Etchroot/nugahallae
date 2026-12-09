@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { LiarGame } from '../LiarGame'
-import { RECORD_END_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -42,6 +42,7 @@ const ev = (type: string, pointerId: number): Event => {
 const fire = (el: Element, type: string, id = 1) => act(() => { el.dispatchEvent(ev(type, id)) })
 const holdBtn = () => screen.getByRole('button', { name: '꾹 눌러 확인' })
 const html = () => document.body.innerHTML
+const turnText = () => screen.getByTestId('turn-label').textContent ?? ''
 
 function setup(liarIdx = 0, onFinish = vi.fn()) {
   const r = render(<LiarGame order={order} onFinish={onFinish} rng={mkRng(liarIdx)} now={now} />)
@@ -80,7 +81,7 @@ test('규칙 띠와 주제 공개 화면', () => {
 test('확인 단계: 누르기 전·뗀 뒤에는 제시어/라이어 문구가 DOM 어디에도 없다', () => {
   setup(0)
   toReveal()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[0].colorName} ${order[0].animalName}`)
   expect(html()).not.toContain('김밥')
   expect(html()).not.toContain('라이어예요')
   fire(holdBtn(), 'pointerdown')
@@ -143,7 +144,7 @@ test('다음 사람 연타는 한 번만 처리(400ms 가드)', () => {
   const b = screen.getByRole('button', { name: '다음 사람' })
   fireEvent.click(b)
   fireEvent.click(b)
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[1].colorName} ${order[1].animalName}`)
 })
 
 test('토론: 타이머 표시, 투표 시작, 0초 자동 이동', () => {
@@ -155,8 +156,8 @@ test('토론: 타이머 표시, 투표 시작, 0초 자동 이동', () => {
   adv(60_000)
   expect(screen.getByText('1:00')).toBeTruthy()
   adv(60_000)
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
-  expect(screen.getByText('라이어 같은 사람 선택')).toBeTruthy()
+  expect(turnText()).toContain(`${order[0].colorName} ${order[0].animalName}`)
+  expect(screen.getByText(/라이어 같은 사람 선택/)).toBeTruthy()
 })
 
 test('투표: 자기 자신은 후보에 없고, 선택 전에는 확인 비활성', () => {
@@ -168,51 +169,57 @@ test('투표: 자기 자신은 후보에 없고, 선택 전에는 확인 비활�
   expect((screen.getByRole('button', { name: '확정' }) as HTMLButtonElement).disabled).toBe(false)
   click('확정')
   // 다음 사람 화면에는 이전 선택이 남아 있지 않다
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[1].colorName} ${order[1].animalName}`)
   expect((screen.getByRole('button', { name: '확정' }) as HTMLButtonElement).disabled).toBe(true)
   expect(screen.getByText('투표 완료 1/4')).toBeTruthy()
 })
 
-test('라이어 적중: 라이어가 loser, 공개 문구 후 1.2초 뒤 onFinish 1회, error 햅틱 1회', () => {
+const statusText = () => screen.getByRole('status').textContent ?? ''
+
+test('라이어 적중: 라이어·제시어를 공개하고, 결과 보기를 눌러야 onFinish 1회', () => {
   const { onFinish } = setup(2)
   toVote()
   vi.mocked(haptic).mockClear()
   voteAll([2, 2, 0, 2]) // order[2]가 3표
-  expect(screen.getByText(`${pieceLabel(order[2])} 라이어 벌칙`)).toBeTruthy()
-  expect(screen.getByText(`라이어는 ${pieceLabel(order[2])}, 제시어는 김밥`)).toBeTruthy()
-  expect(haptic).toHaveBeenCalledWith('error')
+  expect(statusText()).toContain(`${order[2].animalName} 라이어 벌칙`)
+  expect(statusText()).not.toContain('동점')
+  expect(screen.getByTestId('liar-who').textContent).toBe(pieceLabel(order[2]))
+  expect(screen.getByTestId('liar-word').textContent).toBe('김밥')
+  expect(getResultDetail().reason).toBe('라이어로 지목됨')
   expect(vi.mocked(haptic).mock.calls.filter((c) => c[0] === 'error')).toHaveLength(1)
-  adv(RECORD_END_MS - 1)
+  // 읽을 시간을 사람들이 정한다: 기다려도 넘어가지 않는다
+  adv(60_000)
   expect(onFinish).not.toHaveBeenCalled()
-  adv(1)
+  expect(screen.getByTestId('liar-word')).toBeTruthy()
+  const b = screen.getByRole('button', { name: '결과 보기' })
+  fireEvent.click(b)
+  fireEvent.click(b)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[2])
-  adv(5000)
-  expect(onFinish).toHaveBeenCalledTimes(1)
 })
 
-test('오지목: 지목된 사람이 loser', () => {
+test('오지목: 지목된 사람이 loser, 동점이면 동점 표시', () => {
   const { onFinish } = setup(0)
   toVote()
   voteAll([2, 3, 3, 2]) // 2표 동점 {2,3} → rng 0 → order[2]
-  expect(screen.getByText(`${pieceLabel(order[2])} 잘못 지목돼 벌칙`)).toBeTruthy()
-  adv(RECORD_END_MS)
+  expect(statusText()).toContain(`${order[2].animalName} 잘못 지목돼 벌칙 (동점자 중 랜덤)`)
+  expect(getResultDetail().reason).toBe('잘못 지목됨 (동점자 중 랜덤)')
+  expect(screen.getByTestId('liar-who').textContent).toBe(pieceLabel(order[0]))
+  click('결과 보기')
   expect(onFinish).toHaveBeenCalledWith(order[2])
+})
+
+test('투표 화면은 화면을 가리라고 안내한다', () => {
+  setup()
+  toVote()
+  expect(screen.getByText(/다른 사람은 화면 보지 않기/)).toBeTruthy()
 })
 
 test('결과 단계 전에는 라이어·제시어 공개 문구가 없다', () => {
   setup(2)
   toVote()
   voteAll([2, 2, 0])
-  expect(html()).not.toContain('라이어는 ')
+  expect(screen.queryByTestId('liar-who')).toBeNull()
   expect(html()).not.toContain('김밥')
 })
 
-test('언마운트하면 onFinish 미호출', () => {
-  const { onFinish, unmount } = setup(2)
-  toVote()
-  voteAll([2, 2, 0, 2])
-  unmount()
-  adv(10_000)
-  expect(onFinish).not.toHaveBeenCalled()
-})

@@ -40,6 +40,14 @@ export function makeSchedule(rng: Rng): Mole[] {
   return out
 }
 
+/** 빈 구멍을 누르면 깎이는 마릿수. 구멍 9개를 마구 두드리면 손해가 되게 잡는 것과 같은 1마리 */
+export const MISS_PENALTY = 1
+
+/** 누른 뒤의 점수: 잡으면 +1, 빈 구멍이면 -1(0 아래로는 안 내려간다) */
+export function scoreAfter(score: number, hit: boolean): number {
+  return hit ? score + 1 : Math.max(0, score - MISS_PENALTY)
+}
+
 export function isUp(m: Mole, elapsedMs: number): boolean {
   return elapsedMs >= m.at && elapsedMs < m.at + SHOW_MS
 }

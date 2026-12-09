@@ -28,6 +28,14 @@ export function makeTargets(rng: Rng): number[] {
   return [first, second]
 }
 
+/**
+ * 사람마다 다른 목표 색. 앞사람의 손잡이 위치를 봐도 베낄 수 없게 새로 뽑는다.
+ * 문제 수와 막대(색상환 한 바퀴)는 모두 같아 난이도는 같다.
+ */
+export function makeTargetSets(rng: Rng, players: number): number[][] {
+  return Array.from({ length: players }, () => makeTargets(rng))
+}
+
 /** 색상환 위의 거리(0~180) */
 export function hueDistance(a: number, b: number): number {
   const d = Math.abs(a - b) % 360

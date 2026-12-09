@@ -9,13 +9,13 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { DURATION_MS, HOLES, hitIndex, makeSchedule, recordText, visibleAt, whyText } from './logic'
+import { DURATION_MS, HOLES, hitIndex, makeSchedule, recordText, scoreAfter, visibleAt, whyText } from './logic'
 import type { WhackRecord } from './logic'
 import './whack.css'
 
 const TICK_MS = 16
 const HIT_FLASH_MS = 160
-const RULE = '두더지를 가장 적게 잡으면 벌칙'
+const RULE = '빈 구멍 누르면 1마리 감점. 가장 적게 잡으면 벌칙'
 
 type Phase = 'ready' | 'running' | 'done'
 
@@ -32,7 +32,9 @@ export function WhackGame({
   const [elapsed, setElapsed] = useState(0)
   const [count, setCount] = useState(0)
   const [records, setRecords] = useState<WhackRecord[]>([])
-  const [flash, setFlash] = useState<{ hole: number; until: number } | null>(null)
+  const [flash, setFlash] = useState<{ hole: number; until: number; miss: boolean } | null>(null)
+  /** 점수(잡은 수 - 빈 구멍 감점) */
+  const score = useRef(0)
   const phaseRef = useRef<Phase>('ready')
   const caught = useRef(new Set<number>())
   const t0 = useRef(0)
@@ -62,7 +64,7 @@ export function WhackGame({
     stopTick()
     playSfx('record')
     prime()
-    const rec: WhackRecord = { piece: order[idx], n: caught.current.size }
+    const rec: WhackRecord = { piece: order[idx], n: score.current }
     setRecords((rs) => [...rs, rec])
     setElapsed(DURATION_MS)
     setP('done')
@@ -73,6 +75,7 @@ export function WhackGame({
   const start = () => {
     if (phaseRef.current !== 'ready') return
     caught.current = new Set()
+    score.current = 0
     setCount(0)
     setElapsed(0)
     setFlash(null)
@@ -91,12 +94,14 @@ export function WhackGame({
     const e = now() - t0.current
     if (e >= DURATION_MS) return
     const i = hitIndex(schedule, e, hole, caught.current)
-    if (i < 0) return
-    caught.current.add(i)
-    setCount(caught.current.size)
+    const hit = i >= 0
+    if (hit) caught.current.add(i)
+    // 빈 구멍은 감점: 아무 데나 두드려서는 다 잡을 수 없다
+    score.current = scoreAfter(score.current, hit)
+    setCount(score.current)
     setElapsed(e)
-    setFlash({ hole, until: e + HIT_FLASH_MS })
-    playSfx('pop')
+    setFlash({ hole, until: e + HIT_FLASH_MS, miss: !hit })
+    playSfx(hit ? 'pop' : 'tapSoft')
   }
 
   const next = () => {
@@ -155,12 +160,14 @@ export function WhackGame({
       </div>
       <div className="whack-board">
         {Array.from({ length: HOLES }, (_, hole) => {
-          const hit = phase === 'running' && flash !== null && flash.hole === hole && elapsed < flash.until
+          const lit = phase === 'running' && flash !== null && flash.hole === hole && elapsed < flash.until
+          const hit = lit && !flash.miss
+          const miss = lit && flash.miss
           return (
             <button
               key={hole}
               type="button"
-              className={'whack-hole' + (hit ? ' whack-hit' : '')}
+              className={'whack-hole' + (hit ? ' whack-hit' : '') + (miss ? ' whack-miss' : '')}
               aria-label={`구멍 ${hole + 1}${up.has(hole) ? ' 두더지' : ''}`}
               data-testid={`whack-hole-${hole}`}
               onPointerDown={() => tapHole(hole)}

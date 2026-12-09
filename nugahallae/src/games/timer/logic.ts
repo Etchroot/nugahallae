@@ -27,6 +27,11 @@ export function makeRecord(piece: Piece, elapsedMs: number, target: number): Tim
   return { piece, v, d: Math.round(Math.abs(v - target) * 100) / 100 }
 }
 
+/** 멈춘 직후 화면용: 큰 숫자가 이미 멈춘 시간을 보여 주므로 차이만 적는다 */
+export function diffText(r: TimerRecord): string {
+  return `목표와 ${r.d.toFixed(2)}초 차이`
+}
+
 export function recordText(r: TimerRecord): string {
   return `${r.v.toFixed(2)}초 (±${r.d.toFixed(2)})`
 }

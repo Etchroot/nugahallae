@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { playSfx } from '../../platform/sound'
+import { GameFrame } from '../shared/GameFrame'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
@@ -14,8 +14,9 @@ import {
   tapPad, whyText,
 } from './logic'
 import type { RoundState } from './logic'
-import '../shared/record.css'
 import './tap.css'
+
+const RULE = '5초 동안 연타. 가장 적으면 벌칙'
 
 interface Row {
   piece: Piece
@@ -146,15 +147,9 @@ export function TapGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{'5초 동안 연타\n가장 적으면 벌칙'}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r.v) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 
@@ -168,42 +163,41 @@ export function TapGame({
           : `${round.count}회 끝`
 
   return (
-    <div className="rg-root">
-      <div className="rg-bar">{'5초 동안 연타\n가장 적으면 벌칙'}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
-      <div className="rg-stage">
-        <button
-          key={idx}
-          type="button"
-          data-testid="pad"
-          className={'tp-pad tp-' + round.phase}
-          onPointerDown={press}
-          onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
-              e.preventDefault()
-              press()
-            }
-          }}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          {label}
-        </button>
-        <p className="tp-retry" role="status">
-          {retry ? '다시 하기' : ''}
-        </p>
-        <div className="tp-bar" aria-hidden="true">
-          <i
-            key={idx + '-' + (round.phase === 'go' ? 'run' : 'idle')}
-            className={round.phase === 'go' ? 'tp-run' : round.phase === 'done' ? 'tp-full' : undefined}
-            style={round.phase === 'go' ? { animationDuration: `${DURATION_MS}ms` } : undefined}
-          />
-        </div>
-      </div>
-      <div className="rg-after">
-        {round.phase === 'done' && (
+    <GameFrame
+      rule={RULE}
+      turn={piece}
+      footer={
+        round.phase === 'done' ? (
           <NextButton key="next" last={idx + 1 >= order.length} onNext={guard(next)} />
-        )}
+        ) : null
+      }
+    >
+      <button
+        key={idx}
+        type="button"
+        data-testid="pad"
+        className={'tp-pad tp-' + round.phase}
+        onPointerDown={press}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+            e.preventDefault()
+            press()
+          }
+        }}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {label}
+      </button>
+      <p className="tp-retry" role="status">
+        {retry ? '다시 하기' : ''}
+      </p>
+      <div className="tp-bar" aria-hidden="true">
+        <i
+          key={idx + '-' + (round.phase === 'go' ? 'run' : 'idle')}
+          className={round.phase === 'go' ? 'tp-run' : round.phase === 'done' ? 'tp-full' : undefined}
+          style={round.phase === 'go' ? { animationDuration: `${DURATION_MS}ms` } : undefined}
+        />
       </div>
-    </div>
+    </GameFrame>
   )
 }

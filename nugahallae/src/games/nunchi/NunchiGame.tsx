@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
-import { haptic } from '../../platform/sdk'
 import { notePitch, playSfx } from '../../platform/sound'
 import { PlayerTiles } from '../shared/PlayerTiles'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { END_EFFECT_MS } from '../shared/timing'
-import { COUNT_STEP_MS, OVERLAP_MS, findOverlapGroup, judge } from './logic'
+import { useLoseFinish } from '../shared/useLoseFinish'
+import { COUNT_STEP_MS, OVERLAP_MS, findOverlapGroup, judge, overlapReason } from './logic'
 import type { Press } from './logic'
 import '../shared/record.css'
 import './nunchi.css'
@@ -27,14 +25,13 @@ export function NunchiGame({
   const [phase, setPhase] = useState<Phase>('ready')
   const [cd, setCd] = useState(3)
   const [pressed, setPressed] = useState<number[]>([])
-  const [overlay, setOverlay] = useState<string | null>(null)
+  const [clash, setClash] = useState<number[]>([])
+  const { overlay, lose } = useLoseFinish(onFinish)
   const [retry, setRetry] = useState(false)
   const phaseRef = useRef<Phase>('ready')
   const pressesRef = useRef<Press[]>([])
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
   const { guard } = useScreenGuard(now)
 
   const clearTimers = () => {
@@ -95,13 +92,16 @@ export function NunchiGame({
     if (phaseRef.current !== 'play') return
     const presses = pressesRef.current
     const v = judge(presses, n, rng)
-    const loser = v ? v.loser : presses[presses.length - 1].index
-    const kind = v ? v.kind : 'overlap'
     setP('done')
-    void haptic('error')
-    playSfx(kind === 'overlap' ? 'nunchi.clash' : 'loseSting')
-    setOverlay(`${pieceLabel(order[loser])} ${kind === 'overlap' ? '겹침' : '마지막'}`)
-    later(() => onFinishRef.current(order[loser]), END_EFFECT_MS)
+    if (v && v.kind === 'last') {
+      lose(order[v.loser], '끝까지 못 누름')
+      return
+    }
+    // 겹친 사람을 모두 보여 주고, 그중 무작위로 한 명이라는 것을 알린다
+    const group = v ? v.group : [presses[presses.length - 1].index]
+    const loser = v ? v.loser : group[0]
+    setClash(group)
+    lose(order[loser], overlapReason(group.map((i) => order[i])), 'nunchi.clash')
   }
 
   const onTileDown = (index: number, at: number) => {
@@ -140,6 +140,7 @@ export function NunchiGame({
           onTileDown={onTileDown}
           disabled={(i) => phase !== 'play' || pressed.includes(i)}
           renderStatus={(i) => {
+            if (clash.includes(i)) return <span className="nu-clash">겹침</span>
             const k = pressed.indexOf(i)
             return k >= 0 ? `${k + 1}번` : ''
           }}

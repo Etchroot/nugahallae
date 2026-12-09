@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { MugunghwaGame } from '../MugunghwaGame'
-import { AWAY_MIN_MS, GOAL, LIMIT_MS, LOOK_MIN_MS, WARN_MS } from '../logic'
+import { AWAY_MAX_MS, AWAY_MIN_MS, GOAL, LIMIT_MS, LOOK_MIN_MS, WARN_MS } from '../logic'
 import { END_EFFECT_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -32,7 +32,9 @@ const press = (i: number, times = 1) => {
   }
 }
 const eye = () => screen.getByTestId('mugunghwa-tagger').getAttribute('data-eye')
-const posOf = (i: number) => screen.getByTestId(`mugunghwa-pos-${i}`).textContent
+const posText = (i: number) => screen.getByTestId(`mugunghwa-pos-${i}`).textContent
+// 화면에는 '5/40'처럼 목표 칸 수와 함께 나온다
+const posOf = (i: number) => (posText(i) ?? '').replace(`/${GOAL}`, '')
 
 // rng 0 → 뒤돌기 1.2초(마지막 0.3초 예고), 돌아보기 0.8초
 const begin = (onFinish = vi.fn(), rng = () => 0) => {
@@ -108,4 +110,16 @@ test('언마운트하면 onFinish가 불리지 않는다', () => {
   unmount()
   advance(LIMIT_MS * 2)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('목표 칸 수가 화면에 보인다', () => {
+  begin()
+  expect(posText(0)).toBe(`0/${GOAL}`)
+  press(0, 3)
+  expect(posText(0)).toBe(`3/${GOAL}`)
+})
+
+test('뒤돌아 있는 한 구간의 연타만으로는 도착하지 못한다', () => {
+  // 초당 9번(사람이 낼 수 있는 빠른 연타)으로 가장 긴 구간(3초)을 다 써도 목표에 못 미친다
+  expect(Math.floor((AWAY_MAX_MS / 1000) * 9)).toBeLessThan(GOAL)
 })

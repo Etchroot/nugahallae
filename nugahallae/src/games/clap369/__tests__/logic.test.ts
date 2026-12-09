@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { clapCount, judgeTap, limitMs, nextNumber } from '../logic'
+import { WHY_LATE, clapCount, judgeTap, limitMs, nextNumber, wrongWhy } from '../logic'
 
 test.each([
   [1, 0], [3, 1], [6, 1], [9, 1], [12, 0], [13, 1], [40, 0],
@@ -12,12 +12,19 @@ test('30~39는 모두 1개 이상', () => {
   for (let n = 30; n <= 39; n++) expect(clapCount(n), String(n)).toBeGreaterThanOrEqual(1)
 })
 
-test('제한 시간 공식 max(1500, 3500-60n)', () => {
-  expect(limitMs(1)).toBe(3440)
-  expect(limitMs(10)).toBe(2900)
-  expect(limitMs(33)).toBe(1520)
-  expect(limitMs(34)).toBe(1500)
-  expect(limitMs(99)).toBe(1500)
+test('제한 시간: 2.5초에서 시작해 숫자마다 0.05초씩 줄고 1.2초에서 멈춘다', () => {
+  expect(limitMs(1)).toBe(2500)
+  expect(limitMs(11)).toBe(2000)
+  expect(limitMs(26)).toBe(1250)
+  expect(limitMs(27)).toBe(1200)
+  expect(limitMs(99)).toBe(1200)
+})
+
+test('틀린 이유는 누른 것에 맞게 나뉜다', () => {
+  expect(wrongWhy(1, 'clap')).toBe('짝이 아닌 숫자')
+  expect(wrongWhy(3, 'skip')).toBe('넘기면 안 되는 숫자')
+  expect(wrongWhy(33, 'skip')).toBe('넘기면 안 되는 숫자')
+  expect(WHY_LATE).toBe('시간 초과')
 })
 
 test('99 다음은 1로 되돌아간다', () => {

@@ -11,6 +11,8 @@ export const MIN_RADIUS = 40
 export const MIN_SWEEP_DEG = 300
 /** 시작점과 끝점 사이가 반지름의 이 비율 이상이면 닫히지 않은 것 */
 export const MAX_GAP_RATIO = 0.6
+/** 선이 이만큼(반 바퀴쯤) 넘게 휘었으면 닫히지 않아도 감점하고 확정한다. 망친 그림을 버리고 다시 그리지 못하게 */
+export const LOCK_TURN_DEG = 170
 /** 다시 그릴 수 있는 횟수. 그래도 안 되면 0점 */
 export const MAX_RETRY = 2
 /** 점이 이보다 적으면 그림으로 보지 않는다 */
@@ -21,7 +23,7 @@ export const SAMPLE_GAP = 3
 export type Fail = 'small' | 'short' | 'open'
 
 export type Analysis =
-  | { ok: true; score: number; cx: number; cy: number; r: number }
+  | { ok: true; score: number; cx: number; cy: number; r: number; /** 끝을 잇지 않아 감점된 그림 */ partial?: true }
   | { ok: false; reason: Fail }
 
 export interface CircleRecord {
@@ -44,6 +46,26 @@ export function sweepDeg(points: Pt[], cx: number, cy: number): number {
     if (d > Math.PI) d -= Math.PI * 2
     if (d < -Math.PI) d += Math.PI * 2
     total += d
+  }
+  return (Math.abs(total) * 180) / Math.PI
+}
+
+/** 선의 진행 방향이 바뀐 총량(도). 호를 θ만큼 그리면 중심이 어디든 θ에 가깝다. 떨림은 서로 지워진다 */
+export function turnDeg(points: Pt[]): number {
+  let total = 0
+  let prev: number | null = null
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i].x - points[i - 1].x
+    const dy = points[i].y - points[i - 1].y
+    if (dx === 0 && dy === 0) continue
+    const h = Math.atan2(dy, dx)
+    if (prev !== null) {
+      let d = h - prev
+      if (d > Math.PI) d -= Math.PI * 2
+      if (d < -Math.PI) d += Math.PI * 2
+      total += d
+    }
+    prev = h
   }
   return (Math.abs(total) * 180) / Math.PI
 }
@@ -96,7 +118,7 @@ function firstTurn(points: Pt[], cx: number, cy: number): Pt[] {
   return points
 }
 
-/** 그린 점들 → 둥근 정도. 너무 작거나, 덜 돌았거나, 닫히지 않았으면 다시 그리기 */
+/** 그린 점들 → 둥근 정도. 너무 작거나 거의 돌지 않았으면 다시 그리기, 충분히 그리고 끝을 잇지 않았으면 감점 */
 export function analyze(points: Pt[]): Analysis {
   if (points.length < MIN_POINTS) return { ok: false, reason: 'small' }
   let s = statsOf(points)
@@ -104,12 +126,20 @@ export function analyze(points: Pt[]): Analysis {
   const used = firstTurn(points, s.cx, s.cy)
   if (used.length < points.length) s = statsOf(used)
   if (s.r < MIN_RADIUS) return { ok: false, reason: 'small' }
-  if (sweepDeg(used, s.cx, s.cy) < MIN_SWEEP_DEG) return { ok: false, reason: 'short' }
+  const sweep = sweepDeg(used, s.cx, s.cy)
   const first = used[0]
   const last = used[used.length - 1]
-  if (Math.hypot(last.x - first.x, last.y - first.y) >= s.r * MAX_GAP_RATIO) return { ok: false, reason: 'open' }
+  const gap = Math.hypot(last.x - first.x, last.y - first.y)
+  if (sweep < MIN_SWEEP_DEG || gap >= s.r * MAX_GAP_RATIO) {
+    if (turnDeg(used) < LOCK_TURN_DEG) return { ok: false, reason: 'short' }
+    // 충분히 그리고 끝을 잇지 않은 그림: 틈이 지름만큼 벌어지면 0점이 되게 깎아 확정한다
+    const closed = Math.max(0, 1 - gap / (s.r * 2))
+    return { ok: true, score: Math.round(scoreOf(s.cv) * closed * 10) / 10, cx: s.cx, cy: s.cy, r: s.r, partial: true }
+  }
   return { ok: true, score: scoreOf(s.cv), cx: s.cx, cy: s.cy, r: s.r }
 }
+
+export const PARTIAL_NOTE = '끝을 잇지 않아 감점'
 
 export function failText(reason: Fail): string {
   if (reason === 'small') return '더 크게 그리기'

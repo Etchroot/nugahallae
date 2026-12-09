@@ -63,10 +63,11 @@ const note = () => screen.getByTestId('rhythm-note').textContent
 
 test('규칙 띠·차례·시작 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('들은 박자대로 누르기. 가장 어긋나면 벌칙')).toBeTruthy()
+  expect(screen.getByText('들은 박자대로 누르기 가장 어긋나면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   expect(heard()).toBe(0)
+  expect(note()).toBe('시작 누르면 박자 네 번')
 })
 
 test('같은 간격으로 네 번 소리가 예약되고, 소리 없이도 원이 번쩍인다', () => {
@@ -97,24 +98,25 @@ test('박자를 듣는 동안 누른 것은 세지 않는다', () => {
   expect(tapped()).toBe(1)
 })
 
-test('이상적인 시각과의 차이 합이 기록이고, 가장 큰 사람이 벌칙', () => {
+test('누른 간격의 어긋남 합이 기록이고, 가장 큰 사람이 벌칙', () => {
   const onFinish = mount()
   const ideal = [0, 1, 2, 3].map((i) => idealTime(GAP, i))
-  tapAt(start(), ideal.map((t) => t + 10))
-  expect(note()).toBe('오차 40ms')
+  // 늦게 시작해도 간격이 맞으면 오차 0
+  tapAt(start(), ideal.map((t) => t + 480))
+  expect(note()).toBe('오차 0ms')
   expect(vi.mocked(playSfx).mock.calls.map((c) => c[0])).toEqual(['record'])
   next()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
   expect(heard()).toBe(0)
   expect(tapped()).toBe(0)
   tapAt(start(), [ideal[0] - 100, ideal[1] + 100, ideal[2] - 100, ideal[3] + 100])
-  expect(note()).toBe('오차 400ms')
+  expect(note()).toBe('오차 600ms')
   expect(screen.queryByRole('button', { name: '다음 사람' })).toBeNull()
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[1].textContent).toContain(pieceLabel(order[1]))
   expect(items[1].className).toContain('rg-lose')
-  expect(screen.getByRole('status').textContent).toContain('오차 400ms로 가장 어긋남')
+  expect(screen.getByRole('status').textContent).toContain('오차 600ms로 가장 어긋남')
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(5000)
@@ -127,7 +129,7 @@ test('8초 안에 다 못 누르면 못 누른 횟수마다 간격만큼 더한�
   const t0 = start()
   tapAt(t0, [idealTime(GAP, 0) + 20])
   runTo(t0, deadlineAt(GAP) + 16)
-  expect(note()).toBe(`시간 종료 · 오차 ${20 + 3 * GAP}ms`)
+  expect(note()).toBe(`시간 종료 · 오차 ${3 * GAP}ms`)
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
 })
 

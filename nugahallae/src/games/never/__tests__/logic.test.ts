@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { FINGERS, SENTENCES, draw, foldFinger, initFingers, newDeck, zeroed } from '../logic'
+import { FINGERS, SENTENCES, draw, foldFinger, initFingers, newDeck, unfoldFinger, zeroed } from '../logic'
 
 function seeded(seed: number) {
   let s = seed
@@ -26,6 +26,11 @@ test('손가락 5개로 시작, 접을 때마다 줄고 0 아래로 내려가지
   let h = g
   for (let i = 0; i < 10; i++) h = foldFinger(h, 1)
   expect(h[1]).toBe(0)
+})
+
+test('unfoldFinger는 하나 되돌리고 5개를 넘지 않는다', () => {
+  expect(unfoldFinger([5, 3, 0], 2)).toEqual([5, 3, 1])
+  expect(unfoldFinger([5, 3, 0], 0)).toEqual([5, 3, 0])
 })
 
 test('zeroed는 손가락이 0인 사람 목록', () => {

@@ -1,7 +1,7 @@
 import type { Rng } from '../../domain/rng'
 
-/** 득표 표를 먼저 보여 주는 시간(이후 알림 카드 + END_EFFECT_MS) */
-export const REVEAL_MS = 1000
+/** 이 인원부터 득표 표를 두 줄로 나눠 한 화면에 담는다(한 줄 46px, 10명이면 5줄) */
+export const DENSE_FROM = 6
 
 /** 가볍고 웃긴 질문만. "…사람" 으로 끝난다. */
 export const QUESTIONS: readonly string[] = [

@@ -30,12 +30,13 @@ export interface HalveRecord {
 
 const unit = (rng: Rng) => Math.min(0.999999, Math.max(0, rng()))
 
-/**
- * 볼록 다각형(꼭짓점 5~7개). 타원 위의 점을 각도 순서로 이으면 늘 볼록하다.
- * 게임을 시작할 때 한 번 만들어 모두 같은 도형을 자른다.
- */
-export function makePolygon(rng: Rng): Pt[] {
-  const n = 5 + Math.floor(unit(rng) * 3)
+/** 꼭짓점 수(5~7) */
+export function drawSides(rng: Rng): number {
+  return 5 + Math.floor(unit(rng) * 3)
+}
+
+/** 볼록 다각형(꼭짓점 5~7개). 타원 위의 점을 각도 순서로 이으면 늘 볼록하다. */
+export function makePolygon(rng: Rng, n: number = drawSides(rng)): Pt[] {
   const rot = unit(rng) * Math.PI * 2
   const squash = 0.72 + 0.28 * unit(rng)
   const r = BOX * 0.38
@@ -43,6 +44,15 @@ export function makePolygon(rng: Rng): Pt[] {
     const a = rot + ((i + 0.2 + 0.6 * unit(rng)) / n) * Math.PI * 2
     return { x: BOX / 2 + r * Math.cos(a), y: BOX / 2 + r * squash * Math.sin(a) }
   })
+}
+
+/**
+ * 사람마다 다른 도형. 앞사람이 그은 선을 기준 삼아 베낄 수 없게 새로 만들되,
+ * 꼭짓점 수는 모두 같게 해 난이도를 맞춘다.
+ */
+export function makePolygons(rng: Rng, players: number): Pt[][] {
+  const n = drawSides(rng)
+  return Array.from({ length: players }, () => makePolygon(rng, n))
 }
 
 /** 신발끈 공식 */

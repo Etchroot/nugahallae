@@ -26,13 +26,7 @@
   font-weight: 700;
   text-align: center;
 }
-.kg-turn {
-  margin-top: 14px;
-  padding: 0 16px;
-  font-size: 20px;
-  font-weight: 700;
-  text-align: center;
-}
+/* 차례 표시는 공용 TurnLabel(shared/record.css의 rg-turn)을 그대로 쓴다 */
 .kg-count {
   margin-top: 6px;
   font-size: 16px;
@@ -114,7 +108,11 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  /* 공용 알림처럼 글자 폭만큼 잡아 이름·이유 두 줄로 보이게 한다 */
+  width: max-content;
   max-width: 88%;
+  white-space: pre-line;
   padding: 16px 24px;
   border-radius: 16px;
   background: var(--pl-surface);

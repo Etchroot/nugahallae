@@ -23,6 +23,7 @@ afterEach(() => {
 
 const advance = (ms: number) => act(() => { clock += ms; vi.advanceTimersByTime(ms) })
 const pad = () => screen.getByTestId('pad')
+const turn = () => screen.getByTestId('turn-label').textContent
 const tapPad = (n = 1) => { for (let i = 0; i < n; i++) fireEvent.pointerDown(pad()) }
 const next = () => {
   clock += 500
@@ -49,7 +50,7 @@ const setHidden = (hidden: boolean) => {
 test('규칙 띠, 차례, 시작 패드가 보인다', () => {
   mount()
   expect(screen.getByText('5초 동안 연타 가장 적으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(pad().textContent).toBe('탭해서 시작')
 })
 
@@ -142,7 +143,7 @@ test('결과 연출 도중 언마운트 → onFinish 미호출', () => {
   next()
   round(3)
   next()
-  advance(900)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()
@@ -172,7 +173,7 @@ test('5초 동안 화면이 숨겨졌으면 그 시도는 무효, 같은 사람�
   advance(5000)
   expect(screen.getByText('다시 하기')).toBeTruthy()
   expect(pad().textContent).toBe('탭해서 시작')
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.queryByRole('button', { name: '다음 사람' })).toBeNull()
   // 다시 시작하면 안내가 사라지고 정상 진행
   clock += 500
@@ -196,10 +197,10 @@ test('연타 막판 탭 직후(100ms 안) 나타난 다음 사람 버튼은 눌�
   advance(100)
   expect(pad().textContent).toContain('11회')
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
 })
 
 test('다음 사람 직후(100ms 안) 패드를 눌러도 다음 사람이 시작되지 않는다', () => {

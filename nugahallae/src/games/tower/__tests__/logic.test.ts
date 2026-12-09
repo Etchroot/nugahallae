@@ -6,22 +6,22 @@ const order = drawPieces(3, () => 0.5)
 const SAFE = () => 0.999
 const BOOM = () => 0
 
-test('14줄 x 3블록, 맨 윗줄은 마지막 줄', () => {
+test('10줄 x 3블록, 맨 윗줄은 마지막 줄', () => {
   const s = initTower()
-  expect(ROWS).toBe(14)
+  expect(ROWS).toBe(10)
   expect(COLS).toBe(3)
-  expect(TOP).toBe(13)
-  expect(s.rows).toHaveLength(14)
+  expect(TOP).toBe(9)
+  expect(s.rows).toHaveLength(10)
   expect(s.rows.every((r) => r.length === 3 && r.every(Boolean))).toBe(true)
 })
 
 test('위험도 공식: 기본 0.02 + 뺀 개수*0.02 + 아래쪽 가산', () => {
   // 한 줄에 2개 남음(안전), 첫 번째 블록을 뺀 직후, r=6, pulled=1
-  expect(collapseRisk([false, true, true], 6, 1)).toBeCloseTo(0.02 + 0.02 + (14 - 6) * 0.004)
+  expect(collapseRisk([false, true, true], 6, 1)).toBeCloseTo(0.02 + 0.02 + (ROWS - 6) * 0.004)
 })
 
 test('위험도: 가장자리 하나만 남으면 +0.35, 가운데 하나만 남으면 +0.08', () => {
-  const base = 0.02 + 0.02 * 2 + (14 - 3) * 0.004
+  const base = 0.02 + 0.02 * 2 + (ROWS - 3) * 0.004
   expect(collapseRisk([false, false, true], 3, 2)).toBeCloseTo(base + 0.35)
   expect(collapseRisk([true, false, false], 3, 2)).toBeCloseTo(base + 0.35)
   expect(collapseRisk([false, true, false], 3, 2)).toBeCloseTo(base + 0.08)

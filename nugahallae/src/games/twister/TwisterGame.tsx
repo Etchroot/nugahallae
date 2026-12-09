@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { playSfx } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { makeRecord, pickSentence, recordText, scoreOf, whyText } from './logic'
+import { makeRecord, pickSentences, recordText, scoreOf, whyText } from './logic'
 import type { TwisterRecord } from './logic'
 import '../shared/record.css'
 import './twister.css'
@@ -24,8 +24,8 @@ export function TwisterGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모두 같은 문장(판마다 한 번)
-  const [sentence] = useState(() => pickSentence(rng))
+  // 사람마다 다른 문장(길이는 비슷하게). 앞사람 것을 듣고 연습할 수 없다
+  const [sentences] = useState(() => pickSentences(rng, order.length))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [records, setRecords] = useState<TwisterRecord[]>([])
@@ -117,9 +117,16 @@ export function TwisterGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage tw-field">
-        <p className="tw-sentence">{sentence}</p>
+        {/* 문장은 시작을 눌러야 보인다(미리 눈으로 연습하지 못하게) */}
+        {phase === 'ready' ? (
+          <p className="rg-note">시작 누르면 문장 표시</p>
+        ) : (
+          <p className="tw-sentence" data-testid="tw-sentence">
+            {sentences[Math.min(idx, sentences.length - 1)]}
+          </p>
+        )}
         <div className="tw-note">
           {phase === 'judge' && '다른 사람들이 판정'}
           {phase === 'ready' && retry && '다시 하기'}

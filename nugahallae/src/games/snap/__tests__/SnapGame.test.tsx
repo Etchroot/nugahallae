@@ -43,7 +43,7 @@ const toMatch = () => advance(FLIP_MS * MATCH_MIN)
 
 test('1초마다 카드가 바뀌고 3번째 바뀜 전에는 서로 다른 그림', () => {
   begin()
-  expect(screen.getByText('같은 그림이면 치기. 가장 늦으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('같은 그림이면 치기 가장 늦으면 벌칙')).toBeTruthy()
   expect(same()).toBe(false)
   const flips = () => screen.getByTestId('snap-cards').getAttribute('data-flip')
   expect(flips()).toBe('0')

@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { LIMIT_MS, REVEAL_MS, SHOW_MS, countErrors, emptyGrid, makePatterns, recordText, whyText } from './logic'
+import { LIMIT_MS, REVEAL_MS, SHOW_MS, countErrors, emptyGrid, makePatternSets, recordText, whyText } from './logic'
 import type { GridRecord } from './logic'
 import './grid.css'
 
@@ -34,12 +34,14 @@ export function GridGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [patterns] = useState(() => makePatterns(rng))
+  // 사람마다 다른 무늬(칠해진 칸 수는 같음)
+  const [sets] = useState(() => makePatternSets(rng, order.length))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [painted, setPainted] = useState<boolean[]>(emptyGrid)
   const [roundErrors, setRoundErrors] = useState(0)
+  const [left, setLeft] = useState(LIMIT_MS / 1000)
   const [records, setRecords] = useState<GridRecord[]>([])
   const [last, setLast] = useState<GridRecord | null>(null)
   const phaseRef = useRef<Phase>('ready')
@@ -47,6 +49,7 @@ export function GridGame({
   const run = useRef({ q: 0, errors: 0 })
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const { guard, prime } = useScreenGuard(now)
+  const patterns = sets[Math.min(idx, order.length - 1)]
 
   const { ranked, overlay, finish } = useRecordFinish<GridRecord>({
     onFinish,
@@ -86,8 +89,17 @@ export function GridGame({
     setP('show')
     later(() => {
       setP('paint')
-      later(submit, LIMIT_MS)
+      countdown(LIMIT_MS / 1000)
     }, SHOW_MS)
+  }
+
+  /** 남은 시간을 1초마다 줄여 보여 주고, 0이 되면 칠한 대로 정한다 */
+  function countdown(sec: number) {
+    setLeft(sec)
+    later(() => {
+      if (sec - 1 <= 0) submit()
+      else countdown(sec - 1)
+    }, 1000)
   }
 
   function submit() {
@@ -157,7 +169,7 @@ export function GridGame({
       : phase === 'show'
         ? `${progress} · 잘 보기`
         : phase === 'paint'
-          ? `${progress} · 기억나는 칸 칠하기`
+          ? `${progress} · 칠하기 · ${left}초`
           : phase === 'reveal'
             ? roundErrors === 0
               ? `${progress} · 모두 맞힘`

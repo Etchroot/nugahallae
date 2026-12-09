@@ -8,10 +8,16 @@ import { notePitch, playSfx, startLoop } from '../../platform/sound'
 import type { LoopHandle } from '../../platform/sound'
 import { NEED, explode, ignite, initBomb, shakeSeconds, tapBomb } from './logic'
 import type { BombState } from './logic'
+import { setResultReason } from '../shared/resultDetail'
 import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import '../shared/record.css'
 import './bomb.css'
 
 const TICK_MS = 100
+/** 넘긴 직후 이만큼은 탭을 받지 않는다. 앞사람이 연타하던 손이 다음 사람 횟수를 채우지 않게 */
+export const PASS_LOCK_MS = 300
+const WHY = '손에서 폭탄이 터짐'
 
 export function BombGame({
   order,
@@ -25,6 +31,7 @@ export function BombGame({
   const [overlay, setOverlay] = useState<string | null>(null)
   const stateRef = useRef(state)
   const t0 = useRef(0)
+  const passedAt = useRef(-Infinity)
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   // 심지 타는 소리: 속도·높이가 고정이라 남은 시간을 드러내지 않는다
@@ -77,6 +84,7 @@ export function BombGame({
       playSfx('boom')
       const loser = next.loser
       if (loser) {
+        setResultReason(WHY)
         setOverlay(`${pieceLabel(loser)} 펑`)
         timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
       }
@@ -98,12 +106,14 @@ export function BombGame({
 
   const tap = (e: { button: number }) => {
     if (e.button !== 0) return // 마우스 보조 버튼 무시(터치·펜은 button 0)
+    if (now() - passedAt.current < PASS_LOCK_MS) return
     const r = tapBomb(stateRef.current, order)
     if (r.state === stateRef.current) return
     commit(r.state)
     if (r.passed) playSfx('whoosh')
     else playSfx('note', { pitch: notePitch(r.state.taps - 1) })
     if (r.passed) {
+      passedAt.current = now()
       void haptic('tap')
       setPassKey((k) => k + 1)
     }
@@ -116,7 +126,7 @@ export function BombGame({
   return (
     <div className="bm-root">
       <div className="bm-bar">{'7번 탭해서 넘기기\n손에서 터지면 벌칙'}</div>
-      <div className="bm-turn">{pieceLabel(holder)} 차례</div>
+      <TurnLabel piece={holder} />
       <div className="bm-stage">
         <div
           key={passKey}

@@ -1,5 +1,7 @@
+import { useLayoutEffect } from 'react'
 import type { Piece } from '../../domain/pieces'
 import { pieceLabel } from '../../domain/pieces'
+import { setResultRows } from './resultDetail'
 
 export interface RankRow {
   piece: Piece
@@ -9,6 +11,10 @@ export interface RankRow {
 
 /** 순서 기록형 게임 결과 목록. 맨 아래(가장 나쁜 기록)를 빨간색으로 강조한다 */
 export function RankList({ rows }: { rows: RankRow[] }) {
+  // 결과 화면이 같은 순위를 보여 줄 수 있게 남겨 둔다
+  useLayoutEffect(() => {
+    setResultRows(rows)
+  })
   return (
     <div className="rg-rank-wrap">
       <h3 className="rg-rank-title">결과</h3>

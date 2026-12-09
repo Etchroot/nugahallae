@@ -15,7 +15,7 @@ import {
   QUESTIONS,
   expectedDir,
   keyDir,
-  makeQuestions,
+  makeQuestionSets,
   makeRecord,
   makeTimeoutRecord,
   recordText,
@@ -39,9 +39,10 @@ export function SwipeGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 문제는 한 번만 만들어 모두에게 똑같이 낸다
-  const [questions] = useState(() => makeQuestions(rng))
+  // 사람마다 다른 문제(12문제·빨강 4개는 같음): 시작할 때 사람 수만큼 만들어 둔다
+  const [sets] = useState(() => makeQuestionSets(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const questions = sets[Math.min(idx, sets.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [miss, setMiss] = useState(false)
@@ -175,15 +176,9 @@ export function SwipeGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{RULE}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 

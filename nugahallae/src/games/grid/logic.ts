@@ -19,10 +19,14 @@ export interface GridRecord {
   errors: number
 }
 
-/** 칸 16개 중 5~7개가 칠해진 무늬 하나 */
-export function makePattern(rng: Rng): boolean[] {
+/** 칠해진 칸 수(5~7) 하나 */
+export function drawCount(rng: Rng): number {
   const span = MAX_FILLED - MIN_FILLED + 1
-  const count = MIN_FILLED + Math.min(span - 1, Math.floor(rng() * span))
+  return MIN_FILLED + Math.min(span - 1, Math.floor(rng() * span))
+}
+
+/** 칸 16개 중 count개(없으면 5~7개)가 칠해진 무늬 하나 */
+export function makePattern(rng: Rng, count: number = drawCount(rng)): boolean[] {
   const cells = Array.from({ length: CELLS }, (_, i) => i)
   for (let i = cells.length - 1; i > 0; i--) {
     const j = Math.min(i, Math.floor(rng() * (i + 1)))
@@ -35,6 +39,15 @@ export function makePattern(rng: Rng): boolean[] {
 
 export function makePatterns(rng: Rng): boolean[][] {
   return Array.from({ length: ROUNDS }, () => makePattern(rng))
+}
+
+/**
+ * 사람마다 다른 무늬 묶음. 앞사람 무늬를 봐도 베낄 수 없게 사람마다 새로 뽑되,
+ * 문제별 칠해진 칸 수는 모두 같게 해 난이도를 맞춘다.
+ */
+export function makePatternSets(rng: Rng, players: number): boolean[][][] {
+  const counts = Array.from({ length: ROUNDS }, () => drawCount(rng))
+  return Array.from({ length: players }, () => counts.map((c) => makePattern(rng, c)))
 }
 
 export function emptyGrid(): boolean[] {

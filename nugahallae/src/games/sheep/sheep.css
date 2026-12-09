@@ -57,4 +57,3 @@
   -webkit-tap-highlight-color: transparent;
 }
 .sheep-step-btn:active { background: var(--pl-surface-2); }
-.sheep-answer { flex: none; padding: 0 16px 12px; }

@@ -58,14 +58,24 @@ test('공개 표를 먼저 보여 주고 알림 뒤 onFinish 1회', () => {
   pickAll([2, 2, 4])
   expect(screen.getByTestId('uniq-table')).toBeTruthy()
   expect(screen.queryByRole('status')).toBeNull()
-  advance(REVEAL_MS)
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])} 혼자 고른 가장 작은 수`)
+  advance(REVEAL_MS - 1)
+  expect(screen.queryByRole('status')).toBeNull()
+  advance(1)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])}
+혼자 고른 가장 작은 수 4`)
+  // 알림은 표 아래(무대의 겹침 카드가 아님)에 나와 표를 가리지 않는다
+  expect(screen.getByRole('status').className).toBe('uniq-result')
+  expect(screen.getByTestId('uniq-table')).toBeTruthy()
   expect(onFinish).not.toHaveBeenCalled()
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[2])
   advance(10000)
   expect(onFinish).toHaveBeenCalledTimes(1)
+})
+
+test('공개 표는 2초 이상 보인다', () => {
+  expect(REVEAL_MS).toBeGreaterThanOrEqual(2000)
 })
 
 test('모두 겹치면 다시 한 판', () => {

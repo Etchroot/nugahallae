@@ -2,8 +2,9 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { MathGame } from '../MathGame'
-import { COUNT, LIMIT_MS, makeProblems } from '../logic'
+import { COUNT, LIMIT_MS, makeProblemSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
@@ -12,7 +13,8 @@ const seeded = (s: number) => () => {
   return s / 4294967296
 }
 const order = drawPieces(3, () => 0.5)
-const problems = makeProblems(seeded(61))
+const sets = makeProblemSets(seeded(61), order.length)
+const problems = sets[0]
 let clock = 0
 const now = () => clock
 
@@ -43,17 +45,17 @@ const type = (n: number) => {
   for (const ch of String(n)) key(ch)
   key('확인')
 }
-const play = (ms: number, wrongAt: number[] = []) => {
+const play = (ms: number, wrongAt: number[] = [], who = 0) => {
   start()
   for (let q = 0; q < COUNT; q++) {
     advance(ms)
-    type(problems[q].answer + (wrongAt.includes(q) ? 1 : 0))
+    type(sets[who][q].answer + (wrongAt.includes(q) ? 1 : 0))
   }
 }
 
 test('규칙 띠·차례·시작 버튼, 기기 키보드를 띄우는 입력칸이 없다', () => {
   mount()
-  expect(screen.getByText('다섯 문제 암산. 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText(/다섯 문제 암산\s+느리면 벌칙/)).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   start()
   expect(document.querySelector('input, textarea')).toBeNull()
@@ -98,14 +100,15 @@ test('끝까지: 가장 오래 걸린 사람이 onFinish로 한 번', () => {
   const { onFinish } = mount()
   play(2000, [4]) // 12.00
   next()
-  play(1000) // 5.00
+  play(1000, [], 1) // 5.00
   next()
-  play(1500) // 7.50
+  play(1500, [], 2) // 7.50
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[0]))
   expect(items[2].textContent).toContain('12.00초 (틀림 1)')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])} 12.00초, 가장 오래 걸림`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])}\n12.00초, 가장 오래 걸림`)
+  expect(getResultDetail().reason).toBe('12.00초, 가장 오래 걸림')
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -122,4 +125,14 @@ test('진행 중 언마운트하면 타이머가 남지 않는다', () => {
   expect(vi.getTimerCount()).toBe(0)
   advance(30000)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('사람마다 문제가 다르고 종류 구성은 같다(앞사람 답을 베낄 수 없다)', () => {
+  mount()
+  play(1000)
+  next()
+  start()
+  expect(screen.getByTestId('math-problem').textContent).toBe(sets[1][0].text)
+  expect(sets[1].map((p) => p.kind)).toEqual(sets[0].map((p) => p.kind))
+  expect(sets[1].map((p) => p.text)).not.toEqual(sets[0].map((p) => p.text))
 })

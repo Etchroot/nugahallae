@@ -74,6 +74,8 @@ export interface ProverbRecord {
   piece: Piece
   /** 걸린 시간(벌점 포함, 10ms 단위) */
   ms: number
+  /** 틀린 횟수 */
+  wrong: number
 }
 
 export function shuffled<T>(list: readonly T[], rng: Rng): T[] {
@@ -85,21 +87,43 @@ export function shuffled<T>(list: readonly T[], rng: Rng): T[] {
   return a
 }
 
-/** 모두가 같이 풀 문제 */
+function toQuestion([front, back]: readonly [string, string], rng: Rng): Question {
+  const others = shuffled(
+    PROVERBS.filter((p) => p[1] !== back).map((p) => p[1]),
+    rng,
+  ).slice(0, CHOICES - 1)
+  return { front, back, options: shuffled([back, ...others], rng) }
+}
+
+/** 한 사람이 풀 문제 */
 export function makeQuestions(rng: Rng, count = ROUNDS): Question[] {
   return shuffled(PROVERBS, rng)
     .slice(0, count)
-    .map(([front, back]) => {
-      const others = shuffled(
-        PROVERBS.filter((p) => p[1] !== back).map((p) => p[1]),
-        rng,
-      ).slice(0, CHOICES - 1)
-      return { front, back, options: shuffled([back, ...others], rng) }
-    })
+    .map((p) => toQuestion(p, rng))
 }
 
-export function makeRecord(piece: Piece, ms: number): ProverbRecord {
-  return { piece, ms: Math.round(Math.min(MAX_MS, Math.max(0, ms)) / 10) * 10 }
+/**
+ * 사람마다 다른 문제 묶음. 한 번 섞은 목록을 차례로 잘라 주므로 서로 겹치지 않는다
+ * (앞사람이 누른 자리를 봐도 쓸 수 없다). 속담이 모자라면 다시 섞어 잇는다.
+ */
+export function makeQuestionSets(players: number, rng: Rng, count = ROUNDS): Question[][] {
+  let pool = shuffled(PROVERBS, rng)
+  return Array.from({ length: players }, () => {
+    if (pool.length < count) pool = shuffled(PROVERBS, rng)
+    const set = pool.slice(0, count)
+    pool = pool.slice(count)
+    return set.map((p) => toQuestion(p, rng))
+  })
+}
+
+export function makeRecord(piece: Piece, ms: number, wrong = 0): ProverbRecord {
+  return { piece, ms: Math.round(Math.min(MAX_MS, Math.max(0, ms)) / 10) * 10, wrong }
+}
+
+/** 기록 아래 한 줄: 오답이 없으면 없다고, 있으면 몇 개에 몇 초가 붙었는지 */
+export function wrongText(r: ProverbRecord): string {
+  if (r.ms >= MAX_MS) return '시간 초과'
+  return r.wrong > 0 ? `오답 ${r.wrong}개 +${(r.wrong * PENALTY_MS) / 1000}초` : '오답 없음'
 }
 
 export const sec = (ms: number) => (ms / 1000).toFixed(2)

@@ -17,7 +17,10 @@ const seeded = (s: number) => () => {
   return s / 4294967296
 }
 const order = drawPieces(3, () => 0.5)
-const seq = makeSequence(seeded(21))
+// 사람마다 새 순서: 컴포넌트와 같은 씨앗으로 차례대로 뽑는다
+const seqRng = seeded(21)
+const seqs = order.map(() => makeSequence(seqRng))
+const seq = seqs[0]
 let clock = 0
 const now = () => clock
 
@@ -47,20 +50,21 @@ const next = () => {
   fireEvent.click(screen.getByRole('button', { name: /^(다음 사람|결과 보기)$/ }))
 }
 /** 길이 from부터 clear개 단계를 통과한 뒤 다음 단계 첫 칸에서 틀린다 */
-const playUntilFail = (clear: number) => {
+const playUntilFail = (clear: number, person = 0) => {
+  const own = seqs[person]
   start()
   let len = START_LEN
   for (let c = 0; c < clear; c++, len++) {
     advance(showMs(len))
-    for (let k = 0; k < len; k++) press(seq[k])
+    for (let k = 0; k < len; k++) press(own[k])
   }
   advance(showMs(len))
-  press((seq[0] + 1) % PADS)
+  press((own[0] + 1) % PADS)
 }
 
 test('규칙 띠·차례·시작 버튼, 칸 4개', () => {
   mount()
-  expect(screen.getByText('깜빡인 순서대로 누르기. 가장 짧으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('깜빡인 순서대로 누르기 가장 짧으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   for (let i = 0; i < PADS; i++) expect(pad(i)).toBeTruthy()
@@ -75,6 +79,7 @@ test('순서대로 깜빡이며 칸마다 다른 음이 나고, 보여 주는 �
   const notes = vi.mocked(playSfx).mock.calls.filter((c) => c[0] === 'note')
   expect(notes.map((c) => c[1]?.pitch)).toEqual(seq.slice(0, START_LEN).map((p) => notePitch(p)))
   expect(screen.getByTestId('sequence-status').textContent).toBe('따라 누르기 0 / 3')
+  expect(screen.getByTestId('sequence-status').className).toContain('sequence-go')
   press(seq[0])
   expect(screen.getByTestId('sequence-status').textContent).toBe('따라 누르기 1 / 3')
 })
@@ -100,14 +105,14 @@ test('끝까지: 통과 길이가 가장 짧은 사람이 onFinish로 한 번', 
   const { onFinish } = mount()
   playUntilFail(1) // 3
   next()
-  playUntilFail(0) // 0
+  playUntilFail(0, 1) // 0
   next()
-  playUntilFail(2) // 4
+  playUntilFail(2, 2) // 4
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].textContent).toContain('통과 못 함')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 하나도 통과 못 함`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n하나도 통과 못 함`)
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -124,4 +129,17 @@ test('보여 주는 도중 언마운트하면 타이머가 남지 않는다', ()
   expect(vi.getTimerCount()).toBe(0)
   advance(20000)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('다음 사람에게는 새 순서가 깜빡인다', () => {
+  mount()
+  playUntilFail(0)
+  next()
+  vi.mocked(playSfx).mockClear()
+  start()
+  expect(screen.getByTestId('sequence-status').className).not.toContain('sequence-go')
+  advance(showMs(START_LEN))
+  const notes = vi.mocked(playSfx).mock.calls.filter((c) => c[0] === 'note')
+  expect(notes.map((c) => c[1]?.pitch)).toEqual(seqs[1].slice(0, START_LEN).map((p) => notePitch(p)))
+  expect(seqs[1]).not.toEqual(seqs[0])
 })

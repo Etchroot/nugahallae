@@ -102,9 +102,23 @@ export function shuffled<T>(list: readonly T[], rng: Rng): T[] {
   return a
 }
 
-/** 모두가 같이 풀 문제 */
+/** 한 사람이 풀 문제 */
 export function makeQuestions(rng: Rng, count = ROUNDS): Statement[] {
   return shuffled(STATEMENTS, rng).slice(0, count)
+}
+
+/**
+ * 사람마다 다른 문제 묶음. 한 번 섞은 목록을 차례로 잘라 주므로 서로 겹치지 않는다
+ * (앞사람이 푼 문제와 답을 봐도 쓸 수 없다). 문장이 모자라면 다시 섞어 잇는다.
+ */
+export function makeQuestionSets(players: number, rng: Rng, count = ROUNDS): Statement[][] {
+  let pool = shuffled(STATEMENTS, rng)
+  return Array.from({ length: players }, () => {
+    if (pool.length < count) pool = shuffled(STATEMENTS, rng)
+    const set = pool.slice(0, count)
+    pool = pool.slice(count)
+    return set
+  })
 }
 
 export function makeRecord(piece: Piece, correct: number, ms: number): OxRecord {
@@ -122,6 +136,8 @@ export function recordText(r: OxRecord): string {
   return `${r.correct}개 맞힘 · ${sec(r.ms)}초`
 }
 
-export function whyText(r: OxRecord): string {
-  return `정답 ${r.correct}개, ${sec(r.ms)}초로 가장 낮음`
+/** 정답 수가 혼자 가장 적으면 그것이 이유, 같은 사람이 있으면 시간이 이유 */
+export function whyText(r: OxRecord, all: readonly OxRecord[] = [r]): string {
+  const same = all.filter((o) => o.correct === r.correct).length
+  return same > 1 ? `정답 ${r.correct}개 동점, 가장 느림` : `정답 ${r.correct}개, 가장 적음`
 }

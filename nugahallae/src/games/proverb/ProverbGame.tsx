@@ -8,7 +8,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { MAX_MS, PENALTY_MS, makeQuestions, makeRecord, recordText, whyText } from './logic'
+import { MAX_MS, PENALTY_MS, makeQuestionSets, makeRecord, recordText, whyText, wrongText } from './logic'
 import type { ProverbRecord } from './logic'
 import './proverb.css'
 
@@ -25,15 +25,16 @@ export function ProverbGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [questions] = useState(() => makeQuestions(rng))
+  const [sets] = useState(() => makeQuestionSets(order.length, rng))
   const [idx, setIdx] = useState(0)
+  const questions = sets[Math.min(idx, order.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [shown, setShown] = useState(0)
-  const [miss, setMiss] = useState(false)
+  const [missed, setMissed] = useState<string[]>([])
   const [records, setRecords] = useState<ProverbRecord[]>([])
   const [lastRec, setLastRec] = useState<ProverbRecord | null>(null)
-  const run = useRef({ phase: 'ready' as Phase, t0: 0, penalty: 0, q: 0, lastAt: Number.NEGATIVE_INFINITY })
+  const run = useRef({ phase: 'ready' as Phase, t0: 0, penalty: 0, wrong: 0, q: 0, lastAt: Number.NEGATIVE_INFINITY })
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
   const { guard, prime } = useScreenGuard(now)
 
@@ -56,7 +57,7 @@ export function ProverbGame({
   const end = (ms: number) => {
     stopTick()
     run.current.phase = 'done'
-    const rec = makeRecord(order[idx], ms)
+    const rec = makeRecord(order[idx], ms, run.current.wrong)
     playSfx('record')
     prime()
     setRecords((rs) => [...rs, rec])
@@ -66,11 +67,11 @@ export function ProverbGame({
 
   const start = () => {
     if (run.current.phase !== 'ready') return
-    run.current = { phase: 'playing', t0: now(), penalty: 0, q: 0, lastAt: Number.NEGATIVE_INFINITY }
+    run.current = { phase: 'playing', t0: now(), penalty: 0, wrong: 0, q: 0, lastAt: Number.NEGATIVE_INFINITY }
     playSfx('goBeep')
     setQ(0)
     setShown(0)
-    setMiss(false)
+    setMissed([])
     setPhase('playing')
     interval.current = setInterval(() => {
       const e = elapsed()
@@ -86,9 +87,18 @@ export function ProverbGame({
     if (t - r.lastAt < ANSWER_LOCK_MS) return
     r.lastAt = t
     const ok = questions[r.q].back === option
-    if (!ok) r.penalty += PENALTY_MS
     playSfx(ok ? 'pop' : 'buzz')
-    setMiss(!ok)
+    if (!ok) {
+      // 틀리면 시간이 붙고 같은 문제를 다시 고른다. 읽지 않고 아무 자리나 누르면 손해가 되게 한다
+      r.penalty += PENALTY_MS
+      r.wrong += 1
+      setMissed((m) => [...m, option])
+      const e = elapsed()
+      if (e >= MAX_MS) end(MAX_MS)
+      else setShown(e)
+      return
+    }
+    setMissed([])
     const e = elapsed()
     if (e >= MAX_MS || r.q + 1 >= questions.length) {
       end(Math.min(e, MAX_MS))
@@ -108,7 +118,7 @@ export function ProverbGame({
     run.current.phase = 'ready'
     setIdx(idx + 1)
     setLastRec(null)
-    setMiss(false)
+    setMissed([])
     setPhase('ready')
   }
 
@@ -137,7 +147,7 @@ export function ProverbGame({
       {phase === 'playing' && (
         <>
           <p className="rg-note" data-testid="progress">
-            {q + 1} / {questions.length} · {(shown / 1000).toFixed(1)}초{miss ? ' · 오답 +2초' : ''}
+            {q + 1} / {questions.length} · {(shown / 1000).toFixed(1)}초{missed.length > 0 ? ' · 오답 +2초' : ''}
           </p>
           <div className="rg-card proverb-card">
             <span data-testid="question">{question.front}</span>
@@ -145,7 +155,15 @@ export function ProverbGame({
           </div>
           <div className="rg-choices rg-choices-1">
             {question.options.map((o) => (
-              <button key={o} type="button" className="rg-choice" onClick={() => answer(o)}>
+              <button
+                key={o}
+                type="button"
+                className={'rg-choice' + (missed.includes(o) ? ' proverb-miss' : '')}
+                aria-disabled={missed.includes(o)}
+                onClick={() => {
+                  if (!missed.includes(o)) answer(o)
+                }}
+              >
                 {o}
               </button>
             ))}
@@ -155,7 +173,7 @@ export function ProverbGame({
       {phase === 'done' && lastRec && (
         <>
           <div className="rg-big">{recordText(lastRec)}</div>
-          <p className="rg-note">{lastRec.ms >= MAX_MS ? '시간 초과' : '오답만큼 시간 추가'}</p>
+          <p className="rg-note">{wrongText(lastRec)}</p>
         </>
       )}
     </GameFrame>

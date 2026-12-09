@@ -214,6 +214,9 @@ export function BalanceGame({
           />
         </g>
       </svg>
+      <div className="rg-note balance-wind" data-testid="balance-wind">
+        {phase === 'running' ? (windAt(wind, shownMs) < 0 ? '← 바람' : '바람 →') : '바람이 막대를 밀어냄'}
+      </div>
       <div className="balance-pad">
         {key('left', '왼쪽')}
         {key('right', '오른쪽')}

@@ -12,7 +12,9 @@ const seeded = (s: number) => () => {
   return s / 4294967296
 }
 const order = drawPieces(3, () => 0.5)
-const rounds = makeRounds(seeded(71))
+const genRng = seeded(71)
+const allRounds = order.map(() => makeRounds(genRng))
+const rounds = allRounds[0]
 let clock = 0
 const now = () => clock
 
@@ -39,7 +41,8 @@ const next = () => {
   fireEvent.click(screen.getByRole('button', { name: /^(다음 사람|결과 보기)$/ }))
 }
 const tapCell = (i: number) => fireEvent.pointerDown(screen.getByTestId(`oddone-cell-${i}`))
-const play = (ms: number, missAt: number[] = []) => {
+const play = (ms: number, missAt: number[] = [], who = 0) => {
+  const rounds = allRounds[who]
   start()
   for (let q = 0; q < ROUNDS; q++) {
     advance(ms)
@@ -50,7 +53,7 @@ const play = (ms: number, missAt: number[] = []) => {
 
 test('규칙 띠·차례·시작 버튼', () => {
   mount()
-  expect(screen.getByText('밝기가 다른 하나 찾기. 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('밝기가 다른 하나 찾기 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
@@ -92,20 +95,35 @@ test('끝까지: 가장 오래 걸린 사람이 onFinish로 한 번', () => {
   const { onFinish } = mount()
   play(500) // 4.00
   next()
-  play(250) // 2.00
+  play(250, [], 1) // 2.00
   next()
-  play(500, [2, 5]) // 6.00
+  play(500, [2, 5], 2) // 6.00
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[2]))
-  expect(items[2].textContent).toContain('6.00초 (틀림 2)')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])} 6.00초, 가장 오래 걸림`)
+  expect(items[2].textContent).toContain('6.00초 (+2초)')
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])}\n6.00초, 가장 오래 걸림`)
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
   advance(5000)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[2])
+})
+
+test('사람마다 다른 칸 위치·색이 나오고, 칸 수와 밝기 차이는 같다', () => {
+  expect(allRounds[1].map((r) => r.oddIndex)).not.toEqual(allRounds[0].map((r) => r.oddIndex))
+  expect(allRounds[1].map((r) => r.hue)).not.toEqual(allRounds[0].map((r) => r.hue))
+  expect(allRounds[1].map((r) => [r.size, Math.abs(r.oddLight - r.light)])).toEqual(
+    allRounds[0].map((r) => [r.size, Math.abs(r.oddLight - r.light)]),
+  )
+  mount()
+  play(100)
+  next()
+  start()
+  // 둘째 사람의 첫 문제는 둘째 사람 몫으로 뽑은 칸이 정답
+  tapCell(allRounds[1][0].oddIndex)
+  expect(screen.getByTestId('oddone-status').textContent).toBe('2 / 8')
 })
 
 test('진행 중 언마운트하면 타이머가 남지 않는다', () => {

@@ -7,6 +7,9 @@ import { LIMIT, canPick, currentPlayer, initThirtyOne, pickCount, spoken } from 
 import type { ThirtyOneState } from './logic'
 import { END_EFFECT_MS } from '../shared/timing'
 import { useScreenGuard } from '../shared/useScreenGuard'
+import { TurnLabel } from '../shared/TurnLabel'
+import { setResultReason } from '../shared/resultDetail'
+import '../shared/record.css'
 import './thirtyone.css'
 
 export function ThirtyOneGame({ order, onFinish }: GameProps) {
@@ -38,7 +41,8 @@ export function ThirtyOneGame({ order, onFinish }: GameProps) {
       const loser = next.loser
       void haptic('error')
       playSfx('loseSting')
-      setOverlay(`${pieceLabel(loser)} 31 벌칙`)
+      setResultReason('31을 부름')
+      setOverlay(`${pieceLabel(loser)}\n31을 부름`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     } else {
       void haptic('tap')
@@ -55,7 +59,7 @@ export function ThirtyOneGame({ order, onFinish }: GameProps) {
   return (
     <div className="to-root">
       <div className="to-bar">{'1~3개씩 이어 부르기\n31을 부르면 벌칙'}</div>
-      <div className="to-turn">{pieceLabel(currentPlayer(state, order))} 차례</div>
+      <TurnLabel piece={currentPlayer(state, order)} />
       <div className="to-now">지금까지 {state.n}</div>
       <div className="to-track" aria-hidden="true">
         {Array.from({ length: LIMIT }, (_, i) => (

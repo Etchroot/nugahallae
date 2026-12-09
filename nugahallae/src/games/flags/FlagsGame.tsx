@@ -10,8 +10,8 @@ import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  ANSWERS, INPUT_LOCK_MS, LIMIT_MS, QUESTION_COUNT, START_STATE, makeQuestions, makeRecord, recordText, scoreOf,
-  whyText,
+  ANSWERS, INPUT_LOCK_MS, LIMIT_MS, QUESTION_COUNT, START_STATE, makeQuestions, makeRecord, recordText, remix,
+  scoreOf, whyText,
 } from './logic'
 import type { Answer, FlagState, FlagsRecord } from './logic'
 import './flags.css'
@@ -29,8 +29,10 @@ export function FlagsGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모든 사람이 같은 문제 — 판마다 한 번만 만든다
-  const [questions] = useState(() => makeQuestions(rng))
+  // 종류 구성은 판마다 한 번 정하고, 문제 순서와 깃발은 사람마다 새로 뽑는다
+  const [base] = useState(() => makeQuestions(rng))
+  const [questions, setQuestions] = useState(() => remix(base, rng))
+  const questionsRef = useRef(questions)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [qi, setQi] = useState(0)
@@ -107,7 +109,7 @@ export function FlagsGame({
       end(LIMIT_MS)
       return
     }
-    const q = questions[qiRef.current]
+    const q = questionsRef.current[qiRef.current]
     if (a !== q.answer) {
       mistakes.current += 1
       playSfx('buzz', { gain: 0.6 })
@@ -134,6 +136,8 @@ export function FlagsGame({
       return
     }
     setIdx(idx + 1)
+    questionsRef.current = remix(base, rng)
+    setQuestions(questionsRef.current)
     setQi(0)
     setFlags(START_STATE)
     setLastRec(null)

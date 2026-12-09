@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { MAX_MS, SIDE, SOLVED, isSolved, misplaced, recordText, scoreOf, shuffle, tapTile, whyText } from './logic'
+import { MAX_MS, SIDE, SOLVED, isSolved, misplaced, makeBoards, recordText, scoreOf, tapTile, whyText } from './logic'
 import type { PuzzleRecord, Tiles } from './logic'
 import './puzzle.css'
 
@@ -25,16 +25,17 @@ export function PuzzleGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모두에게 같은 판: 시작할 때 한 번만 섞는다
-  const [initial] = useState<Tiles>(() => shuffle(rng))
+  // 사람마다 다른 판(가장 짧은 풀이 수는 같음): 앞사람이 푼 순서를 따라 할 수 없다
+  const [boards] = useState<Tiles[]>(() => makeBoards(order.length, rng))
   const [idx, setIdx] = useState(0)
+  const initial = boards[Math.min(idx, order.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
-  const [tiles, setTiles] = useState<Tiles>(initial)
+  const [tiles, setTiles] = useState<Tiles>(boards[0])
   const [elapsed, setElapsed] = useState(0)
   const [records, setRecords] = useState<PuzzleRecord[]>([])
   const [lastRec, setLastRec] = useState<PuzzleRecord | null>(null)
   const phaseRef = useRef<Phase>('ready')
-  const tilesRef = useRef<Tiles>(initial)
+  const tilesRef = useRef<Tiles>(boards[0])
   const t0 = useRef(0)
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
   const { guard, prime } = useScreenGuard(now)
@@ -111,8 +112,8 @@ export function PuzzleGame({
     setIdx(idx + 1)
     setLastRec(null)
     setElapsed(0)
-    tilesRef.current = initial
-    setTiles(initial)
+    tilesRef.current = boards[idx + 1]
+    setTiles(boards[idx + 1])
     setP('ready')
   }
 

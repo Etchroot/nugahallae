@@ -46,7 +46,7 @@ test('기록: 다 지우면 시간, 못 지우면 30초 + 남은 칸', () => {
   expect(whyText(ok)).toBe('8.23초로 가장 느림')
   const late = makeRecord(pieces[1], 12345, 3)
   expect(late.ms).toBe(LIMIT_MS)
-  expect(recordText(late)).toBe('30초 + 3칸')
+  expect(recordText(late)).toBe('33초 (3칸 남음)')
   expect(whyText(late)).toBe('3칸 못 지움')
   expect(scoreOf(late)).toBeGreaterThan(scoreOf(makeRecord(pieces[0], LIMIT_MS, 0)))
   expect(scoreOf(makeRecord(pieces[0], 0, 5))).toBeGreaterThan(scoreOf(late))

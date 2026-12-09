@@ -54,12 +54,12 @@ const next = () => {
 const playRound = (ms: number) => {
   start()
   advance(ms)
-  fireEvent.click(screen.getByRole('button', { name: '정답' }))
+  fireEvent.click(screen.getByRole('button', { name: '맞혔음' }))
 }
 
 test('제시어는 누르고 있는 동안만 보이고, 한 번 봐야 시작할 수 있다', () => {
   mount()
-  expect(screen.getByText('그림으로 설명하기. 가장 오래 걸리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('그림으로 설명하기 가장 오래 걸리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('draw-secret').textContent).toBe('제시어 가림')
   expect(screen.queryByRole('button', { name: '시작' })).toBeNull()
   fireEvent.pointerDown(peekBtn())
@@ -104,13 +104,21 @@ test('맞혔어요를 누르면 걸린 시간이 기록되고 제시어가 공�
   expect(screen.getByTestId('draw-secret').textContent).toBe(words[1])
 })
 
+test('지우기는 그림판 밖(시간 막대 옆)에 있고, 누르는 사람 안내가 보인다', () => {
+  mount()
+  start()
+  const clearBtn = screen.getByRole('button', { name: '지우기' })
+  expect(clearBtn.parentElement?.className).toBe('draw-top')
+  expect(screen.getByTestId('draw-note').textContent).toBe('맞히면 그린 사람이 맞혔음 누르기')
+})
+
 test('60초가 넘으면 60초로 끝난다', () => {
   mount()
   start()
   advance(MAX_MS - 100)
-  expect(screen.getByRole('button', { name: '정답' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '맞혔음' })).toBeTruthy()
   advance(100)
-  expect(screen.queryByRole('button', { name: '정답' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '맞혔음' })).toBeNull()
   expect(screen.getByTestId('draw-note').textContent).toBe(`제시어 ${words[0]} · 60.0초 (시간 초과)`)
 })
 
@@ -126,7 +134,8 @@ test('가장 오래 걸린 사람이 벌칙, onFinish 1회', () => {
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].className).toContain('rg-lose')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 20.0초로 가장 오래 걸림`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}
+20.0초로 가장 오래 걸림`)
   expect(haptic).toHaveBeenCalledTimes(1)
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()

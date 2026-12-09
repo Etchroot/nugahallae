@@ -4,6 +4,7 @@ import { pieceLabel } from '../../domain/pieces'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import type { SfxName } from '../../platform/sound'
+import { setResultReason } from './resultDetail'
 import { END_EFFECT_MS } from './timing'
 
 /**
@@ -30,7 +31,8 @@ export function useLoseFinish(onFinish: (loser: Piece) => void) {
     doneRef.current = true
     void haptic('error')
     if (sfx) playSfx(sfx)
-    setOverlay(`${pieceLabel(loser)} ${why}`)
+    setResultReason(why)
+    setOverlay(`${pieceLabel(loser)}\n${why}`)
     timer.current = setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS)
   }
 

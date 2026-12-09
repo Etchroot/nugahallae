@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import {
-  HITS, LIMIT_MS, MAX_STAY_MS, MIN_JUMP, MIN_STAY_MS, makeRecord, makeSteps, recordText, scoreOf, stepIndexAt,
+  HITS, LIMIT_MS, MAX_STAY_MS, MIN_JUMP, MIN_STAY_MS, makeRecord, makeStays, makeSteps, recordText, scoreOf, stepIndexAt,
   whyText,
 } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
@@ -56,4 +56,14 @@ test('기록: 다섯 번 누르면 시간, 못 누르면 30초와 누른 횟수'
   expect(whyText(late)).toBe('3번만 누름')
   expect(scoreOf(late)).toBeGreaterThan(scoreOf(makeRecord(pieces[0], LIMIT_MS, HITS)))
   expect(scoreOf(makeRecord(pieces[0], LIMIT_MS, 1))).toBeGreaterThan(scoreOf(late))
+})
+
+test('머무는 시간을 넘기면 자리만 새로 뽑는다', () => {
+  const rng = seeded(11)
+  const stays = makeStays(rng)
+  const a = makeSteps(rng, stays)
+  const b = makeSteps(rng, stays)
+  expect(a.map((s) => s.until - s.at)).toEqual(stays)
+  expect(b.map((s) => s.until)).toEqual(a.map((s) => s.until))
+  expect(b.map((s) => s.x)).not.toEqual(a.map((s) => s.x))
 })

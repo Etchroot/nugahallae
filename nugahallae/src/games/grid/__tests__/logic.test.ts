@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { CELLS, MAX_FILLED, MIN_FILLED, ROUNDS, countErrors, emptyGrid, makePatterns, recordText, whyText } from '../logic'
+import { CELLS, MAX_FILLED, MIN_FILLED, ROUNDS, countErrors, emptyGrid, makePatternSets, makePatterns, recordText, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 const seeded = (s: number) => () => {
@@ -22,6 +22,18 @@ test('무늬 3개, 칸 16개 중 5~7칸이 칠해진다', () => {
   expect(makePatterns(() => 0)[0].filter(Boolean)).toHaveLength(MIN_FILLED)
   expect(makePatterns(() => 1)[0].filter(Boolean)).toHaveLength(MAX_FILLED)
   expect(makePatterns(seeded(8))).toEqual(makePatterns(seeded(8)))
+})
+
+test('사람마다 다른 무늬, 문제별 칠해진 칸 수는 모두 같다', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const sets = makePatternSets(seeded(seed), 5)
+    expect(sets).toHaveLength(5)
+    for (let q = 0; q < ROUNDS; q++) {
+      const n = sets[0][q].filter(Boolean).length
+      for (const set of sets) expect(set[q].filter(Boolean)).toHaveLength(n)
+    }
+    expect(sets[0]).not.toEqual(sets[1])
+  }
 })
 
 test('틀린 칸 = 빠뜨린 칸 + 잘못 칠한 칸', () => {

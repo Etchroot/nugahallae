@@ -8,7 +8,10 @@ import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import { MAX_PUMP, balloonScale, canPass, canPump, initBalloon, passTurn, pump } from './logic'
 import type { BalloonState } from './logic'
+import { setResultReason } from '../shared/resultDetail'
 import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import '../shared/record.css'
 import './balloon.css'
 
 export function BalloonGame({
@@ -50,6 +53,7 @@ export function BalloonGame({
       const loser = next.loser
       void haptic('error')
       playSfx('balloon.pop')
+      setResultReason('풍선을 터뜨림')
       setOverlay(`${pieceLabel(loser)} 펑`)
       timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
     }
@@ -70,7 +74,7 @@ export function BalloonGame({
   return (
     <div className="bl-root">
       <div className="bl-bar">{'1~3번 펌프하고 넘기기\n터뜨리면 벌칙'}</div>
-      <div className="bl-turn">{pieceLabel(holder)} 차례</div>
+      <TurnLabel piece={holder} />
       <div className="bl-stage">
         <div
           className={popped ? 'bl-balloon bl-popped' : 'bl-balloon'}

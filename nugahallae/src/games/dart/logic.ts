@@ -32,7 +32,7 @@ export interface DartRecord {
 
 const unit = (rng: Rng) => Math.min(0.999999, Math.max(0, rng()))
 
-/** 게임을 시작할 때 한 번 만든다. 모두 같은 흔들림을 본다 */
+/** 게임을 시작할 때 한 번 만든다. 빠르기(px·py)는 모두 같다 */
 export function makeSway(rng: Rng): Sway {
   return {
     px: 1500 + Math.floor(unit(rng) * 5) * 100,
@@ -40,6 +40,11 @@ export function makeSway(rng: Rng): Sway {
     phx: unit(rng) * Math.PI * 2,
     phy: unit(rng) * Math.PI * 2,
   }
+}
+
+/** 사람마다 시작 위치만 새로 뽑는다. 앞사람을 보고 박자를 외우지 못하게 하고, 빠르기는 같게 둔다 */
+export function rephase(sway: Sway, rng: Rng): Sway {
+  return { ...sway, phx: unit(rng) * Math.PI * 2, phy: unit(rng) * Math.PI * 2 }
 }
 
 /** 시작 후 경과 시간 → 조준점 위치(과녁 중심 0,0 / 반지름 1) */

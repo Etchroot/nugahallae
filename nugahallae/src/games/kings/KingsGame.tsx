@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
-import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { useLoseFinish } from '../shared/useLoseFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { KING_COUNT, confirmCard, drawCard, faceOf, initKings } from './logic'
 import type { KingsState } from './logic'
+import '../shared/record.css'
 import './kings.css'
 
 function Wave() {
@@ -37,25 +38,15 @@ export function KingsGame({
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
   const [state, setState] = useState<KingsState>(() => initKings(order.length, rng))
-  const [overlay, setOverlay] = useState<string | null>(null)
   const stateRef = useRef(state)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
+  // 알림 카드·진동·효과음·결과 화면에 넘길 이유까지 공용 마무리가 맡는다
+  const { overlay, lose } = useLoseFinish(onFinish)
   const { guard, prime } = useScreenGuard(now)
 
   const commit = (s: KingsState) => {
     stateRef.current = s
     setState(s)
   }
-
-  useEffect(() => {
-    const list = timers.current
-    return () => {
-      list.forEach(clearTimeout)
-      list.length = 0
-    }
-  }, [])
 
   const pick = (i: number) => {
     const r = drawCard(stateRef.current, i)
@@ -70,13 +61,8 @@ export function KingsGame({
       playSfx('chime', face.kind === 'effect' && face.effect !== 'say' ? { pitch: 1.25 } : undefined)
     }
     if (r.event === 'last-king') {
-      void haptic('error')
-      playSfx('loseSting')
       const loser = r.state.loserIdx === null ? null : order[r.state.loserIdx]
-      if (loser) {
-        setOverlay(`${pieceLabel(loser)} 마지막 왕 뽑음`)
-        timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
-      }
+      if (loser) lose(loser, '마지막 왕 뽑음')
     }
   }
 
@@ -94,7 +80,7 @@ export function KingsGame({
   return (
     <div className="kg-root">
       <div className="kg-bar">{'왕 카드는 4장\n네 번째 왕을 뽑으면 벌칙'}</div>
-      <div className="kg-turn">{pieceLabel(who)} 차례</div>
+      <TurnLabel piece={who} />
       <div className="kg-count">{`왕 ${state.kings}/${KING_COUNT}`}</div>
       <div className="kg-stage">
         <ul className="kg-grid">

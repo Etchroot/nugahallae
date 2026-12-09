@@ -5,6 +5,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { StrawsGame } from '../StrawsGame'
 import { END_EFFECT_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -18,6 +19,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const straw = (i: number) => screen.getByRole('button', { name: `막대 ${i + 1}` }) as HTMLButtonElement
+const turn = () => screen.getByTestId('turn-label').textContent
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
 const pick = (i: number) => {
   advance(400)
@@ -27,7 +29,7 @@ const pick = (i: number) => {
 test('규칙 띠, 차례 문구, 막대 수 = 인원수', () => {
   render(<StrawsGame order={order} onFinish={() => {}} rng={() => 0} />)
   expect(screen.getByText('짧은 막대는 하나 뽑으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getAllByRole('button', { name: /^막대 / })).toHaveLength(3)
 })
 
@@ -44,12 +46,12 @@ test('긴 막대를 뽑으면 통과가 뜨고 그 막대는 비활성, 다음 �
   pick(1)
   expect(straw(1).disabled).toBe(true)
   expect(screen.getByText('통과')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
   advance(400)
   fireEvent.click(straw(1))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
 })
 
 test('연타·동시 입력(400ms 안)은 한 번만 처리', () => {
@@ -57,7 +59,7 @@ test('연타·동시 입력(400ms 안)은 한 번만 처리', () => {
   pick(1)
   fireEvent.click(straw(2))
   expect(straw(2).disabled).toBe(false)
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
 })
 
 test('짧은 막대: 오버레이, error 1회, END_EFFECT_MS 뒤 onFinish 1회, 이후 입력 무시', () => {
@@ -65,7 +67,10 @@ test('짧은 막대: 오버레이, error 1회, END_EFFECT_MS 뒤 onFinish 1회, 
   render(<StrawsGame order={order} onFinish={onFinish} rng={() => 0} />)
   pick(1)
   pick(0)
-  expect(screen.getByText(`${pieceLabel(order[1])} 짧은 막대`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n짧은 막대`)
+  // 끝난 뒤에는 뽑기 안내가 사라지고, 결과 화면에 넘길 이유가 남는다
+  expect(screen.queryByText('막대 하나 눌러 뽑기')).toBeNull()
+  expect(getResultDetail().reason).toBe('짧은 막대')
   expect(haptic).toHaveBeenLastCalledWith('error')
   expect(haptic).toHaveBeenCalledTimes(2)
   advance(END_EFFECT_MS - 1)

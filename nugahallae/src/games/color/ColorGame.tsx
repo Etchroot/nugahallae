@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { notePitch, playSfx } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  COLORS, COUNT_STEP_MS, INPUT_LOCK_MS, PENALTY_FLASH_MS, QUESTION_COUNT, SHAKE_MS, makeQuestions, makeRecord,
+  COLORS, COUNT_STEP_MS, INPUT_LOCK_MS, PENALTY_FLASH_MS, QUESTION_COUNT, SHAKE_MS, makeQuestionSets, makeRecord,
   recordText, whyText,
 } from './logic'
 import type { ColorRecord } from './logic'
@@ -29,8 +29,8 @@ export function ColorGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모든 사람이 같은 문제 — 판마다 한 번만 만든다
-  const [questions] = useState(() => makeQuestions(rng))
+  // 같은 문제 묶음을 사람마다 순서만 바꿔 낸다(앞사람 답을 외워도 소용없게)
+  const [sets] = useState(() => makeQuestionSets(order.length, rng))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [cd, setCd] = useState(3)
@@ -122,7 +122,7 @@ export function ColorGame({
     if (phaseRef.current !== 'play') return
     const t = now()
     if (t - shownAt.current < INPUT_LOCK_MS) return
-    if (colorId !== questions[qiRef.current].ink) {
+    if (colorId !== sets[idx][qiRef.current].ink) {
       mistakes.current += 1
       playSfx('buzz', { gain: 0.6 })
       shakeCount.current += 1
@@ -177,12 +177,13 @@ export function ColorGame({
     )
   }
 
+  const questions = sets[Math.min(idx, sets.length - 1)]
   const q = questions[Math.min(qi, questions.length - 1)]
 
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage">
         {phase === 'count' && <div className="cg-count">{cd}</div>}
         {phase === 'play' && (

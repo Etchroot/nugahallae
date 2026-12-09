@@ -12,15 +12,17 @@ import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
   DURATION_MS,
-  addTurn,
+  SPIN_ZERO,
   angleOf,
   deadZoneRadius,
   inDeadZone,
   recordText,
+  spunDeg,
+  stepSpin,
   turnsOf,
   whyText,
 } from './logic'
-import type { CrankRecord } from './logic'
+import type { CrankRecord, Spin } from './logic'
 import './crank.css'
 
 const TICK_MS = 16
@@ -43,6 +45,7 @@ export function CrankGame({
   const [records, setRecords] = useState<CrankRecord[]>([])
   const phaseRef = useRef<Phase>('ready')
   const totalRef = useRef(0)
+  const spin = useRef<Spin>(SPIN_ZERO)
   const t0 = useRef(0)
   /** 끌고 있는 손가락과 그 직전 각도(무시 구역에 있으면 null) */
   const drag = useRef<{ id: number; prev: number | null } | null>(null)
@@ -85,6 +88,7 @@ export function CrankGame({
   const start = () => {
     if (phaseRef.current !== 'ready') return
     totalRef.current = 0
+    spin.current = SPIN_ZERO
     drag.current = null
     setTotal(0)
     setElapsed(0)
@@ -118,8 +122,8 @@ export function CrankGame({
     const prev = d.prev
     d.prev = a
     if (a === null || prev === null) return
-    const after = addTurn(totalRef.current, prev, a)
-    if (after === totalRef.current) return
+    const moved = stepSpin(spin.current, prev, a)
+    if (moved.pos === spin.current.pos) return
     const t = now()
     if (p === 'armed') {
       // 첫 움직임에 5초가 시작된다
@@ -134,8 +138,9 @@ export function CrankGame({
       end()
       return
     }
-    totalRef.current = after
-    setTotal(after)
+    spin.current = moved
+    totalRef.current = spunDeg(moved)
+    setTotal(totalRef.current)
     setAngle(a)
   }
 
@@ -151,6 +156,7 @@ export function CrankGame({
     }
     setIdx(idx + 1)
     totalRef.current = 0
+    spin.current = SPIN_ZERO
     setTotal(0)
     setElapsed(0)
     setAngle(-90)
@@ -162,15 +168,9 @@ export function CrankGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{RULE}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 
@@ -196,7 +196,7 @@ export function CrankGame({
       </div>
       <div className="rg-note">
         {phase === 'ready'
-          ? '시작 누르고 돌리기'
+          ? '시작 누르고 한 방향으로 돌리기'
           : phase === 'armed'
             ? '돌리기 시작하면 5초 측정'
             : phase === 'running'

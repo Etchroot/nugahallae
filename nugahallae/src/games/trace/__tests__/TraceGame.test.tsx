@@ -74,8 +74,8 @@ const pctAt = (i: number) => {
 
 test('규칙 띠·차례·시작 안내가 보인다', () => {
   mount()
-  expect(screen.getByText('벽에 닿으면 끝 가장 짧게 가면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText('벽에 닿으면 끝 가장 짧게 가면 벌칙 모두 완주면 가장 느린 사람')).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getByText('시작 원에서 손가락으로 따라가기')).toBeTruthy()
 })
 
@@ -169,7 +169,7 @@ test('모두 끝나면 순위, 가장 짧게 간 사람이 벌칙 → onFinish 1
   const onFinish = mount()
   failByRelease(5)
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   failByRelease(2)
   next()
   failByRelease(7)
@@ -209,10 +209,10 @@ test('실패 직후(100ms 안) 다음 사람 연타는 건너뛰지 않는다', 
   failByRelease(2)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
 })
 
 test('진행 중·연출 중 언마운트 → onFinish 미호출', () => {
@@ -227,7 +227,7 @@ test('진행 중·연출 중 언마운트 → onFinish 미호출', () => {
   trace(1)
   ev('pointerUp', path[1].x, path[1].y)
   next()
-  advance(600)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()

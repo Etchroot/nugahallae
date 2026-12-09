@@ -50,7 +50,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보이고 시작 전에는 발 버튼이 잠겨 있다', () => {
   mount()
-  expect(screen.getByText('두 발 번갈아 누르기. 가장 늦으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('두 발 번갈아 누르기 가장 늦으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect((screen.getByRole('button', { name: '왼발' }) as HTMLButtonElement).disabled).toBe(true)
   left()
@@ -111,10 +111,12 @@ test('끝까지 진행하면 가장 느린 사람으로 onFinish 1회', () => {
   playRound(150) // 7.35초
   expect(screen.queryByRole('button', { name: '다음 사람' })).toBeNull()
   next()
+  // 순위 화면의 규칙 띠도 진행 중 화면과 같은 두 줄
+  expect(document.querySelector('.rg-bar')?.textContent).toBe('두 발 번갈아 누르기\n가장 늦으면 벌칙')
   const items = screen.getAllByRole('listitem')
   expect(items[0].textContent).toContain('4.90초')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 9.80초로 가장 늦게 도착`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n9.80초로 가장 늦게 도착`)
   act(() => {
     vi.advanceTimersByTime(RECORD_END_MS - 1)
   })

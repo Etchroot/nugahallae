@@ -35,7 +35,16 @@ const dodge = () => {
   pick('왼쪽')
   advance(LOOK_MS)
 }
+/** 같은 쪽을 한 번 본다(차례는 이어진다) */
+const miss = () => {
+  value = 0.1
+  pick('왼쪽')
+  advance(LOOK_MS)
+}
+/** 같은 쪽을 세 번 봐서 차례가 끝난다 */
 const getCaught = () => {
+  miss()
+  miss()
   value = 0.1
   pick('왼쪽')
 }
@@ -51,7 +60,7 @@ const face = () => screen.getByTestId('chamcham-face')
 
 test('규칙 띠·차례·얼굴·방향 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('폰과 같은 쪽을 보면 끝. 적게 피하면 벌칙')).toBeTruthy()
+  expect(screen.getByText('폰과 같은 쪽 세 번이면 끝 적게 피하면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(face().getAttribute('aria-label')).toBe('폰이 정면을 봐요')
   expect(btn('왼쪽')).toBeTruthy()
@@ -71,13 +80,30 @@ test('다른 쪽이면 피한 횟수가 늘고, 얼굴이 돌아올 때까지 �
   expect(screen.getByText('1번 피함. 다시 선택')).toBeTruthy()
 })
 
-test('같은 쪽이면 끝나고 다음 사람 버튼이 나온다', () => {
+test('같은 쪽을 봐도 두 번까지는 이어서 한다', () => {
+  mount()
+  dodge()
+  value = 0.1
+  pick('왼쪽')
+  expect(face().className).toContain('chamcham-caught')
+  expect(screen.getByText('같은 쪽 · 남은 기회 2번')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: '다음 사람' })).toBeNull()
+  advance(LOOK_MS)
+  expect(btn('왼쪽').disabled).toBe(false)
+  expect(face().className).not.toContain('chamcham-caught')
+  expect(screen.getByText('피함 1 · 같은 쪽 1/3')).toBeTruthy()
+  miss()
+  dodge()
+  expect(screen.getByText('피함 2 · 같은 쪽 2/3')).toBeTruthy()
+})
+
+test('같은 쪽을 세 번 보면 끝나고 다음 사람 버튼이 나온다', () => {
   mount()
   dodge()
   dodge()
   getCaught()
   expect(face().className).toContain('chamcham-left')
-  expect(screen.getByText('같은 쪽. 2번 피함')).toBeTruthy()
+  expect(screen.getByText('같은 쪽 세 번. 2번 피함')).toBeTruthy()
   expect(btn('오른쪽').disabled).toBe(true)
   next()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)

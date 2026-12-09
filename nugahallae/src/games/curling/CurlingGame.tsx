@@ -29,7 +29,7 @@ import type { CurlingRecord } from './logic'
 import './curling.css'
 
 const TICK_MS = 16
-const RULE = '과녁에서 가장 멀면 벌칙'
+const RULE = '점선 넘으면 길 밖. 과녁에서 가장 멀면 벌칙'
 /** 화면 크기를 잴 수 없을 때 쓰는 길 길이(px) */
 const FALLBACK_LANE_PX = 400
 
@@ -119,7 +119,7 @@ export function CurlingGame({
     const lanePx = track.current?.getBoundingClientRect().height || FALLBACK_LANE_PX
     const v0 = flickSpeed(d.y - e.clientY, now() - d.t, lanePx)
     if (v0 < V_MIN) {
-      setNote('위로 더 빠르게 밀기')
+      setNote('위로 조금 더 세게 밀기')
       return
     }
     launch(v0)
@@ -188,6 +188,7 @@ export function CurlingGame({
       >
         <div className="curling-track" ref={track}>
           <div className="curling-end" />
+          <div className="curling-end-label">넘으면 길 밖</div>
           {[1, 2, 3].map((k) => (
             <div key={k} className={`curling-ring curling-ring-${k}`} style={{ bottom: `${TARGET * 100}%` }} />
           ))}
@@ -206,9 +207,9 @@ export function CurlingGame({
         {finished
           ? best >= OUT
             ? '두 번 다 길 밖'
-            : `기록: 과녁에서 ${best.toFixed(1)}%`
+            : `기록: 과녁에서 ${best.toFixed(1)}칸`
           : phase === 'aim'
-            ? note || (tries.length ? '한 번 더. 돌을 위로 밀기' : '돌을 위로 튕기듯 밀기')
+            ? note || (tries.length ? '한 번 더. 세기 조절해서 밀기' : '돌을 위로 가볍게 밀기')
             : ''}
       </div>
     </GameFrame>

@@ -40,10 +40,25 @@
   padding: 0 16px 34px;
   box-sizing: border-box;
 }
-.c3-turn {
-  font-size: 20px;
-  font-weight: 700;
-  text-align: center;
+/* 무대 안에서는 공용 차례 표시의 위 여백을 뺀다 */
+.c3-turn > * { margin-top: 0; }
+.c3-hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--pl-text-2);
+}
+/* 친 짝 수: 자리는 늘 같은 높이로 잡아 둔다 */
+.c3-claps {
+  height: 14px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.c3-clap-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--pl-primary);
 }
 .c3-retry {
   margin: 0;
@@ -123,7 +138,9 @@
   left: 50%;
   top: 40%;
   transform: translate(-50%, -50%);
+  width: max-content;
   max-width: 88%;
+  white-space: pre-line;
   padding: 16px 24px;
   border-radius: 16px;
   background: var(--pl-surface);

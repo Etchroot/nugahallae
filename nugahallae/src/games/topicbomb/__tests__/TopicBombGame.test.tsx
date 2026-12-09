@@ -57,7 +57,7 @@ test('시작하면 주제는 계속 보이고 바꾸기는 사라진다', () => 
   start()
   expect(screen.getByTestId('tb-topic').textContent).toBe(TOPICS[0])
   expect(screen.queryByRole('button', { name: /^주제 바꾸기/ })).toBeNull()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getByRole('button', { name: '넘기기' })).toBeTruthy()
 })
 
@@ -65,19 +65,19 @@ test('시작 직후 400ms 안의 넘기기 탭은 무시, 이후 넘기기는 ta
   mount()
   start()
   pass() // 더블탭
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   advance(400)
   pass()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
   pass() // 연타
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   advance(400)
   pass()
   advance(400)
   pass()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
 })
 
 test('터지면 들고 있는 사람 패배: 오버레이, error 1회, 500ms 뒤 onFinish 1회', () => {
@@ -92,7 +92,7 @@ test('터지면 들고 있는 사람 패배: 오버레이, error 1회, 500ms 뒤
   advance(1)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 펑`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n폭탄이 터짐`)
   advance(400)
   fireEvent.click(screen.getByRole('button', { name: '넘기기' })) // 터진 뒤 입력 무시
   advance(END_EFFECT_MS - 400 - 1)
@@ -113,7 +113,7 @@ test('큰 시간 점프(타이머 지연)에도 실제 경과 시간으로 정�
     clock += FUSE + 5000
     vi.advanceTimersByTime(100)
   })
-  expect(screen.getByText(`${pieceLabel(order[0])} 펑`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])}\n폭탄이 터짐`)
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
 })
@@ -195,7 +195,7 @@ test('심지가 이미 다 탔는데 틱이 아직 안 돈 상태에서 넘기�
     clock += FUSE + 1000 // 타이머는 돌리지 않고 시계만 감
   })
   pass()
-  expect(screen.getByText(`${pieceLabel(order[0])} 펑`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])}\n폭탄이 터짐`)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(END_EFFECT_MS)

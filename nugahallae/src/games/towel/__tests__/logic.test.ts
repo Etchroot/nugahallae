@@ -20,12 +20,14 @@ const sameDir = (a: number, b: number) => {
   return Math.min(d, TAU - d) < 1e-9
 }
 
-test('제한 시간은 1.6초에서 판마다 0.15초씩 줄어 0.8초에서 멈춘다', () => {
+test('제한 시간은 1.6초에서 판마다 0.15초씩 줄어 0.45초에서 멈춘다', () => {
   expect(limitFor(0)).toBe(1600)
   expect(limitFor(1)).toBe(1450)
   expect(limitFor(5)).toBe(850)
-  expect(limitFor(6)).toBe(800)
-  expect(limitFor(50)).toBe(800)
+  expect(limitFor(6)).toBe(700)
+  expect(limitFor(7)).toBe(550)
+  expect(limitFor(8)).toBe(450)
+  expect(limitFor(50)).toBe(450)
 })
 
 test('도는 시간은 1.5~4초', () => {

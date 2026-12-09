@@ -45,8 +45,8 @@ export function BounceGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모두에게 같은 문제: 시작할 때 한 번만 만든다
-  const [problems] = useState(() => makeProblems(rng))
+  // 사람마다 새 문제(단계별 난이도는 같음). 앞사람 정답을 외워도 소용없다
+  const [problemSets] = useState(() => order.map(() => makeProblems(rng)))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
@@ -109,7 +109,7 @@ export function BounceGame({
   const tick = () => {
     const el = now() - t0.current
     const p = phaseRef.current
-    const problem = problems[qRef.current]
+    const problem = problemSets[idx][qRef.current]
     if (p === 'ask') {
       if (el >= LIMIT_MS) choose(null)
       else setRemain(Math.ceil((LIMIT_MS - el) / 1000))
@@ -174,7 +174,7 @@ export function BounceGame({
 
   const piece: Piece = order[Math.min(idx, order.length - 1)]
   const isLast = idx + 1 >= order.length
-  const problem = problems[q]
+  const problem = problemSets[Math.min(idx, order.length - 1)][q]
   const answer = answerOf(problem)
   const revealed = phase === 'shown' || phase === 'done'
   const hidden = phase === 'ready'

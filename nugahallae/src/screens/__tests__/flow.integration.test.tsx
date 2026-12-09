@@ -174,8 +174,9 @@ test('한 판 더 → 같은 게임 준비 화면, 다른 게임 → 홈', async
   fireEvent.click(screen.getByText('게임 시작'))
   await playRoulette(2)
   fireEvent.click(screen.getByText('한 판 더'))
-  expect(screen.getByText('1번째 사람 동물 선택')).toBeInTheDocument()
-  await drawAll(2)
+  // 직전 판의 동물이 그대로 채워져 있어 다시 고르지 않고 바로 시작한다
+  expect(screen.getByText('지난 판 그대로')).toBeInTheDocument()
+  expect(screen.getAllByTestId('piece-card').every((c) => (c as HTMLButtonElement).disabled)).toBe(true)
   fireEvent.click(screen.getByText('게임 시작'))
   await playRoulette(2)
   fireEvent.click(screen.getByText('다른 게임'))

@@ -25,7 +25,9 @@ interface Props {
 export function GameFrame({ rule, turn, turnSuffix, guide, children, footer, overlay }: Props) {
   return (
     <div className="rg-root">
-      <div className="rg-bar">{splitSentences(rule).join('\n')}</div>
+      <div className="rg-bar">{splitSentences(rule)
+          .map((line) => line.replace(/\.$/, ''))
+          .join('\n')}</div>
       {turn ? <TurnLabel piece={turn} suffix={turnSuffix} /> : null}
       {guide ? <div className="rg-turn">{guide}</div> : null}
       <div className="rg-stage">

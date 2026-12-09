@@ -33,7 +33,7 @@ const advance = (ms: number) => {
     vi.advanceTimersByTime(ms)
   })
 }
-// rng 0.5 → 바구니 x=160(정중앙), 입구 폭 72.8
+// rng 0.5 → 바구니는 늘 x=160(정중앙), 입구 폭 72.8
 const mount = (onFinish = vi.fn(), people = order) => {
   const r = render(<BasketGame order={people} onFinish={onFinish} rng={() => 0.5} now={now} />)
   return { onFinish, ...r }
@@ -68,8 +68,9 @@ const turn = (s: string) => {
 test('규칙 띠와 차례 문구, 시작 안내', () => {
   mount()
   expect(screen.getByText('3번 던져서 많이 넣기 가장 적으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].animalName} 차례`)
   expect(screen.getByTestId('basket-area')).toBeTruthy()
+  expect(screen.getByText('공을 아래로 당겼다 놓기')).toBeTruthy()
 })
 
 test('성공: 비행이 끝나면 들어감 + 누적 1/3, 햅틱 tap 1회(던질 때는 없음)', () => {
@@ -186,7 +187,7 @@ test('3번 던지면 기록 확정 → 다음 사람, 마지막은 결과 보기
   expect(screen.getByText('2/3')).toBeTruthy()
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
   next()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].animalName} 차례`)
   expect(screen.getByText('0/3')).toBeTruthy()
   turn('mmm')
   next()
@@ -238,7 +239,7 @@ test('다음 버튼 연타는 한 번만 처리한다', () => {
   clock += 100
   const again = screen.queryByRole('button', { name: /^(다음 사람|결과 보기)$/ })
   if (again) fireEvent.click(again)
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].animalName} 차례`)
 })
 
 test('언마운트하면 타이머를 정리하고 onFinish를 부르지 않는다', () => {
@@ -281,4 +282,31 @@ test('비행 중 언마운트해도 안전하다', () => {
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()
   expect(vi.getTimerCount()).toBe(0)
+})
+
+test('예상 궤적은 앞부분만 그린다(바구니까지 이어지지 않는다)', () => {
+  const { container } = mount()
+  clock += 500
+  ev('pointerDown', BALL_X, BALL_Y)
+  ev('pointerMove', BALL_X + 20, BALL_Y + 110)
+  const pts = container.querySelector('.bk-preview')!.getAttribute('points')!.split(' ')
+  expect(pts).toHaveLength(6)
+  // 당기는 동안에는 안내 문구를 치운다
+  expect(screen.queryByText('공을 아래로 당겼다 놓기')).toBeNull()
+})
+
+test('던질 때마다, 사람마다 바구니 자리가 바뀐다', () => {
+  let s = 7
+  const rng = () => {
+    s = (s * 1664525 + 1013904223) % 4294967296
+    return s / 4294967296
+  }
+  const { container } = render(<BasketGame order={order} onFinish={vi.fn()} rng={rng} now={now} />)
+  const rimX = () => container.querySelector('.bk-rim')!.getAttribute('x1')
+  const seen = [rimX()]
+  pullAndRelease(...MISS)
+  seen.push(rimX())
+  pullAndRelease(...MISS)
+  seen.push(rimX())
+  expect(new Set(seen).size).toBeGreaterThan(1)
 })

@@ -86,7 +86,9 @@ export function JumpRopeGame({
       if (caught.length > 0) {
         stop()
         setElapsed(closeAt(lapRef.current))
-        lose(order[pickOne(caught, rng)], '줄에 걸림')
+        // 안 눌러서 걸린 사람도 칸에 표시한다
+        setMarks({ jumped: [...jumped.current].filter((i) => !caught.includes(i)), fouled: caught })
+        lose(order[pickOne(caught, rng)], caught.length > 1 ? '줄에 걸림 (걸린 사람 중 무작위)' : '줄에 걸림')
         return
       }
       lapRef.current += 1
@@ -131,6 +133,8 @@ export function JumpRopeGame({
     settle(at)
     if (isDone()) return
     if (fouled.current.has(i)) return
+    // 줄이 파란 구간 한가운데에서 출발하므로, 출발 직후 구간을 벗어나기 전의 누름은 무시한다
+    if (lapRef.current === 0 && at - t0.current < windowOf(0)) return
     if (inWindow(at - t0.current, lapRef.current)) {
       if (jumped.current.has(i)) return
       jumped.current.add(i)

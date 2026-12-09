@@ -57,21 +57,45 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보이고 시작 전에는 돌려도 쌓이지 않는다', () => {
   mount()
-  expect(screen.getByText('5초 동안 많이 돌리기. 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('5초 동안 많이 돌리기 가장 적으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   down()
   spin(12)
   expect(turns()).toBe('0.0바퀴')
 })
 
-test('한 바퀴 돌리면 1.0바퀴, 방향을 바꿔도 계속 쌓인다', () => {
+test('한 바퀴 돌리면 1.0바퀴, 되돌아간 만큼은 쌓이지 않는다', () => {
   mount()
   start()
   down()
   spin(12)
   expect(turns()).toBe('1.0바퀴')
   spin(6, 0, -1)
+  expect(turns()).toBe('1.0바퀴')
+  // 되돌아간 곳에서 다시 앞으로 가도, 전에 간 곳을 넘어서야 쌓인다
+  spin(6, -180)
+  expect(turns()).toBe('1.0바퀴')
+  spin(6, 0)
   expect(turns()).toBe('1.5바퀴')
+})
+
+test('좌우로 흔들기만 해서는 쌓이지 않는다', () => {
+  mount()
+  start()
+  down()
+  for (let k = 0; k < 40; k++) {
+    fireEvent.pointerMove(dial(), at(30))
+    fireEvent.pointerMove(dial(), at(-30))
+  }
+  expect(turns()).toBe('0.0바퀴')
+})
+
+test('반대 방향으로만 돌려도 똑같이 센다', () => {
+  mount()
+  start()
+  down()
+  spin(24, 0, -1)
+  expect(turns()).toBe('2.0바퀴')
 })
 
 test('중심 가까이에서 움직인 것은 세지 않는다', () => {
@@ -113,7 +137,7 @@ test('끝까지 진행하면 가장 적게 감은 사람으로 onFinish 1회', (
   const items = screen.getAllByRole('listitem')
   expect(items[0].textContent).toContain('3.0바퀴')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 1.5바퀴로 가장 적게 감음`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n1.5바퀴로 가장 적게 감음`)
   act(() => {
     vi.advanceTimersByTime(RECORD_END_MS - 1)
   })

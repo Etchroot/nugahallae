@@ -24,15 +24,17 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
+const turnText = (p: (typeof order)[number]) => `${p.colorName} ${p.animalName} 차례`
 const wires = () => screen.getAllByRole('button', { name: /^전선 \d+번/ })
 const ready = () => fireEvent.click(screen.getByRole('button', { name: '준비 완료' }))
 const mount = (rng = () => 0, onFinish: (p: unknown) => void = () => {}) =>
   render(<WiresGame order={order} onFinish={onFinish} rng={rng} now={now} />)
 
-test('규칙 띠, 차례 문구, 준비 버튼, 전선 수(인원+3)', () => {
+test('규칙 띠, 차례 문구, 준비 버튼, 전선 수(인원×2)', () => {
   mount()
   expect(screen.getByText('틀린 전선은 하나 자르면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText(turnText(order[0]))).toBeTruthy()
+  expect(screen.getByTestId('turn-label')).toBeTruthy()
   expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
   expect(wires().length).toBe(6)
 })
@@ -59,7 +61,7 @@ test('안전한 전선: 끊어지고 tap 1회, 다음 사람 준비 화면', () 
   fireEvent.click(wires()[1])
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByText(turnText(order[1]))).toBeTruthy()
   expect(screen.getByRole('button', { name: '준비 완료' })).toBeTruthy()
   expect(wires()[1].hasAttribute('disabled')).toBe(true)
   expect(wires()[1].getAttribute('aria-label')).toContain('끊어짐')
@@ -76,12 +78,12 @@ test('끊어진 전선은 다시 누를 수 없다', () => {
   expect(haptic).not.toHaveBeenCalled()
 })
 
-test('틀린 전선: 오버레이 + error 1회 + 500ms 뒤 onFinish 1회', () => {
+test('틀린 전선: 오버레이 + error 1회 + END_EFFECT_MS 뒤 onFinish 1회', () => {
   const onFinish = vi.fn()
   mount(() => 0, onFinish)
   ready()
   fireEvent.click(wires()[0])
-  expect(screen.getByText(`${pieceLabel(order[0])} 펑`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[0])} 틀린 전선을 자름`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   fireEvent.click(wires()[2]) // 결정 뒤 입력 무시
@@ -151,7 +153,7 @@ test('한 바퀴 돌아 처음 사람에게 차례가 돌아온다', () => {
     fireEvent.click(wires()[i])
     advance(500)
   }
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText(turnText(order[0]))).toBeTruthy()
 })
 
 test('안전한 전선을 모두 자르면 다음 사람은 틀린 전선만 남는다', () => {
@@ -190,7 +192,7 @@ test('앱이 백그라운드로 가면 그 차례는 무효, 같은 사람 준�
   })
   Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
   expect(screen.getByText('다시 하기')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByText(turnText(order[0]))).toBeTruthy()
   advance(TURN_MS * 2)
   expect(onFinish).not.toHaveBeenCalled()
   advance(400)

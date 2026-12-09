@@ -13,7 +13,7 @@ import {
   MAX_MS,
   PENALTY_MS,
   initialState,
-  makeBoard,
+  makeBoards,
   pickCell,
   recordText,
   remaining,
@@ -34,9 +34,10 @@ export function Sum10Game({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모두에게 같은 판: 시작할 때 한 번만 만든다
-  const [board] = useState(() => makeBoard(rng))
+  // 사람마다 자리만 다른 판(숫자 묶음은 같음): 시작할 때 사람 수만큼 만들어 둔다
+  const [boards] = useState(() => makeBoards(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const board = boards[Math.min(idx, boards.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [play, setPlay] = useState<PlayState>(() => initialState(board))
   const [elapsed, setElapsed] = useState(0)
@@ -131,7 +132,7 @@ export function Sum10Game({
     setLastRec(null)
     setElapsed(0)
     setMissed(false)
-    put(initialState(board))
+    put(initialState(boards[idx + 1]))
     setP('ready')
   }
 

@@ -57,7 +57,7 @@ export function makeRecord(piece: Piece, ms: number, wrong: number): OddRecord {
 const sec = (ms: number) => (ms / 1000).toFixed(2)
 
 export function recordText(r: OddRecord): string {
-  return r.wrong > 0 ? `${sec(r.ms)}초 (틀림 ${r.wrong})` : `${sec(r.ms)}초`
+  return r.wrong > 0 ? `${sec(r.ms)}초 (+${r.wrong}초)` : `${sec(r.ms)}초`
 }
 
 export function whyText(r: OddRecord): string {

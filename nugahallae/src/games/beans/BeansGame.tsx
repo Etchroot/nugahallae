@@ -187,7 +187,7 @@ export function BeansGame({
       }
     >
       <div className="rg-note" data-testid="beans-status">
-        {phase === 'ready' && '콩을 끌어 그릇 위에 놓기'}
+        {phase === 'ready' && '10초 안에 콩을 그릇으로 끌기'}
         {phase === 'play' && `${count}개 · 남은 시간 ${(leftMs / 1000).toFixed(1)}초`}
         {phase === 'done' && lastRec && recordText(lastRec)}
       </div>

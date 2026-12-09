@@ -51,17 +51,24 @@ test('누름은 마지막 박자가 지난 뒤부터, 8초 안에', () => {
   expect(TAP_LIMIT_MS).toBe(8000)
 })
 
-test('오차는 이상적인 시각과의 차이 합', () => {
+test('오차는 누른 간격과 박자 간격의 차이 합', () => {
   const ideal = [0, 1, 2, 3].map((i) => idealTime(700, i))
   expect(errorOf(ideal, 700)).toBe(0)
-  expect(errorOf([ideal[0] + 30, ideal[1] - 50, ideal[2] + 5, ideal[3] - 15], 700)).toBe(100)
+  // 간격 620·755·680 → 80 + 55 + 20
+  expect(errorOf([ideal[0] + 30, ideal[1] - 50, ideal[2] + 5, ideal[3] - 15], 700)).toBe(155)
   expect(errorOf([ideal[0] + 0.4, ideal[1], ideal[2], ideal[3]], 700)).toBe(0)
+})
+
+test('늦게 시작해도 간격만 맞으면 오차가 없다', () => {
+  const late = [0, 1, 2, 3].map((i) => idealTime(700, i) + 1200)
+  expect(errorOf(late, 700)).toBe(0)
 })
 
 test('못 누른 횟수마다 간격만큼 더한다', () => {
   const ideal = [0, 1, 2, 3].map((i) => idealTime(700, i))
   expect(errorOf([], 700)).toBe(2800)
-  expect(errorOf([ideal[0] + 20], 700)).toBe(20 + 2100)
+  expect(errorOf([ideal[0] + 20], 700)).toBe(2100)
+  expect(errorOf([ideal[0], ideal[1] + 40], 700)).toBe(40 + 1400)
   expect(errorOf([...ideal, ideal[3] + 700], 700)).toBe(0)
 })
 

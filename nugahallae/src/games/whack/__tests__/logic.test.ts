@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { DURATION_MS, HOLES, SHOW_MS, hitIndex, isUp, makeSchedule, recordText, visibleAt, whyText } from '../logic'
+import { DURATION_MS, HOLES, SHOW_MS, hitIndex, isUp, makeSchedule, recordText, scoreAfter, visibleAt, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 function seeded(seed: number) {
@@ -60,6 +60,12 @@ test('누른 구멍에 두더지가 있을 때만 잡히고, 잡은 두더지는
   expect(hitIndex(s, 1200, 3, caught)).toBe(-1)
   expect(visibleAt(s, 1200, caught)).toEqual([1])
   expect(visibleAt(s, 1800, caught)).toEqual([])
+})
+
+test('잡으면 +1, 빈 구멍은 -1(바닥 0)', () => {
+  expect(scoreAfter(3, true)).toBe(4)
+  expect(scoreAfter(3, false)).toBe(2)
+  expect(scoreAfter(0, false)).toBe(0)
 })
 
 test('기록 문구', () => {

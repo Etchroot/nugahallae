@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { HalveGame } from '../HalveGame'
-import { cutResult, makePolygon, pctText } from '../logic'
+import { cutResult, makePolygon, makePolygons, pctText, pointsAttr } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -89,6 +89,20 @@ test('선을 그으면 두 조각의 비율이 나오고, 반반에서 가장 �
   expect(onFinish).toHaveBeenCalledWith(order[1])
 })
 
+test('다음 사람은 새 도형을 자른다', () => {
+  const seeded = (s: number) => () => {
+    s = (s * 1664525 + 1013904223) % 4294967296
+    return s / 4294967296
+  }
+  const shapes = makePolygons(seeded(7), 2)
+  render(<HalveGame order={order} onFinish={vi.fn()} rng={seeded(7)} now={now} />)
+  expect(screen.getByTestId('halve-shape').getAttribute('points')).toBe(pointsAttr(shapes[0]))
+  stroke(150, 10, 150, 290)
+  next()
+  expect(screen.getByTestId('halve-shape').getAttribute('points')).toBe(pointsAttr(shapes[1]))
+  expect(pointsAttr(shapes[1])).not.toBe(pointsAttr(shapes[0]))
+})
+
 test('자른 직후(400ms 안)의 다음 버튼 연타는 무시된다', () => {
   mount()
   stroke(150, 10, 150, 290)
@@ -106,7 +120,7 @@ test('결과 연출 도중 언마운트하면 onFinish가 불리지 않는다', 
   next()
   stroke(110, 40, 115, 260)
   next()
-  advance(300)
+  advance(RECORD_END_MS - 1)
   unmount()
   expect(vi.getTimerCount()).toBe(0)
   advance(5000)

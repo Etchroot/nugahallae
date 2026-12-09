@@ -47,7 +47,7 @@ const kickTimes = (n: number) => {
 
 test('처음에는 규칙 띠·차례·시작 버튼이 보이고 시작 전 탭은 아무 일도 없다', () => {
   mount()
-  expect(screen.getByText('구간 안에서 차기. 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('구간 안에서 차기 가장 적으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   fireEvent.pointerDown(yard())
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
@@ -79,6 +79,20 @@ test('찬 직후의 연타는 무시된다', () => {
   start()
   kickTimes(1)
   advance(KICK_LOCK_MS - 1)
+  fireEvent.pointerDown(yard())
+  expect(status()).toBe('1번')
+})
+
+test('시작 직후 첫 제기가 오르는 동안의 누름은 무시된다', () => {
+  mount()
+  start()
+  advance(250)
+  fireEvent.pointerDown(screen.getByRole('button', { name: '차기' }))
+  expect(status()).toBe('0번')
+  advance(flightMs(0) / 2 - 250 - 1)
+  fireEvent.pointerDown(yard())
+  expect(status()).toBe('0번')
+  advance(flightMs(0) / 2 + 1)
   fireEvent.pointerDown(yard())
   expect(status()).toBe('1번')
 })

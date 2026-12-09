@@ -21,11 +21,14 @@ import { drawPieces } from '../../../domain/pieces'
 const piece = drawPieces(2, () => 0.5)
 
 test('손가락 빠르기 → 처음 속도(위로 민 것만, 상한 있음)', () => {
-  // 길 400px에서 100ms 동안 100px → 1초에 길의 2.5배 → 2.5 × 0.4 = 1.0
+  // 길 400px에서 100ms 동안 100px → 1초에 길의 2.5배 → 2.5 × 0.2 = 0.5
   expect(flickSpeed(100, 100, 400)).toBeCloseTo(2.5 * FLICK_GAIN, 10)
-  expect(flickSpeed(50, 100, 400)).toBeCloseTo(0.5, 10)
-  expect(flickSpeed(100, 200, 400)).toBeCloseTo(0.5, 10)
+  expect(flickSpeed(50, 100, 400)).toBeCloseTo(0.25, 10)
+  expect(flickSpeed(100, 200, 400)).toBeCloseTo(0.25, 10)
   expect(flickSpeed(400, 50, 400)).toBe(V_MAX)
+  // 길 320px 기준: 가벼운 밀기(초당 1430px)가 과녁, 초당 1600px를 넘으면 길 밖
+  expect(missOf(flickSpeed(143, 100, 320))).toBeLessThan(1)
+  expect(isOut(flickSpeed(170, 100, 320))).toBe(true)
   expect(flickSpeed(-80, 100, 400)).toBe(0)
   expect(flickSpeed(5, 100, 400)).toBe(0)
   expect(flickSpeed(100, 100, 0)).toBe(0)
@@ -79,10 +82,10 @@ test('두 번 중 더 좋은 기록을 쓴다', () => {
 })
 
 test('문구', () => {
-  expect(missText(12.3)).toBe('12.3%')
+  expect(missText(12.3)).toBe('12.3칸')
   expect(missText(OUT)).toBe('길 밖')
-  expect(recordText(makeRecord(piece[0], [44, 1]))).toBe('과녁에서 1.0%')
+  expect(recordText(makeRecord(piece[0], [44, 1]))).toBe('과녁에서 1.0칸')
   expect(recordText(makeRecord(piece[0], [OUT, OUT]))).toBe('길 밖')
-  expect(whyText(makeRecord(piece[0], [44, 50]))).toBe('과녁에서 44.0% 벗어남')
+  expect(whyText(makeRecord(piece[0], [44, 50]))).toBe('과녁에서 44.0칸 벗어남')
   expect(whyText(makeRecord(piece[0], [OUT, OUT]))).toBe('두 번 다 길 밖')
 })

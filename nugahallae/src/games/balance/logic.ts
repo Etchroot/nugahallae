@@ -26,8 +26,8 @@ export const TILT_RATE = 1.1
 export const GRAVITY = 4
 /** 구르는 공이 느려지는 정도(1/초) */
 export const DAMP = 1
-/** 한 사람의 상한. 다 버티면 이 기록 */
-export const LIMIT_MS = 30000
+/** 한 사람의 상한. 다 버티면 이 기록. 10명이어도 한 판이 길어지지 않게 20초 */
+export const LIMIT_MS = 20000
 /** 물리 계산 한 스텝 */
 export const STEP_MS = 10
 /** 바람이 바뀌는 간격 */
@@ -42,7 +42,8 @@ export const START: BallState = { angle: 0, x: 0, v: 0 }
 export function makeWind(rng: Rng): number[] {
   const n = Math.ceil(LIMIT_MS / WIND_SEG_MS)
   return Array.from({ length: n }, (_, i) => {
-    const strength = 0.18 + 0.3 * (i / n)
+    // 끝으로 갈수록 버튼 힘(TILT_RATE 1.1)에 가까워져, 상한까지 버티는 동점이 드물다
+    const strength = 0.25 + 0.8 * (i / n)
     const sign = rng() < 0.5 ? -1 : 1
     return sign * strength * (0.5 + 0.5 * Math.min(1, Math.max(0, rng())))
   })

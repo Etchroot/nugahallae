@@ -42,7 +42,7 @@ const size = () => Number(screen.getByTestId('inflate-balloon').dataset.size)
 
 test('규칙 띠·차례·목표 테두리·누르는 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('테두리만큼 불기. 가장 다르면 벌칙')).toBeTruthy()
+  expect(screen.getByText('테두리만큼 불기 가장 다르면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByTestId('inflate-target').style.width).toBe('62.5%')
   expect(size()).toBeCloseTo(0.12)
@@ -108,7 +108,7 @@ test('차이가 가장 큰 사람이 onFinish로 한 번 불린다', () => {
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
-  expect(screen.getByText(`${pieceLabel(order[1])} 테두리와 40.4% 다름`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[1])} 40.4%로 가장 다름`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()

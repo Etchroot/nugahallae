@@ -12,7 +12,7 @@ export interface Round {
 
 export interface GaugeRecord {
   piece: Piece
-  /** 중앙으로부터의 거리 0~100 (소수 1자리) */
+  /** 중앙으로부터의 거리 0~100칸(중앙에서 끝까지를 100칸으로 봄, 소수 1자리) */
   d: number
 }
 
@@ -37,9 +37,9 @@ export function makeRecord(piece: Piece, rawDistance: number): GaugeRecord {
 }
 
 export function recordText(r: GaugeRecord): string {
-  return `중앙에서 ${r.d.toFixed(1)}`
+  return `중앙에서 ${r.d.toFixed(1)}칸`
 }
 
 export function whyText(r: GaugeRecord): string {
-  return `중앙에서 ${r.d.toFixed(1)} 벗어남`
+  return `중앙에서 ${r.d.toFixed(1)}칸 벗어남`
 }

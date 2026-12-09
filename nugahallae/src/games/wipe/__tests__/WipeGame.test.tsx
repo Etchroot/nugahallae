@@ -50,7 +50,7 @@ const next = () => {
 
 test('처음에는 규칙 띠·차례·시작 버튼과 얼룩 80칸이 보인다', () => {
   const { container } = mount()
-  expect(screen.getByText('얼룩 다 지우기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('얼룩 다 지우기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(container.querySelectorAll('.wipe-cell')).toHaveLength(80)
   expect(container.querySelectorAll('.wipe-clean')).toHaveLength(0)
@@ -105,7 +105,7 @@ test('30초가 지나면 남은 칸 수로 끝난다', () => {
   swipeRow(0)
   swipeRow(1)
   advance(LIMIT_MS)
-  expect(screen.getByTestId('wipe-status').textContent).toBe('30초 + 64칸')
+  expect(screen.getByTestId('wipe-status').textContent).toBe('94초 (64칸 남음)')
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
 })
 

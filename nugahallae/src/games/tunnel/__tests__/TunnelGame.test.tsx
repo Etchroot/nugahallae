@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces } from '../../../domain/pieces'
 import { TunnelGame } from '../TunnelGame'
-import { AUTO_MS, ENTRY, PRESS_LOCK_MS, exitMs, makeSpeeds } from '../logic'
+import { AUTO_MS, ENTRY, PRESS_LOCK_MS, START_X, exitMs, makeSpeeds } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -48,7 +48,7 @@ const playTurn = (offs: number[]) => {
 
 test('차는 터널에 들어가면 보이지 않고, 누르기 전에는 나오지 않는다', () => {
   render(<TunnelGame order={order} onFinish={vi.fn()} rng={() => 0.5} now={now} />)
-  expect(screen.getByText('차가 나올 순간에 누르기. 가장 어긋나면 벌칙')).toBeTruthy()
+  expect(screen.getByText('차가 나올 순간에 누르기 가장 어긋나면 벌칙')).toBeTruthy()
   tap('시작')
   run(400)
   expect(screen.getByTestId('tunnel-car')).toBeTruthy()
@@ -60,6 +60,27 @@ test('차는 터널에 들어가면 보이지 않고, 누르기 전에는 나오
   const car = screen.getByTestId('tunnel-car')
   expect(Number(car.getAttribute('data-x'))).toBeGreaterThan(ENTRY)
   expect(screen.getByText('1.00초 늦음')).toBeTruthy()
+})
+
+test('출발 전에도 차가 길 안쪽에 다 보인다', () => {
+  render(<TunnelGame order={order} onFinish={vi.fn()} rng={() => 0.5} now={now} />)
+  expect(Number(screen.getByTestId('tunnel-car').getAttribute('data-x'))).toBe(START_X)
+  expect(START_X).toBeGreaterThanOrEqual(0.13)
+})
+
+test('차 빠르기는 사람마다 새로 뽑는다', () => {
+  // 첫 사람은 rng 5번(섞기 2 + 속도 3)을 0.5로, 그 뒤는 0.1로 뽑는다
+  let calls = 0
+  const rng = () => (calls++ < 5 ? 0.5 : 0.1)
+  render(<TunnelGame order={order} onFinish={vi.fn()} rng={rng} now={now} />)
+  playTurn([0, 0, 0])
+  expect(screen.getByText('딱 맞음 · 차이 합 0.00초')).toBeTruthy()
+  tap('다음 사람')
+  // 같은 시각에 눌러도 차가 달라 딱 맞지 않는다
+  tap('시작')
+  run(EXITS[0])
+  pressNow()
+  expect(screen.queryByText('딱 맞음')).toBeNull()
 })
 
 test('시작 직후의 연타는 누른 것으로 치지 않는다', () => {

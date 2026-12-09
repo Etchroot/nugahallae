@@ -49,7 +49,9 @@ const foul = () => {
 test('규칙 띠, 차례, 준비 패드가 보인다', () => {
   mount()
   expect(screen.getByText('초록색이 되면 누르기 가장 느리면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  const turn = screen.getByTestId('turn-label')
+  expect(turn.textContent).toBe(`${order[0].emoji}${order[0].colorName} ${order[0].animalName} 차례`)
+  expect(turn.querySelector('.rg-turn-chip')).toBeTruthy()
   expect(pad().textContent).toBe('탭해서 준비')
 })
 
@@ -147,7 +149,7 @@ test('결과 연출 도중 언마운트 → onFinish 미호출', () => {
   next()
   reactAfter(400)
   next()
-  advance(900)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()
@@ -158,7 +160,7 @@ test('결과 직후(100ms 안) 다음 사람을 눌러도 건너뛰지 않는다
   reactAfter(300)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(pad().textContent).toBe('300 ms')
 })
 

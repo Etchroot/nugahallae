@@ -2,7 +2,7 @@ import { test, expect, describe } from 'vitest'
 import { drawPieces } from '../../../domain/pieces'
 import {
   BALL_D, BALL_X, BALL_Y, BASKET_Y, EDGE_TOL, G, H_DAMP, K, MAX_PULL, MIN_PULL, THROWS, W,
-  clampPull, flightAnimMs, launchOf, makeRecord, pickBasket, positionAt, recordText, resolveThrow, whyText,
+  clampPull, flightAnimMs, launchOf, makeBaskets, makeRecord, pickBasket, positionAt, recordText, resolveThrow, whyText,
 } from '../logic'
 
 function seeded(seed: number) {
@@ -161,5 +161,29 @@ describe('조준 허용 범위(수치 스윕)', () => {
           }
         expect(ok / valid, `성공률 x=${x} w=${width}`).toBeGreaterThanOrEqual(0.08)
       }
+  })
+})
+
+describe('makeBaskets', () => {
+  test('사람마다 THROWS개, 입구 폭과 중앙에서의 거리 구성은 모두 같다', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const all = makeBaskets(seeded(seed), 5)
+      expect(all).toHaveLength(5)
+      const key = (bs: { x: number }[]) => bs.map((b) => Math.abs(b.x - W / 2).toFixed(6)).sort().join(',')
+      for (const bs of all) {
+        expect(bs).toHaveLength(THROWS)
+        expect(key(bs)).toBe(key(all[0]))
+        for (const b of bs) {
+          expect(b.width).toBe(all[0][0].width)
+          expect(b.x).toBeGreaterThanOrEqual(W * 0.2 - 1e-9)
+          expect(b.x).toBeLessThanOrEqual(W * 0.8 + 1e-9)
+        }
+      }
+    }
+  })
+  test('사람마다 순서나 좌우가 달라진다', () => {
+    const all = makeBaskets(seeded(3), 6)
+    const sig = all.map((bs) => bs.map((b) => b.x.toFixed(3)).join(','))
+    expect(new Set(sig).size).toBeGreaterThan(1)
   })
 })

@@ -71,3 +71,4 @@
   color: var(--pl-danger-text);
   text-align: center;
 }
+.wordchain-tip { margin: 0; font-size: 14px; color: var(--pl-text-2); text-align: center; }

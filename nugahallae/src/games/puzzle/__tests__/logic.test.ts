@@ -1,14 +1,15 @@
 import { test, expect } from 'vitest'
 import {
   MAX_MS,
-  SHUFFLE_MOVES,
+  OPTIMAL_MOVES,
   SOLVED,
+  boardsAt,
   isSolved,
+  makeBoards,
   misplaced,
   neighbors,
   recordText,
   scoreOf,
-  shuffle,
   tapTile,
   whyText,
 } from '../logic'
@@ -45,36 +46,35 @@ test('완성 판정과 제자리가 아닌 칸 수', () => {
   expect(misplaced(one)).toBe(1)
 })
 
-test('섞은 판은 완성 상태가 아니고, 10수 안에 반드시 풀린다', () => {
-  expect(SHUFFLE_MOVES).toBe(10)
-  for (let seed = 1; seed <= 30; seed++) {
-    const tiles = shuffle(seeded(seed))
+test('8수짜리 판은 116가지, 모두 가장 짧은 풀이가 정확히 8수', () => {
+  expect(OPTIMAL_MOVES).toBe(8)
+  const all = boardsAt(OPTIMAL_MOVES)
+  expect(all).toHaveLength(116)
+  expect(new Set(all.map((t) => t.join(''))).size).toBe(116)
+  for (const tiles of all) {
     expect([...tiles].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
-    expect(isSolved(tiles)).toBe(false)
-    const path = solvePuzzle(tiles)!
-    expect(path).not.toBeNull()
-    expect(path.length).toBeGreaterThan(0)
-    expect(path.length).toBeLessThanOrEqual(SHUFFLE_MOVES)
-  }
-  expect(shuffle(seeded(5))).toEqual(shuffle(seeded(5)))
-  // rng가 한 값만 내도 끝난다
-  expect(isSolved(shuffle(() => 0.5))).toBe(false)
-  expect(isSolved(shuffle(() => 0))).toBe(false)
-})
-
-test('직전 수를 되돌리지 않으므로 10번 섞으면 최소 2수는 걸린다', () => {
-  for (let seed = 1; seed <= 30; seed++) {
-    expect(solvePuzzle(shuffle(seeded(seed)))!.length).toBeGreaterThanOrEqual(2)
+    expect(solvePuzzle(tiles)!.length).toBe(OPTIMAL_MOVES)
   }
 })
 
-test('점수: 시간, 넘기면 60초 + 남은 칸 수', () => {
+test('사람마다 다른 판: 10명까지 겹치지 않고, 같은 rng면 같다', () => {
+  for (const rng of [seeded(1), seeded(9), () => 0, () => 0.999999]) {
+    const boards = makeBoards(10, rng)
+    expect(boards).toHaveLength(10)
+    expect(new Set(boards.map((t) => t.join(''))).size).toBe(10)
+    boards.forEach((t) => expect(isSolved(t)).toBe(false))
+  }
+  expect(makeBoards(4, seeded(5))).toEqual(makeBoards(4, seeded(5)))
+  expect(makeBoards(4, seeded(5))).not.toEqual(makeBoards(4, seeded(6)))
+})
+
+test('점수: 시간, 넘기면 제한 시간 + 남은 칸 수', () => {
   const [p] = drawPieces(2, () => 0.5)
-  expect(MAX_MS).toBe(60000)
+  expect(MAX_MS).toBe(30000)
   expect(scoreOf({ piece: p, ms: 12340, left: 0 })).toBeCloseTo(12.34, 10)
-  expect(scoreOf({ piece: p, ms: 60000, left: 3 })).toBe(63)
+  expect(scoreOf({ piece: p, ms: MAX_MS, left: 3 })).toBe(33)
   expect(recordText({ piece: p, ms: 12340, left: 0 })).toBe('12.34초')
   expect(recordText({ piece: p, ms: 60000, left: 3 })).toBe('시간 초과 · 3칸 남음')
   expect(whyText({ piece: p, ms: 12340, left: 0 })).toBe('12.34초, 가장 오래 걸림')
-  expect(whyText({ piece: p, ms: 60000, left: 3 })).toBe('시간 초과(3칸 남음)')
+  expect(whyText({ piece: p, ms: 60000, left: 3 })).toBe('시간 초과, 3칸 남음')
 })

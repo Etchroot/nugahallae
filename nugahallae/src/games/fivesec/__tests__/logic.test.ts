@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { MAX_MARKS, TOPICS, applyVerdict, isOut, lapOf, limitFor, shuffle, topicText } from '../logic'
+import { MAX_LAPS, MAX_MARKS, TOPICS, applyVerdict, isOut, lapOf, limitFor, pickByMarks, shuffle, topicText } from '../logic'
 
 test('주제는 80개 이상이고 겹치지 않는다', () => {
   expect(TOPICS.length).toBeGreaterThanOrEqual(80)
@@ -29,4 +29,12 @@ test('표시 2개면 벌칙 대상', () => {
 test('shuffle은 낱말을 잃지 않는다', () => {
   expect([...shuffle(TOPICS, () => 0.3)].sort()).toEqual([...TOPICS].sort())
   expect([...shuffle(TOPICS, () => 0.999999)].sort()).toEqual([...TOPICS].sort())
+})
+
+test('바퀴 상한: 10명이어도 주제가 되풀이되지 않고, 끝나면 실패가 많은 사람', () => {
+  expect(MAX_LAPS * 10).toBeLessThanOrEqual(TOPICS.length)
+  expect(pickByMarks([0, 1, 0], () => 0.9)).toEqual({ idx: 1, tie: false })
+  expect(pickByMarks([1, 0, 1], () => 0)).toEqual({ idx: 0, tie: true })
+  expect(pickByMarks([1, 0, 1], () => 0.99)).toEqual({ idx: 2, tie: true })
+  expect(pickByMarks([0, 0], () => 1)).toEqual({ idx: 1, tie: true })
 })

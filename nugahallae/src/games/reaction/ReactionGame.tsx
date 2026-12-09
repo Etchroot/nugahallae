@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { playSfx } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { FOUL, pickWait, recordText, whyText } from './logic'
@@ -128,7 +128,7 @@ export function ReactionGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{'초록색이 되면 누르기\n가장 느리면 벌칙'}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage">
         <button
           type="button"

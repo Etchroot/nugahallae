@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { CHOICES, GROUPS, ITEMS, MAX_MS, ROUNDS, makeQuestions, makeRecord, recordText, whyText } from '../logic'
+import { CHOICES, GROUPS, ITEMS, MAX_MS, ROUNDS, makeQuestionSets, makeQuestions, makeRecord, recordText, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 const seeded = (seed: number) => {
@@ -56,4 +56,18 @@ test('기록: 10ms 단위, 상한, 문구', () => {
   expect(makeRecord(p, MAX_MS + 3000).ms).toBe(MAX_MS)
   expect(recordText(makeRecord(p, 5554))).toBe('5.55초')
   expect(whyText(makeRecord(p, 9000))).toBe('9.00초로 가장 느림')
+})
+
+test('사람끼리 그림이 겹치지 않고, 10명이어도 각자 6문제가 서로 다르다', () => {
+  for (const rng of [seeded(2), seeded(19), () => 0, () => 0.999999]) {
+    const nine = makeQuestionSets(rng, 9)
+    const names = nine.flat().map((q) => q.name)
+    expect(new Set(names).size).toBe(names.length)
+    const ten = makeQuestionSets(rng, 10)
+    expect(ten).toHaveLength(10)
+    for (const set of ten) {
+      expect(set).toHaveLength(ROUNDS)
+      expect(new Set(set.map((q) => q.name)).size).toBe(ROUNDS)
+    }
+  }
 })

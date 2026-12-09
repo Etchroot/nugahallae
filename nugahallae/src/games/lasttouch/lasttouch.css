@@ -25,6 +25,7 @@
   text-align: center;
 }
 .lt-msg.lt-count { font-size: 56px; color: var(--pl-primary); }
+.lt-msg.lt-lose { font-size: 22px; color: var(--pl-danger-text); }
 .lt-msg.lt-go { font-size: 48px; color: var(--pl-success-text); }
 @media (prefers-reduced-motion: reduce) {
   .lt-field { transition: none; }

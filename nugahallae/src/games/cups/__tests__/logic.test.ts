@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { MAX_STAGE, makeStages, recordText, slotsAfter, swapCount, swapMs, whyText } from '../logic'
+import { MAX_STAGE, makeStageSets, makeStages, recordText, scoreOf, slotsAfter, swapCount, swapMs, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 function seeded(seed: number) {
@@ -53,7 +53,21 @@ test('교환을 따라가면 컵의 자리가 나온다', () => {
 
 test('문구', () => {
   const [p] = drawPieces(2, () => 0.5)
-  expect(recordText({ piece: p, cleared: 3 })).toBe('3단계')
-  expect(whyText({ piece: p, cleared: 0 })).toBe('한 번도 못 맞힘')
-  expect(whyText({ piece: p, cleared: 2 })).toBe('2단계까지만 맞힘')
+  expect(recordText({ piece: p, cleared: 3, pickMs: 1234 })).toBe('3단계 (1.2초)')
+  expect(whyText({ piece: p, cleared: 0, pickMs: 0 })).toBe('한 번도 못 맞힘')
+  expect(whyText({ piece: p, cleared: 2, pickMs: 0 })).toBe('2단계까지만 맞힘')
+  // 맞힌 단계가 먼저, 같으면 빨리 고른 쪽이 앞선다. 시간이 아무리 길어도 단계 차이를 뒤집지 못한다
+  const s = (cleared: number, pickMs: number) => scoreOf({ piece: p, cleared, pickMs })
+  expect(s(3, 500)).toBeGreaterThan(s(3, 2000))
+  expect(s(3, 999999)).toBeGreaterThan(s(2, 0))
+  // 사람마다 다른 문제, 단계별 교환 횟수·속도는 같다
+  let seed = 7
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
+  const sets = makeStageSets(3, rng)
+  expect(sets).toHaveLength(3)
+  expect(sets[1]).not.toEqual(sets[0])
+  expect(sets[2].map((x) => [x.swaps.length, x.ms])).toEqual(sets[0].map((x) => [x.swaps.length, x.ms]))
 })

@@ -41,6 +41,19 @@ test('문제는 10개, 바로 앞과 똑같은 문제가 이어지지 않는다'
   }
 })
 
+test('지시 비율은 늘 같다: 이겨라 4·져라 3·비겨라 3', () => {
+  for (const rng of [seeded(1), seeded(42), seeded(99), () => 0, () => 0.999999]) {
+    const qs = makeQuestions(rng)
+    const count = (o: string) => qs.filter((q) => q.order === o).length
+    expect([count('win'), count('lose'), count('tie')]).toEqual([4, 3, 3])
+  }
+})
+
+test('같은 rng를 이어 쓰면 사람마다 다른 문제가 나온다', () => {
+  const rng = seeded(5)
+  expect(makeQuestions(rng)).not.toEqual(makeQuestions(rng))
+})
+
 test('같은 rng면 같은 문제', () => {
   expect(makeQuestions(seeded(7))).toEqual(makeQuestions(seeded(7)))
   const hands = new Set<Hand>(makeQuestions(seeded(7), 60).map((q) => q.hand))

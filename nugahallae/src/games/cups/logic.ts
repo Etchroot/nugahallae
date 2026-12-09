@@ -18,6 +18,8 @@ export interface Stage {
 export interface CupsRecord {
   piece: Piece
   cleared: number
+  /** 마지막으로 컵을 고르는 데 걸린 시간. 맞힌 단계가 같을 때만 쓴다 */
+  pickMs: number
 }
 
 const PAIRS: readonly Swap[] = [
@@ -38,7 +40,7 @@ export function swapMs(stage: number): number {
 
 const pickInt = (rng: Rng, n: number) => Math.min(n - 1, Math.floor(rng() * n))
 
-/** 모든 단계의 문제를 미리 만든다(모두에게 같은 문제). 같은 두 자리를 연달아 바꾸지 않는다 */
+/** 한 사람이 풀 모든 단계의 문제를 미리 만든다. 같은 두 자리를 연달아 바꾸지 않는다 */
 export function makeStages(rng: Rng): Stage[] {
   const stages: Stage[] = []
   for (let stage = 1; stage <= MAX_STAGE; stage++) {
@@ -54,6 +56,25 @@ export function makeStages(rng: Rng): Stage[] {
     stages.push({ ball, swaps, ms: swapMs(stage) })
   }
   return stages
+}
+
+/**
+ * 사람마다 새 문제. 단계별 교환 횟수·속도는 단계로 정해지므로 난이도는 모두 같고,
+ * 앞사람 화면에서 본 정답 자리는 쓸 수 없다.
+ */
+export function makeStageSets(people: number, rng: Rng): Stage[][] {
+  return Array.from({ length: people }, () => makeStages(rng))
+}
+
+/** 고르는 데 걸린 시간이 순위에 반영되는 한도 */
+export const PICK_CAP_MS = 60000
+
+/**
+ * 클수록 좋은 기록. 맞힌 단계가 먼저이고, 같으면 마지막에 빨리 고른 쪽이 앞선다
+ * (0~8단계 정수뿐이면 인원이 많을 때 꼴찌 동점이 잦아 무작위로 정해지던 것을 줄인다).
+ */
+export function scoreOf(r: CupsRecord): number {
+  return r.cleared - Math.min(PICK_CAP_MS, Math.max(0, r.pickMs)) / (PICK_CAP_MS + 1)
 }
 
 /** 앞에서부터 k번 교환한 뒤 각 컵이 있는 자리. 결과[컵 번호] = 자리 */
@@ -72,7 +93,7 @@ export function slotsAfter(swaps: readonly Swap[], k: number): number[] {
 export const SLOT_NAMES = ['왼쪽', '가운데', '오른쪽'] as const
 
 export function recordText(r: CupsRecord): string {
-  return `${r.cleared}단계`
+  return `${r.cleared}단계 (${(r.pickMs / 1000).toFixed(1)}초)`
 }
 
 export function whyText(r: CupsRecord): string {

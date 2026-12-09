@@ -27,13 +27,20 @@ export function initLiar(rng: Rng, players: number): LiarSetup {
   return { topic, word, liar }
 }
 
+export interface Tally {
+  /** 가장 많이 지목된 사람 */
+  pointed: number
+  /** 최다 득표가 여럿이라 rng로 골랐는지 */
+  tie: boolean
+}
+
 /** votes[i] = i번째 사람이 지목한 인덱스(미투표는 -1). 최다 득표 인덱스, 동점이면 rng. */
-export function tally(votes: number[], players: number, rng: Rng): number {
+export function tally(votes: number[], players: number, rng: Rng): Tally {
   const counts = Array.from({ length: players }, () => 0)
   for (const v of votes) if (v >= 0 && v < players) counts[v]++
   const max = Math.max(...counts)
   const top = counts.flatMap((c, i) => (c === max ? [i] : []))
-  return top[pick(rng, top.length)]
+  return { pointed: top[pick(rng, top.length)], tie: top.length > 1 }
 }
 
 export function resolveLiar(pointed: number, liar: number): { caught: boolean; loser: number } {

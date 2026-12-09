@@ -8,7 +8,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { DIFFS, MAX_MS, PENALTY_MS, SIZE, makeBoard, makeRecord, recordText, whyText } from './logic'
+import { DIFFS, MAX_MS, PENALTY_MS, SIZE, makeBoards, makeRecord, recordText, whyText } from './logic'
 import type { SpotRecord } from './logic'
 import './spotdiff.css'
 
@@ -23,8 +23,10 @@ export function SpotdiffGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [board] = useState(() => makeBoard(rng))
+  // 사람마다 다른 판: 시작할 때 사람 수만큼 만들어 둔다
+  const [boards] = useState(() => makeBoards(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const board = boards[Math.min(idx, boards.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [shown, setShown] = useState(0)
   const [found, setFound] = useState<number[]>([])

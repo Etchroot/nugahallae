@@ -10,7 +10,7 @@ import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  FOOT, KICK_LOCK_MS, MAX_KICKS, canKick, groundMs, heightAt, makeRecord, recordText, whyText,
+  FOOT, KICK_LOCK_MS, MAX_KICKS, canKick, flightMs, groundMs, heightAt, makeRecord, recordText, whyText,
 } from './logic'
 import type { JegiRecord } from './logic'
 import './jegi.css'
@@ -101,6 +101,8 @@ export function JegiGame({
     const t = now()
     const ms = t - tKick.current
     if (ms < KICK_LOCK_MS) return
+    // 시작 버튼과 차기 버튼이 같은 자리라, 첫 제기가 오르는 동안의 누름(더블탭)은 무시한다
+    if (kicksRef.current === 0 && ms < flightMs(0) / 2) return
     if (ms >= groundMs(kicksRef.current)) {
       end('ground', 0)
       return

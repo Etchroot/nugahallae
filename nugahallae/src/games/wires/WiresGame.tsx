@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
-import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { useLoseFinish } from '../shared/useLoseFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { TURN_MS, cancelTurn, cutWire, expire, initWires, startTurn, wireSpecs } from './logic'
 import type { WireSpec, WiresState } from './logic'
+import '../shared/record.css'
 import './wires.css'
 
 const TICK_MS = 100
@@ -50,15 +51,13 @@ export function WiresGame({
   const [state, setState] = useState<WiresState>(() => initWires(order.length, rng))
   const [elapsed, setElapsed] = useState(0)
   const [retry, setRetry] = useState(false)
-  const [overlay, setOverlay] = useState<string | null>(null)
   const specs = useMemo(() => wireSpecs(state.count), [state.count])
   const stateRef = useRef(state)
   const t0 = useRef(0)
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const beat = useRef(0)
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
+  // 알림·진동·결과 화면 이유까지 공용 마무리 흐름에 맡긴다
+  const { overlay, lose } = useLoseFinish(onFinish)
   const { guard, prime } = useScreenGuard(now)
 
   const commit = (s: WiresState) => {
@@ -73,15 +72,10 @@ export function WiresGame({
   const finish = (s: WiresState) => {
     stopTick()
     commit(s)
-    void haptic('error')
-    if (s.reason === 'timeout') playSfx('buzz')
-    playSfx('boom')
     const loser = s.loserIdx === null ? null : order[s.loserIdx]
     if (!loser) return
-    setOverlay(
-      s.reason === 'timeout' ? `${pieceLabel(loser)} 시간 초과` : `${pieceLabel(loser)} 펑`,
-    )
-    timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
+    if (s.reason === 'timeout') playSfx('buzz')
+    lose(loser, s.reason === 'timeout' ? '시간 초과' : '틀린 전선을 자름', 'boom')
   }
 
   const tick = () => {
@@ -102,7 +96,6 @@ export function WiresGame({
   }
 
   useEffect(() => {
-    const list = timers.current
     const onVisibility = () => {
       if (document.visibilityState !== 'hidden') return
       const cur = stateRef.current
@@ -115,8 +108,6 @@ export function WiresGame({
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
-      list.forEach(clearTimeout)
-      list.length = 0
       stopTick()
     }
   }, [])
@@ -159,7 +150,7 @@ export function WiresGame({
   return (
     <div className="wr-root">
       <div className="wr-bar">{'틀린 전선은 하나\n자르면 벌칙'}</div>
-      <div className="wr-turn">{pieceLabel(who)} 차례</div>
+      <TurnLabel piece={who} />
       <div className="wr-time" aria-hidden="true">
         <div className="wr-time-fill" data-testid="wr-bar-fill" style={{ width: `${fill}%` }} />
       </div>

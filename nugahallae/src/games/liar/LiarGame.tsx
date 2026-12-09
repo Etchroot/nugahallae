@@ -6,7 +6,9 @@ import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import { useTapGuard } from '../../app/useTapGuard'
-import { RECORD_END_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { setResultReason } from '../shared/resultDetail'
+import '../shared/record.css'
 import { initLiar, resolveLiar, tally } from './logic'
 import type { LiarSetup } from './logic'
 import './liar.css'
@@ -18,7 +20,11 @@ type Phase = 'topic' | 'reveal' | 'discuss' | 'vote' | 'result'
 interface Result {
   caught: boolean
   loser: number
+  /** 최다 득표 동점이라 랜덤으로 지목됐는지 */
+  tie: boolean
 }
+
+const TIE_SUFFIX = ' (동점자 중 랜덤)'
 
 const fmt = (ms: number) => {
   const s = Math.ceil(ms / 1000)
@@ -45,19 +51,9 @@ export function LiarGame({
   const phaseRef = useRef<Phase>('topic')
   const holdRef = useRef<{ id: number } | null>(null)
   const votes = useRef<number[]>([])
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
+  const finished = useRef(false)
   const nowRef = useRef(now)
   nowRef.current = now
-
-  useEffect(() => {
-    const list = timers.current
-    return () => {
-      list.forEach(clearTimeout)
-      list.length = 0
-    }
-  }, [])
 
   const go = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -143,15 +139,21 @@ export function LiarGame({
       playSfx('tapSoft')
       return
     }
-    const pointed = tally(votes.current, order.length, rng)
-    const res = resolveLiar(pointed, setup.liar)
+    const t = tally(votes.current, order.length, rng)
+    const res = { ...resolveLiar(t.pointed, setup.liar), tie: t.tie }
     phaseRef.current = 'result'
     setPhase('result')
     setResult(res)
     void haptic('error')
     playSfx(res.caught ? 'success' : 'loseSting')
-    const loser = order[res.loser]
-    timers.current.push(setTimeout(() => onFinishRef.current(loser), RECORD_END_MS))
+    setResultReason((res.caught ? '라이어로 지목됨' : '잘못 지목됨') + (res.tie ? TIE_SUFFIX : ''))
+  }
+
+  // 라이어와 제시어는 다 같이 확인한 뒤 직접 넘긴다(자동으로 넘어가지 않는다)
+  const toResult = () => {
+    if (!result || finished.current) return
+    finished.current = true
+    onFinish(order[result.loser])
   }
 
   const isLiar = turn === setup.liar
@@ -172,7 +174,7 @@ export function LiarGame({
 
       {phase === 'reveal' && (
         <div className="lr-body">
-          <div className="lr-turn">{pieceLabel(order[turn])} 차례</div>
+          <TurnLabel piece={order[turn]} />
           <div className="lr-cardwrap">
             {holding && (
               <div className="lr-card" role="status">
@@ -235,8 +237,8 @@ export function LiarGame({
 
       {phase === 'vote' && (
         <div className="lr-body">
-          <div className="lr-turn">{pieceLabel(order[voteTurn])} 차례</div>
-          <p className="lr-hint">라이어 같은 사람 선택</p>
+          <TurnLabel piece={order[voteTurn]} suffix="몰래 투표" />
+          <p className="lr-hint">{'라이어 같은 사람 선택\n다른 사람은 화면 보지 않기'}</p>
           <div className="lr-grid">
             {order.map((p, i) =>
               i === voteTurn ? null : (
@@ -274,11 +276,24 @@ export function LiarGame({
       {phase === 'result' && result && (
         <div className="lr-body">
           <div className="lr-overlay" role="status">
-            {result.caught
-              ? `${pieceLabel(order[result.loser])} 라이어 벌칙`
-              : `${pieceLabel(order[result.loser])} 잘못 지목돼 벌칙`}
+            <TurnLabel
+              piece={order[result.loser]}
+              suffix={(result.caught ? '라이어 벌칙' : '잘못 지목돼 벌칙') + (result.tie ? TIE_SUFFIX : '')}
+            />
           </div>
-          <p className="lr-reveal">{`라이어는 ${pieceLabel(order[setup.liar])}, 제시어는 ${setup.word}`}</p>
+          <dl className="lr-reveal">
+            <div>
+              <dt>라이어</dt>
+              <dd data-testid="liar-who">{pieceLabel(order[setup.liar])}</dd>
+            </div>
+            <div>
+              <dt>제시어</dt>
+              <dd data-testid="liar-word">{setup.word}</dd>
+            </div>
+          </dl>
+          <button type="button" className="lr-btn" onClick={guard(toResult)}>
+            결과 보기
+          </button>
         </div>
       )}
     </div>

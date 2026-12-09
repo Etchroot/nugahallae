@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { MAX_STAGE, SLOT_NAMES, makeStages, recordText, slotsAfter, whyText } from './logic'
+import { MAX_STAGE, SLOT_NAMES, makeStageSets, recordText, scoreOf, slotsAfter, whyText } from './logic'
 import type { CupsRecord } from './logic'
 import './cups.css'
 
@@ -28,9 +28,12 @@ export function CupsGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모두에게 같은 문제: 시작할 때 한 번만 만든다
-  const [stages] = useState(() => makeStages(rng))
+  // 사람마다 새 문제(단계별 교환 횟수·속도는 같다): 앞사람의 정답 자리를 베낄 수 없다
+  const [stageSets] = useState(() => makeStageSets(order.length, rng))
   const [idx, setIdx] = useState(0)
+  const stages = stageSets[Math.min(idx, stageSets.length - 1)]
+  const stagesRef = useRef(stages)
+  stagesRef.current = stages
   const [phase, setPhase] = useState<Phase>('ready')
   const [stageIdx, setStageIdx] = useState(0)
   const [step, setStep] = useState(0)
@@ -42,6 +45,7 @@ export function CupsGame({
   const stepRef = useRef(0)
   const clearedRef = useRef(0)
   const okRef = useRef(false)
+  const pickMs = useRef(0)
   const t0 = useRef(0)
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
   const { guard, prime } = useScreenGuard(now)
@@ -49,7 +53,7 @@ export function CupsGame({
   const { ranked, overlay, finish } = useRecordFinish<CupsRecord>({
     onFinish,
     rng,
-    score: (r) => r.cleared,
+    score: scoreOf,
     worse: 'lower',
     why: whyText,
   })
@@ -78,13 +82,13 @@ export function CupsGame({
   const endTurn = () => {
     stopTick()
     prime()
-    setRecords((rs) => [...rs, { piece: order[idx], cleared: clearedRef.current }])
+    setRecords((rs) => [...rs, { piece: order[idx], cleared: clearedRef.current, pickMs: pickMs.current }])
     enter('done')
   }
 
   const tick = () => {
     const el = now() - t0.current
-    const stage = stages[stageRef.current]
+    const stage = stagesRef.current[stageRef.current]
     const p = phaseRef.current
     if (p === 'show') {
       if (el >= SHOW_MS) enter('mix')
@@ -110,6 +114,7 @@ export function CupsGame({
   const start = () => {
     if (phaseRef.current !== 'ready') return
     clearedRef.current = 0
+    pickMs.current = 0
     setCleared(0)
     showStage(0)
     interval.current = setInterval(tick, TICK_MS)
@@ -118,6 +123,7 @@ export function CupsGame({
   const pick = (cup: number) => {
     if (phaseRef.current !== 'pick') return
     const ok = cup === stages[stageRef.current].ball
+    pickMs.current = now() - t0.current
     okRef.current = ok
     if (ok) {
       clearedRef.current += 1
@@ -157,10 +163,10 @@ export function CupsGame({
   const slots = slotsAfter(stage.swaps, shownStep)
   const ballOpen = phase === 'show' || phase === 'reveal' || phase === 'done'
 
-  let note = '시작 시 공 든 컵 표시'
+  let note = '시작하면 공 든 컵을 잠깐 보여 줌'
   if (phase === 'show') note = `${stageIdx + 1}단계: 공 든 컵 확인`
   else if (phase === 'mix') note = `${stageIdx + 1}단계: 섞는 중`
-  else if (phase === 'pick') note = '공 든 컵 선택'
+  else if (phase === 'pick') note = '공 든 컵 선택 · 동점은 빠른 순'
   else if (phase === 'reveal') note = picked === stage.ball ? '정답' : '오답, 여기 있었음'
   else if (phase === 'done') note = cleared >= MAX_STAGE ? '끝까지 다 맞힘' : `맞힌 단계 ${cleared}`
 

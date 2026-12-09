@@ -1,17 +1,17 @@
 import { test, expect } from 'vitest'
 import {
-  LIMIT_MS, SENTENCES, isComplete, makeRecord, matchedLength, pickSentence, recordText, scoreOf, whyText,
+  LIMIT_MS, SENTENCES, SENTENCE_LEN, hasTypo, isComplete, makeRecord, matchedLength, pickSentences, recordText,
+  scoreOf, whyText,
 } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 const pieces = drawPieces(2, () => 0.5)
 
-test('문장은 20개, 모두 10~14자의 한글 문장이고 겹치지 않는다', () => {
+test('문장은 20개, 모두 글자 수가 같은(11자) 한글 문장이고 겹치지 않는다', () => {
   expect(SENTENCES).toHaveLength(20)
   expect(new Set(SENTENCES).size).toBe(20)
   for (const s of SENTENCES) {
-    expect(s.length, s).toBeGreaterThanOrEqual(10)
-    expect(s.length, s).toBeLessThanOrEqual(14)
+    expect(s.length, s).toBe(SENTENCE_LEN)
     // 한글 음절과 한 칸 띄어쓰기만(문장 부호·영문·숫자 없음)
     expect(s, s).toMatch(/^[가-힣]+( [가-힣]+)+$/)
   }
@@ -22,11 +22,30 @@ test('받침 있는 글자가 문장마다 들어 있다', () => {
   for (const s of SENTENCES) expect(Array.from(s).some(hasBatchim), s).toBe(true)
 })
 
-test('문장은 rng로 하나 고른다', () => {
-  expect(pickSentence(() => 0)).toBe(SENTENCES[0])
-  expect(pickSentence(() => 0.5)).toBe(SENTENCES[10])
-  expect(pickSentence(() => 0.999999)).toBe(SENTENCES[19])
-  expect(pickSentence(() => 1)).toBe(SENTENCES[19])
+test('사람 수만큼 서로 다른 문장을 고른다', () => {
+  for (const r of [0, 0.5, 0.999999, 1]) {
+    const list = pickSentences(() => r, 10)
+    expect(list).toHaveLength(10)
+    expect(new Set(list).size).toBe(10)
+    for (const s of list) expect(SENTENCES).toContain(s)
+  }
+  expect(pickSentences(() => 0.3, 5)).toEqual(pickSentences(() => 0.3, 5))
+})
+
+test('오타는 생긴 즉시 알린다(조합 중인 마지막 글자는 봐준다)', () => {
+  const t = '창문 좀 열어 줄래요'
+  expect(hasTypo(t, '')).toBe(false)
+  expect(hasTypo(t, '창문 좀')).toBe(false)
+  // 마지막 글자는 조합 중일 수 있다: '여' → '열'
+  expect(hasTypo(t, '창문 좀 여')).toBe(false)
+  expect(hasTypo(t, '창믄')).toBe(false)
+  // 틀린 글자 뒤로 한 글자라도 더 치면 바로 오타
+  expect(hasTypo(t, '창믄 ')).toBe(true)
+  expect(hasTypo(t, '창믄 좀 열어')).toBe(true)
+  // 끝까지 쳤으면 마지막 글자도 따진다
+  expect(hasTypo(t, '창문 좀 열어 줄래ㅇ')).toBe(true)
+  expect(hasTypo(t, t + ' ')).toBe(true)
+  expect(hasTypo(t, t)).toBe(false)
 })
 
 test('앞에서부터 같은 글자 수', () => {

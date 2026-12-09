@@ -19,8 +19,15 @@ import {
   traceLadder,
 } from './logic'
 import type { Ladder, LadderState } from './logic'
-import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { setResultReason } from '../shared/resultDetail'
+import '../shared/record.css'
 import './ladder.css'
+
+/** 벌칙 칸에 닿은 뒤 결과 화면까지: 내려온 길을 눈으로 따라가 볼 만큼 둔다 */
+export const LADDER_END_MS = 1500
+/** 이 인원부터는 위쪽 동물 버튼이 좁아 큰 출발 버튼을 함께 둔다 */
+const BIG_START_FROM = 8
 
 // SVG 좌표: 세로줄 간격 100, 한 단계 높이 100
 const U = 100
@@ -42,8 +49,6 @@ export function LadderGame({
 }: GameProps & { rng?: Rng }) {
   const [ladder] = useState<Ladder>(() => createLadder(order.length, rng))
   const [state, setState] = useState<LadderState>(initLadderState)
-  const [overlay, setOverlay] = useState<string | null>(null)
-
   const guard = useTapGuard()
   const stateRef = useRef(state)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -74,8 +79,8 @@ export function LadderGame({
       const loser = next.loser
       void haptic('error')
       playSfx('loseSting')
-      setOverlay(`${pieceLabel(loser)} 벌칙`)
-      timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
+      setResultReason('벌칙 칸 도착')
+      timers.current.push(setTimeout(() => onFinishRef.current(loser), LADDER_END_MS))
     } else {
       void haptic('tap')
       playSfx('success')
@@ -113,9 +118,13 @@ export function LadderGame({
   return (
     <div className="ld-root">
       <div className="ld-bar">{'벌칙 칸은 하나\n차례대로 내 동물 선택'}</div>
-      <div className="ld-turn">
-        {state.phase === 'done' ? `${pieceLabel(state.loser ?? tracer)} 벌칙 칸 도착` : `${pieceLabel(tracer)} 차례`}
-      </div>
+      {state.phase === 'done' ? (
+        <div role="status">
+          <TurnLabel piece={state.loser ?? tracer} suffix="벌칙 칸 도착" />
+        </div>
+      ) : (
+        <TurnLabel piece={tracer} />
+      )}
 
       <div className="ld-board" style={cssVar('--ld-cols', n)}>
         <div className="ld-row ld-pieces">
@@ -195,10 +204,15 @@ export function LadderGame({
         </div>
       </div>
 
-      {overlay && (
-        <div className="ld-overlay" role="status">
-          {overlay}
-        </div>
+      {n >= BIG_START_FROM && (
+        <button
+          type="button"
+          className="rg-btn ld-go"
+          disabled={state.phase !== 'idle'}
+          onClick={guard(start)}
+        >
+          출발
+        </button>
       )}
     </div>
   )

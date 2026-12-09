@@ -18,3 +18,26 @@
   gap: 8px;
 }
 .eyetest-dir svg { flex: none; }
+.eyetest-bar {
+  width: 100%;
+  max-width: 420px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--pl-surface-2);
+  overflow: hidden;
+}
+.eyetest-fill { height: 100%; background: var(--pl-primary); }
+.eyetest-fill.eyetest-low { background: var(--pl-danger); }
+/* 위는 가운데 위, 왼쪽·아래·오른쪽은 아랫줄(키보드 방향키 자리) */
+.eyetest-pad {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.eyetest-pad .eyetest-dir { padding: 8px 4px; }
+.eyetest-up { grid-column: 2; grid-row: 1; }
+.eyetest-left { grid-column: 1; grid-row: 2; }
+.eyetest-down { grid-column: 2; grid-row: 2; }
+.eyetest-right { grid-column: 3; grid-row: 2; }

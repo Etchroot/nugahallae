@@ -27,13 +27,6 @@
 }
 .rl-rule { font-size: 15px; font-weight: 700; }
 .rl-count { font-size: 15px; color: var(--pl-text-3); }
-.rl-turn {
-  margin-top: 20px;
-  padding: 0 16px;
-  font-size: 20px;
-  font-weight: 700;
-  text-align: center;
-}
 .rl-stage {
   position: relative;
   flex: 1;
@@ -69,7 +62,11 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: max-content;
   max-width: 88%;
+  white-space: pre-line;
+  word-break: keep-all;
   padding: 16px 24px;
   border-radius: 16px;
   background: var(--pl-surface);

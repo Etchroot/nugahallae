@@ -46,7 +46,7 @@ const findDrop = (top: Block, floors: number, ok: (b: Block | null) => boolean) 
 
 test('규칙 띠·차례·시작 버튼, 0층에서 시작', () => {
   mount()
-  expect(screen.getByText('블록 맞춰 쌓기. 가장 적게 쌓으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('블록 맞춰 쌓기 가장 적게 쌓으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
   expect(count()).toBe('0층')

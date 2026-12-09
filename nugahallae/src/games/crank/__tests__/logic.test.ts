@@ -1,12 +1,14 @@
 import { test, expect } from 'vitest'
 import {
   DEAD_ZONE_MIN_PX,
-  addTurn,
+  SPIN_ZERO,
   angleOf,
   deadZoneRadius,
   inDeadZone,
   normDelta,
   recordText,
+  spunDeg,
+  stepSpin,
   turnsOf,
   whyText,
 } from '../logic'
@@ -31,22 +33,34 @@ test('각도 차는 -180 이상 180 미만으로 정규화된다', () => {
   expect(normDelta(720)).toBe(0)
 })
 
-test('누적은 방향과 상관없이 절댓값으로 쌓인다', () => {
-  expect(addTurn(0, 0, 30)).toBe(30)
-  expect(addTurn(30, 30, 0)).toBe(60)
+test('한쪽으로 가장 멀리 돌린 만큼만 센다. 되돌아간 구간은 더해지지 않는다', () => {
+  const fwd = stepSpin(SPIN_ZERO, 0, 30)
+  expect(spunDeg(fwd)).toBe(30)
+  const back = stepSpin(fwd, 30, 0)
+  expect(spunDeg(back)).toBe(30)
+  // 좌우로 흔들면 흔든 폭에서 멈춘다
+  let s = SPIN_ZERO
+  for (let k = 0; k < 50; k++) {
+    s = stepSpin(s, -30, 30)
+    s = stepSpin(s, 30, -30)
+  }
+  expect(spunDeg(s)).toBe(60)
+  // 어느 방향이든 같은 만큼
+  expect(spunDeg(stepSpin(SPIN_ZERO, 0, -90))).toBe(90)
   // ±180도 경계를 넘어도 작은 각도로 센다
-  expect(addTurn(0, 170, -170)).toBeCloseTo(20, 10)
-  expect(addTurn(0, -170, 170)).toBeCloseTo(20, 10)
-  expect(addTurn(100, 45, 45)).toBe(100)
+  expect(spunDeg(stepSpin(SPIN_ZERO, 170, -170))).toBeCloseTo(20, 10)
+  expect(spunDeg(stepSpin(SPIN_ZERO, -170, 170))).toBeCloseTo(20, 10)
 })
 
 test('한 바퀴를 30도씩 돌면 360도가 쌓인다', () => {
   let total = 0
+  let spin = SPIN_ZERO
   let prev = angleOf(0, 0, 100, 0)
   for (let k = 1; k <= 12; k++) {
     const rad = (k * 30 * Math.PI) / 180
     const a = angleOf(0, 0, 100 * Math.cos(rad), 100 * Math.sin(rad))
-    total = addTurn(total, prev, a)
+    spin = stepSpin(spin, prev, a)
+    total = spunDeg(spin)
     prev = a
   }
   expect(total).toBeCloseTo(360, 8)
@@ -64,7 +78,7 @@ test('바퀴 수는 소수 1자리로 버린다', () => {
 
 test('중심 가까이는 무시 구역', () => {
   expect(deadZoneRadius(0)).toBe(DEAD_ZONE_MIN_PX)
-  expect(deadZoneRadius(140)).toBe(35)
+  expect(deadZoneRadius(140)).toBe(70)
   expect(inDeadZone(100, 100, 105, 100, 12)).toBe(true)
   expect(inDeadZone(100, 100, 100, 112, 12)).toBe(false)
 })

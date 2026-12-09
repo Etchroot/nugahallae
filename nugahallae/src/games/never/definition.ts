@@ -6,7 +6,7 @@ const definition: GameDefinition = {
   icon: '✋',
   title: '나는 해본 적 없다',
   summary: '손가락 5개 먼저 접으면 벌칙',
-  rule: '문장 속 일을 해 봤으면 자기 칸 누르기. 누를 때마다 손가락 하나 접기. 5개를 먼저 다 접으면 벌칙.',
+  rule: '해 본 일이면 자기 칸 눌러 손가락 접기. 잘못 누르면 다시 눌러 취소. 5개를 먼저 다 접으면 벌칙.',
   category: '말하기',
   Component: lazyGame(() => import('./NeverGame').then((m) => ({ default: m.NeverGame }))),
 }

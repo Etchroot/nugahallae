@@ -48,10 +48,17 @@ export interface SheepPos {
 export interface SheepRecord {
   piece: Piece
   guess: number
+  /** 그 사람이 본 양 떼의 정답 */
+  answer: number
   err: number
 }
 
 const below = (rng: Rng, n: number) => Math.min(n - 1, Math.floor(rng() * n))
+
+/** 사람마다 다른 양 떼. 앞사람 것을 보고 세어 둘 수 없게 한다(마릿수 범위·속도·되돌아가는 양 수는 같은 규칙) */
+export function makeSchedules(rng: Rng, people: number): Schedule[] {
+  return Array.from({ length: people }, () => makeSchedule(rng))
+}
 
 export function makeSchedule(rng: Rng): Schedule {
   const crossed = CROSS_MIN + below(rng, CROSS_MAX - CROSS_MIN + 1)
@@ -99,17 +106,13 @@ export function clampGuess(n: number): number {
 }
 
 export function makeRecord(piece: Piece, guess: number, crossed: number): SheepRecord {
-  return { piece, guess, err: Math.abs(guess - crossed) }
+  return { piece, guess, answer: crossed, err: Math.abs(guess - crossed) }
 }
 
 export function recordText(r: SheepRecord): string {
-  return `${r.guess}마리 (오차 ${r.err})`
+  return `${r.guess}마리 / 정답 ${r.answer}`
 }
 
 export function whyText(r: SheepRecord): string {
   return `${r.err}마리 차이`
-}
-
-export function answerText(crossed: number): string {
-  return `울타리를 넘은 양은 ${crossed}마리`
 }

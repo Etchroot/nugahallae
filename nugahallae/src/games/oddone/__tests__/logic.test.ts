@@ -44,6 +44,6 @@ test('색은 색상·채도가 같고 밝기만 다르다', () => {
 
 test('기록과 문구', () => {
   expect(recordText(makeRecord(piece, 8004, 0))).toBe('8.00초')
-  expect(recordText(makeRecord(piece, 11000, 3))).toBe('11.00초 (틀림 3)')
+  expect(recordText(makeRecord(piece, 11000, 3))).toBe('11.00초 (+3초)')
   expect(whyText(makeRecord(piece, 11000, 3))).toBe('11.00초, 가장 오래 걸림')
 })

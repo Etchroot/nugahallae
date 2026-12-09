@@ -6,10 +6,10 @@ import {
   MIN_COUNT,
   ROUNDS,
   SHOW_MS,
-  answerText,
   clampGuess,
   makeRecord,
   makeRound,
+  BANDS,
   makeRounds,
   recordText,
   whyText,
@@ -55,6 +55,17 @@ test('개수는 12~40개, 점은 무대 안에 있고 서로 겹치지 않는다
   expect(makeRound(() => 0.9999).count).toBe(40)
 })
 
+test('한 사람 몫은 적은·중간·많은 문제 하나씩, 사람마다 새 문제', () => {
+  const inBand = (n: number) => BANDS.findIndex(([min, max]) => n >= min && n <= max)
+  const seen = new Set<string>()
+  for (let seed = 1; seed <= 60; seed++) {
+    const rounds = makeRounds(seeded(seed))
+    expect(rounds.map((r) => inBand(r.count)).sort()).toEqual([0, 1, 2])
+    seen.add(rounds.map((r) => r.count).join(','))
+  }
+  expect(seen.size).toBeGreaterThan(30)
+})
+
 test('답은 0~99 사이로 묶인다', () => {
   expect(clampGuess(-3)).toBe(0)
   expect(clampGuess(104)).toBe(99)
@@ -69,7 +80,7 @@ test('오차 합과 문구', () => {
   ]
   const r = makeRecord(pieces[0], [18, 35, 12], rounds)
   expect(r.total).toBe(6)
-  expect(recordText(r)).toBe('18 · 35 · 12 (오차 합 6)')
+  expect(r.errors).toEqual([2, 4, 0])
+  expect(recordText(r)).toBe('오차 합 6 (2 · 4 · 0)')
   expect(whyText(r)).toBe('오차 합 6개로 가장 큼')
-  expect(answerText(rounds)).toBe('정답은 20 · 31 · 12개')
 })

@@ -38,7 +38,9 @@ export function TunnelGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [speeds] = useState(() => makeSpeeds(rng))
+  // 차 빠르기는 사람마다 새로 뽑는다(앞사람 차를 보고 박자를 익힐 수 없게). 속도 구간은 같아 난이도는 같다
+  const [speeds, setSpeeds] = useState(() => makeSpeeds(rng))
+  const speedsRef = useRef(speeds)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [round, setRound] = useState(0)
@@ -88,7 +90,7 @@ export function TunnelGame({
   /** 누른 시각(출발 뒤 ms)으로 이번 차를 확정한다 */
   const settle = (pressMs: number) => {
     stopTick()
-    const next = [...diffsRef.current, signedDiff(speeds[roundRef.current], pressMs)]
+    const next = [...diffsRef.current, signedDiff(speedsRef.current[roundRef.current], pressMs)]
     diffsRef.current = next
     setDiffs(next)
     setT(pressMs)
@@ -107,8 +109,9 @@ export function TunnelGame({
     interval.current = setInterval(() => {
       if (phaseRef.current !== 'run') return
       const elapsed = now() - t0.current
-      if (isOverdue(speeds[roundRef.current], elapsed)) {
-        settle(exitMs(speeds[roundRef.current]) + AUTO_MS)
+      const speed = speedsRef.current[roundRef.current]
+      if (isOverdue(speed, elapsed)) {
+        settle(exitMs(speed) + AUTO_MS)
         return
       }
       setT(elapsed)
@@ -143,6 +146,8 @@ export function TunnelGame({
     idxRef.current = idx + 1
     roundRef.current = 0
     diffsRef.current = []
+    speedsRef.current = makeSpeeds(rng)
+    setSpeeds(speedsRef.current)
     setIdx(idx + 1)
     setRound(0)
     setDiffs([])

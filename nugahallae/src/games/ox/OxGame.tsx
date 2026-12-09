@@ -8,11 +8,11 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { MAX_MS, makeQuestions, makeRecord, recordText, scoreOf, whyText } from './logic'
+import { MAX_MS, makeQuestionSets, makeRecord, recordText, scoreOf, whyText } from './logic'
 import type { OxRecord } from './logic'
 import './ox.css'
 
-const RULE = '맞으면 O, 틀리면 X. 적게 맞히면 벌칙'
+const RULE = '맞으면 O, 틀리면 X. 적게 맞히거나 느리면 벌칙'
 const TICK_MS = 100
 /** 같은 자리의 버튼을 연달아 눌러 다음 문제까지 답해 버리는 것을 막는다 */
 export const ANSWER_LOCK_MS = 150
@@ -25,8 +25,9 @@ export function OxGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [questions] = useState(() => makeQuestions(rng))
+  const [sets] = useState(() => makeQuestionSets(order.length, rng))
   const [idx, setIdx] = useState(0)
+  const questions = sets[Math.min(idx, order.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [shown, setShown] = useState(0)
@@ -42,7 +43,7 @@ export function OxGame({
     rng,
     score: scoreOf,
     worse: 'higher',
-    why: whyText,
+    why: (r) => whyText(r, records),
   })
 
   const stopTick = () => {
@@ -135,7 +136,7 @@ export function OxGame({
         <>
           <p className="rg-note" data-testid="progress">
             {q + 1} / {questions.length} · {(shown / 1000).toFixed(1)}초
-            {feed === null ? '' : feed ? ' · 정답' : ' · 오답'}
+            {feed === null ? '' : feed ? ' · 앞 문제 정답' : ' · 앞 문제 오답'}
           </p>
           <div className="rg-card ox-card" data-testid="question">
             {questions[q].text}

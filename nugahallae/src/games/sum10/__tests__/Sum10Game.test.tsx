@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { Sum10Game } from '../Sum10Game'
-import { MAX_MS, makeBoard } from '../logic'
+import { MAX_MS, makeBoards } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -16,10 +16,12 @@ function seeded(seed: number) {
 }
 
 const order = drawPieces(2, () => 0.5)
-const board = makeBoard(seeded(6))
+// 사람마다 자리가 다른 판: 게임과 같은 순서로 만들어 둔다
+const boards = makeBoards(seeded(6), order.length)
+const board = boards[0]
 /** 짝 8쌍(칸 번호) */
-const pairs = (() => {
-  const left = board.map((v, i) => ({ v, i }))
+const pairsOf = (cells: number[]) => {
+  const left = cells.map((v, i) => ({ v, i }))
   const out: [number, number][] = []
   while (left.length > 0) {
     const a = left.shift()!
@@ -27,13 +29,14 @@ const pairs = (() => {
     out.push([a.i, left.splice(k, 1)[0].i])
   }
   return out
-})()
+}
+const pairs = pairsOf(board)
 /** 합이 10이 아닌 두 칸 */
-const badPair = (() => {
-  for (let i = 0; i < board.length; i++)
-    for (let j = i + 1; j < board.length; j++) if (board[i] + board[j] !== 10) return [i, j]
+const badPairOf = (cells: number[]) => {
+  for (let i = 0; i < cells.length; i++)
+    for (let j = i + 1; j < cells.length; j++) if (cells[i] + cells[j] !== 10) return [i, j]
   throw new Error('no bad pair')
-})()
+}
 let clock = 0
 const now = () => clock
 
@@ -57,8 +60,8 @@ const next = () => {
 }
 const cell = (i: number) => screen.getByTestId(`sum10-cell-${i}`)
 const tap = (i: number) => fireEvent.pointerDown(cell(i))
-const clearAll = (stepMs: number) => {
-  for (const [a, b] of pairs) {
+const clearAll = (stepMs: number, who = 0) => {
+  for (const [a, b] of pairsOf(boards[who])) {
     clock += stepMs
     tap(a)
     tap(b)
@@ -67,7 +70,7 @@ const clearAll = (stepMs: number) => {
 
 test('시작 전에는 숫자가 가려져 있고, 시작하면 16칸이 보인다', () => {
   mount()
-  expect(screen.getByText('합이 10인 짝 지우기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('합이 10인 짝 지우기 가장 느리면 벌칙')).toBeTruthy()
   expect(cell(0).textContent).toBe('')
   start()
   board.forEach((v, i) => expect(cell(i).textContent).toBe(String(v)))
@@ -102,10 +105,15 @@ test('모두 지우면 기록이 나오고, 오래 걸린 사람이 onFinish로 
   next()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
   start()
-  // 둘째 사람: 한 번 틀리고(1초 추가) 같은 속도로 지운다 → 5초
+  // 둘째 사람의 판: 숫자 묶음은 같고 자리만 다르다
+  expect(boards[1]).not.toEqual(board)
+  expect([...boards[1]].sort()).toEqual([...board].sort())
+  boards[1].forEach((v, i) => expect(cell(i).textContent).toBe(String(v)))
+  // 한 번 틀리고(1초 추가) 같은 속도로 지운다 → 5초
+  const badPair = badPairOf(boards[1])
   tap(badPair[0])
   tap(badPair[1])
-  clearAll(500)
+  clearAll(500, 1)
   expect(screen.getByTestId('sum10-time').textContent).toBe('5.00초')
   next()
   const items = screen.getAllByRole('listitem')

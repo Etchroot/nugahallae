@@ -10,10 +10,9 @@ import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
   START_GUESS,
-  answerText,
   clampGuess,
   makeRecord,
-  makeSchedule,
+  makeSchedules,
   recordText,
   sheepPos,
   whyText,
@@ -34,8 +33,10 @@ export function SheepGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [schedule] = useState(() => makeSchedule(rng))
+  // 사람마다 다른 양 떼: 시작할 때 사람 수만큼 만들어 둔다
+  const [schedules] = useState(() => makeSchedules(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const schedule = schedules[Math.min(idx, schedules.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [t, setT] = useState(0)
   const [guess, setGuess] = useState(START_GUESS)
@@ -121,7 +122,6 @@ export function SheepGame({
     return (
       <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        <div className="rg-note sheep-answer">{answerText(schedule.crossed)}</div>
       </GameFrame>
     )
   }

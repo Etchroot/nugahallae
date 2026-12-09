@@ -1,6 +1,6 @@
 export const NUMBERS = [1, 2, 3, 4, 5] as const
-/** 공개 표를 먼저 보여 주는 시간(이후 알림 카드 + END_EFFECT_MS) */
-export const REVEAL_MS = 1000
+/** 공개 표를 먼저 보여 주는 시간(이후 알림 카드 + END_EFFECT_MS). 누가 무엇을 골랐는지 읽을 만큼 2초 */
+export const REVEAL_MS = 2000
 /** 모두 겹쳤을 때 공개 표를 보여 준 뒤 다시 시작하기까지 */
 export const RETRY_MS = 1800
 

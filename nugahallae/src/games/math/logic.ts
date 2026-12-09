@@ -28,30 +28,48 @@ export interface MathRecord {
 
 const int = (lo: number, hi: number, rng: Rng) => lo + Math.min(hi - lo, Math.floor(rng() * (hi - lo + 1)))
 
+// 사람마다 문제가 달라서 수 범위를 좁혀 쉬운 문제·어려운 문제의 차이를 줄인다
+// (2 × 2, 15 − 12 같은 문제가 한 사람에게만 나오지 않게).
 export function makeProblem(kind: Kind, rng: Rng): Problem {
   if (kind === 'mul') {
-    const a = int(2, 9, rng)
-    const b = int(2, 9, rng)
+    const a = int(3, 9, rng)
+    const b = int(3, 9, rng)
     return { kind, a, b, text: `${a} × ${b}`, answer: a * b }
   }
-  const x = int(10, 99, rng)
-  const y = int(10, 99, rng)
-  if (kind === 'add') return { kind, a: x, b: y, text: `${x} + ${y}`, answer: x + y }
-  // 뺄셈은 답이 0 이상이 되게 큰 수를 앞에 둔다
-  const a = Math.max(x, y)
-  const b = Math.min(x, y)
+  if (kind === 'add') {
+    const a = int(20, 89, rng)
+    const b = int(20, 89, rng)
+    return { kind, a, b, text: `${a} + ${b}`, answer: a + b }
+  }
+  // 뺄셈은 큰 수가 앞이고 답이 두 자리가 되게 한다
+  const a = int(30, 99, rng)
+  const b = int(10, a - 10, rng)
   return { kind, a, b, text: `${a} − ${b}`, answer: a - b }
 }
 
-/** 다섯 문제: 세 종류가 적어도 한 번씩 나오고 순서는 섞는다 */
-export function makeProblems(rng: Rng): Problem[] {
+/** 문제 종류 다섯 개: 세 종류가 적어도 한 번씩 나오고 순서는 섞는다 */
+export function makeKinds(rng: Rng): Kind[] {
   const kinds: Kind[] = [...KINDS]
   while (kinds.length < COUNT) kinds.push(KINDS[int(0, KINDS.length - 1, rng)])
   for (let i = kinds.length - 1; i > 0; i--) {
     const j = int(0, i, rng)
     ;[kinds[i], kinds[j]] = [kinds[j], kinds[i]]
   }
-  return kinds.map((k) => makeProblem(k, rng))
+  return kinds
+}
+
+/** 다섯 문제 한 벌 */
+export function makeProblems(rng: Rng): Problem[] {
+  return makeKinds(rng).map((k) => makeProblem(k, rng))
+}
+
+/**
+ * 사람 수만큼의 문제 묶음. 앞사람 답을 베낄 수 없게 수는 사람마다 다르고,
+ * 종류와 순서(덧셈·뺄셈·곱셈 구성)는 모두 같아 공정하다.
+ */
+export function makeProblemSets(rng: Rng, players: number): Problem[][] {
+  const kinds = makeKinds(rng)
+  return Array.from({ length: players }, () => kinds.map((k) => makeProblem(k, rng)))
 }
 
 /** 숫자판 입력: 숫자 하나를 붙인다(앞자리 0은 바꿔 쓰고, 자릿수 제한) */

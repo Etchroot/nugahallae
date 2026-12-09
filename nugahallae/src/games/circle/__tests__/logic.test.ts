@@ -54,19 +54,32 @@ test('너무 작으면 다시', () => {
   expect(analyze(arc(160, 150, 41, 41, 0, 360)).ok).toBe(true)
 })
 
-test('덜 돌았으면 다시', () => {
-  expect(analyze(arc(160, 150, 80, 80, 0, 180))).toEqual({ ok: false, reason: 'short' })
-  expect(analyze(arc(160, 150, 80, 80, 0, 250))).toEqual({ ok: false, reason: 'short' })
+test('거의 돌지 않았으면 다시', () => {
+  expect(analyze(arc(160, 150, 200, 200, 0, 90))).toEqual({ ok: false, reason: 'short' })
+  expect(analyze(arc(160, 150, 200, 200, 0, 120))).toEqual({ ok: false, reason: 'short' })
   // 직선
   const line = Array.from({ length: 30 }, (_, i) => ({ x: 20 + i * 10, y: 100 }))
   expect(analyze(line)).toEqual({ ok: false, reason: 'short' })
 })
 
-test('시작점과 끝점이 반지름의 60% 이상 떨어지면 다시', () => {
-  // 320도: 300도는 넘었지만 틈이 넓다
-  expect(analyze(arc(160, 150, 80, 80, 0, 320))).toEqual({ ok: false, reason: 'open' })
+test('반 바퀴 넘게 그리고 끝을 잇지 않으면 다시 그리지 않고 감점으로 확정', () => {
+  const full = analyze(arc(160, 150, 80, 80, 0, 360))
+  // 320도: 틈이 넓다
+  const open = analyze(arc(160, 150, 80, 80, 0, 320))
+  expect(open.ok && open.partial).toBe(true)
+  expect(open.ok && full.ok && open.score < full.score - 20).toBe(true)
+  // 덜 그릴수록 더 낮다. 반원은 0점
+  const most = analyze(arc(160, 150, 80, 80, 0, 250))
+  expect(most.ok && open.ok && most.score < open.score).toBe(true)
+  const half = analyze(arc(160, 150, 80, 80, 0, 180))
+  expect(half.ok && half.partial).toBe(true)
+  expect(half.ok && half.score).toBe(0)
+})
+
+test('시작점과 끝점이 가까우면 감점 없이 통과', () => {
   // 345도: 틈이 좁아 통과
-  expect(analyze(arc(160, 150, 80, 80, 0, 345)).ok).toBe(true)
+  const closed = analyze(arc(160, 150, 80, 80, 0, 345))
+  expect(closed.ok && !closed.partial).toBe(true)
   // 한 바퀴를 조금 넘겨도 통과
   expect(analyze(arc(160, 150, 80, 80, 0, 375)).ok).toBe(true)
 })

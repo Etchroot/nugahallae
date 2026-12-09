@@ -2,10 +2,10 @@ import type { Piece } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 
 /** 길은 0(왼쪽 끝)~1(오른쪽 끝). 위치는 차의 앞머리 기준 */
-export const ENTRY = 0.34
-export const EXIT = 0.76
-/** 차가 출발하는 자리(앞머리) */
-export const START_X = 0.04
+export const ENTRY = 0.44
+export const EXIT = 0.86
+/** 차가 출발하는 자리(앞머리). 차 폭(길의 약 0.13)만큼 안쪽이라 출발 전에도 차가 다 보인다. 터널도 같이 0.1 옮겨 거리·난이도는 그대로 */
+export const START_X = 0.14
 export const ROUNDS = 3
 /** 터널을 다 지나고도 이만큼 안 누르면 그 차이로 자동 확정 */
 export const AUTO_MS = 2000
@@ -72,5 +72,5 @@ export function recordText(r: TunnelRecord): string {
 }
 
 export function whyText(r: TunnelRecord): string {
-  return `차이 합 ${r.total.toFixed(2)}초로 가장 큼`
+  return `차이 합 ${r.total.toFixed(2)}초`
 }

@@ -106,13 +106,49 @@ function randomBoard(rng: Rng): Board {
   return { walls, start, exit }
 }
 
-/** 모두가 함께 쓸 판 하나: 3~6수에 풀리는 것만 채택한다 */
-export function makeBoard(rng: Rng): Board {
-  for (let i = 0; i < 200; i++) {
+/**
+ * 판 하나: 3~6수에 풀리는 것만 채택한다.
+ * moves를 주면 최소 수가 정확히 그 수인 판만 채택하고, 끝내 못 찾으면 null.
+ */
+export function makeBoard(rng: Rng): Board
+export function makeBoard(rng: Rng, moves: number): Board | null
+export function makeBoard(rng: Rng, moves?: number): Board | null {
+  // 최소 수를 맞춰야 할 때는 맞는 판이 드물어 더 많이 뽑아 본다(판 하나 검사는 36칸 탐색이라 가볍다)
+  const tries = moves === undefined ? 200 : 1500
+  for (let i = 0; i < tries; i++) {
     const b = randomBoard(rng)
-    if (isFair(b)) return b
+    if (!isFair(b)) continue
+    if (moves === undefined || solve(b)!.length === moves) return b
   }
-  return BUILTIN
+  return moves === undefined ? BUILTIN : null
+}
+
+const flipCell = (i: number, k: number) => {
+  const r = Math.floor(i / SIZE)
+  const c = i % SIZE
+  const m = SIZE - 1
+  // k의 비트: 1 좌우 뒤집기, 2 상하 뒤집기, 4 대각선 뒤집기
+  const [r1, c1] = k & 4 ? [c, r] : [r, c]
+  return (k & 2 ? m - r1 : r1) * SIZE + (k & 1 ? m - c1 : c1)
+}
+
+/** 판을 뒤집거나 돌린 판(k=1~7). 풀이 수는 그대로다 */
+export function flipBoard(b: Board, k: number): Board {
+  return { walls: b.walls.map((w) => flipCell(w, k)), start: flipCell(b.start, k), exit: flipCell(b.exit, k) }
+}
+
+/**
+ * 사람마다 다른 판. 앞사람의 길을 따라 할 수 없게 하되,
+ * 최소 수는 첫 판과 같게 맞춰 난이도를 같게 한다. 같은 수의 판을 못 찾으면 첫 판을 뒤집어 쓴다.
+ */
+export function makeBoards(rng: Rng, people: number): Board[] {
+  const first = makeBoard(rng)
+  const moves = solve(first)!.length
+  const out = [first]
+  for (let i = 1; i < people; i++) {
+    out.push(makeBoard(rng, moves) ?? flipBoard(first, ((i - 1) % 7) + 1))
+  }
+  return out
 }
 
 const sec = (ms: number) => (ms / 1000).toFixed(2)

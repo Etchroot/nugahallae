@@ -39,7 +39,8 @@ export function AngleGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [targets] = useState(() => makeTargets(rng))
+  // 사람마다 새 문제(두 개씩). 앞사람 정답 선을 봐도 베낄 수 없다
+  const [targetsByPlayer] = useState(() => order.map(() => makeTargets(rng)))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [round, setRound] = useState(0)
@@ -95,7 +96,7 @@ export function AngleGame({
   const confirm = () => {
     if (phaseRef.current !== 'aim') return
     dragId.current = null
-    const nextErrs = [...errs, errorOf(angle, targets[round])]
+    const nextErrs = [...errs, errorOf(angle, targetsByPlayer[idx][round])]
     setErrs(nextErrs)
     if (nextErrs.length >= ROUNDS) setRecords((rs) => [...rs, makeRecord(order[idx], nextErrs)])
     playSfx('stopClick')
@@ -133,7 +134,7 @@ export function AngleGame({
   const piece = order[Math.min(idx, order.length - 1)]
   const isLast = idx + 1 >= order.length
   const lastRound = round + 1 >= ROUNDS
-  const target = targets[round]
+  const target = targetsByPlayer[Math.min(idx, order.length - 1)][round]
   const tip = tipOf(angle)
   const answer = tipOf(target)
 

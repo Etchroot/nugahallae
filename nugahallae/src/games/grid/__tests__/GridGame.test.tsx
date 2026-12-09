@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { GridGame } from '../GridGame'
-import { LIMIT_MS, REVEAL_MS, ROUNDS, SHOW_MS, makePatterns } from '../logic'
+import { LIMIT_MS, REVEAL_MS, ROUNDS, SHOW_MS, makePatternSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -12,13 +12,15 @@ const seeded = (s: number) => () => {
   return s / 4294967296
 }
 const order = drawPieces(3, () => 0.5)
-const patterns = makePatterns(seeded(41))
+const sets = makePatternSets(seeded(41), 3)
+let who = 0
 let clock = 0
 const now = () => clock
 
 beforeEach(() => {
   vi.useFakeTimers()
   clock = 0
+  who = 0
 })
 afterEach(() => vi.useRealTimers())
 
@@ -36,8 +38,8 @@ const click = (name: string | RegExp) => {
   clock += 500
   fireEvent.click(screen.getByRole('button', { name }))
 }
-const filled = (q: number) => patterns[q].flatMap((on, i) => (on ? [i] : []))
-const blank = (q: number) => patterns[q].flatMap((on, i) => (on ? [] : [i]))
+const filled = (q: number) => sets[who][q].flatMap((on, i) => (on ? [i] : []))
+const blank = (q: number) => sets[who][q].flatMap((on, i) => (on ? [] : [i]))
 /** 문제마다 skip개를 빠뜨리고 extra개를 잘못 칠한다 */
 const play = (skip: number, extra: number) => {
   click('시작')
@@ -52,7 +54,7 @@ const play = (skip: number, extra: number) => {
 
 test('규칙 띠·차례·시작 버튼, 칸 16개', () => {
   mount()
-  expect(screen.getByText('칠해진 칸 외우기. 많이 틀리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('칠해진 칸 외우기 많이 틀리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getAllByLabelText(/^칸 \d+$/)).toHaveLength(16)
 })
@@ -95,19 +97,41 @@ test('10초 안에 정하지 않으면 칠한 대로 정해진다', () => {
   expect(screen.getByTestId('grid-status').textContent).toBe('1 / 3 · 모두 맞힘')
 })
 
+test('칠하는 동안 남은 시간을 보여 준다', () => {
+  mount()
+  click('시작')
+  advance(SHOW_MS)
+  expect(screen.getByTestId('grid-status').textContent).toBe('1 / 3 · 칠하기 · 10초')
+  advance(3000)
+  expect(screen.getByTestId('grid-status').textContent).toBe('1 / 3 · 칠하기 · 7초')
+})
+
+test('사람마다 무늬가 다르고 칠해진 칸 수는 같다', () => {
+  mount()
+  expect(sets[0][0]).not.toEqual(sets[1][0])
+  play(0, 0)
+  click(/다음 사람/)
+  who = 1
+  click('시작')
+  filled(0).forEach((i) => expect(cell(i).className).toContain('grid-on'))
+  blank(0).forEach((i) => expect(cell(i).className).not.toContain('grid-on'))
+})
+
 test('끝까지: 틀린 칸 합이 가장 큰 사람이 onFinish로 한 번', () => {
   const { onFinish } = mount()
   play(0, 0) // 0
   expect(screen.getByTestId('grid-status').textContent).toBe('틀린 칸 0개')
   click(/다음 사람/)
+  who = 1
   play(1, 1) // 6
   click(/다음 사람/)
+  who = 2
   play(1, 0) // 3
   click('결과 보기')
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].textContent).toContain('틀린 칸 6개')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 틀린 칸 6개로 가장 많음`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n틀린 칸 6개로 가장 많음`)
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)

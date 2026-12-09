@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTapGuard } from '../../app/useTapGuard'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
@@ -21,7 +20,9 @@ import {
   passTurn,
 } from './logic'
 import type { PourState } from './logic'
-import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { useLoseFinish } from '../shared/useLoseFinish'
+import '../shared/record.css'
 import './pour.css'
 
 const PASS_LOCK_MS = 400
@@ -47,18 +48,15 @@ export function PourGame({
 }: GameProps & { rng?: Rng }) {
   const [state, setState] = useState<PourState>(() => initPour(rng))
   const [pouring, setPouring] = useState(false)
-  const [overlay, setOverlay] = useState<string | null>(null)
+  const { overlay, lose } = useLoseFinish(onFinish)
 
   const guard = useTapGuard()
   const stateRef = useRef(state)
   const rafRef = useRef<number | null>(null)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const pressRef = useRef<Press | null>(null)
   const lockUntil = useRef(Number.NEGATIVE_INFINITY)
   const stopListen = useRef<(() => void) | null>(null)
   const water = useRef<{ loop: LoopHandle; trembling: boolean } | null>(null)
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
 
   const commit = (s: PourState) => {
     stateRef.current = s
@@ -76,13 +74,7 @@ export function PourGame({
   }
 
   useEffect(() => {
-    const list = timers.current
-    return () => {
-      list.forEach(clearTimeout)
-      list.length = 0
-      endPress()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => endPress()
   }, [])
 
   const apply = (amount: number) => {
@@ -93,13 +85,9 @@ export function PourGame({
     if (next.phase === 'spilled') {
       endPress()
       setPouring(false)
-      void haptic('error')
       playSfx('pour.splash')
-      const loser = next.loser
-      if (loser) {
-        setOverlay(`${pieceLabel(loser)} 넘쳐서 벌칙`)
-        timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
-      }
+      // 진동·알림·결과 화면 이유는 공용 마무리가 맡는다(효과음은 위의 넘침 소리)
+      if (next.loser) lose(next.loser, '물을 넘치게 함', null)
       return
     }
     const press = pressRef.current
@@ -201,7 +189,7 @@ export function PourGame({
   return (
     <div className="pr-root">
       <div className="pr-bar">{'꾹 누르면 붓기, 떼면 멈춤\n넘치게 하면 벌칙'}</div>
-      <div className="pr-turn">{pieceLabel(pourer)} 차례</div>
+      <TurnLabel piece={pourer} />
 
       <div className="pr-stage">
         <button

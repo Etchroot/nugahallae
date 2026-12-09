@@ -6,6 +6,7 @@ import {
   cutPolygon,
   cutResult,
   makePolygon,
+  makePolygons,
   pctText,
   recordText,
   strokeHits,
@@ -66,6 +67,15 @@ test('만든 도형은 꼭짓점 5~7개의 볼록 다각형이고 판 안에 들
   }
   expect([...counts].sort()).toEqual([5, 6, 7])
   expect(makePolygon(() => 0.5)).toEqual(makePolygon(() => 0.5))
+})
+
+test('사람마다 다른 도형, 꼭짓점 수는 모두 같다', () => {
+  for (let s = 1; s <= 20; s++) {
+    const shapes = makePolygons(seeded(s), 4)
+    expect(shapes).toHaveLength(4)
+    for (const poly of shapes) expect(poly).toHaveLength(shapes[0].length)
+    expect(shapes[0]).not.toEqual(shapes[1])
+  }
 })
 
 test('직선으로 자르면 두 조각의 넓이 합이 원래 넓이', () => {

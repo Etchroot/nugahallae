@@ -1,6 +1,8 @@
 import type { Rng } from '../../domain/rng'
 
-export const GOAL = 20
+// 20칸은 연타만으로 술래가 한 번 돌아보기 전에 끝났다(2.3초에 18칸).
+// 40칸이면 초당 8번 눌러도 5초라 돌아보기를 두세 번은 넘겨야 한다.
+export const GOAL = 40
 export const BACK = 3
 export const LIMIT_MS = 60000
 /** 돌아보기 직전 예고 시간(뒤돌아 있는 시간의 마지막 구간) */

@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { HITS, LIMIT_MS, makeRecord, makeSteps, recordText, scoreOf, stepIndexAt, whyText } from './logic'
+import { HITS, LIMIT_MS, makeRecord, makeStays, makeSteps, recordText, scoreOf, stepIndexAt, whyText } from './logic'
 import type { RunawayRecord } from './logic'
 import './runaway.css'
 
@@ -24,9 +24,13 @@ export function RunawayGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모든 사람이 같은 자리 순서 — 판마다 한 번만 만든다
-  const [steps] = useState(() => makeSteps(rng))
+  // 머무는 시간은 모두 같고, 자리는 사람마다 새로 뽑는다(앞사람 판을 보고 미리 댈 수 없게)
+  const [sets] = useState(() => {
+    const stays = makeStays(rng)
+    return order.map(() => makeSteps(rng, stays))
+  })
   const [idx, setIdx] = useState(0)
+  const steps = sets[Math.min(idx, sets.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [step, setStep] = useState(0)
   const [hits, setHits] = useState(0)
@@ -152,7 +156,7 @@ export function RunawayGame({
       }
     >
       {phase === 'play' ? (
-        <div className="runaway-dots" role="img" aria-label={`${hits}번 눌렀어요`} data-testid="runaway-hits" data-hits={hits}>
+        <div className="runaway-dots" role="img" aria-label={`${hits}번 누름`} data-testid="runaway-hits" data-hits={hits}>
           {Array.from({ length: HITS }, (_, i) => (
             <span key={i} className={'runaway-dot' + (i < hits ? ' runaway-on' : '')} />
           ))}

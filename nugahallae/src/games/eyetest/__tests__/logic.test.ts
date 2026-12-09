@@ -2,15 +2,15 @@ import { test, expect } from 'vitest'
 import { DIRS, MAX_STAGE, SHRINK, START_PX, gapRotation, pickDir, recordText, sizeAt, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
-test('고리는 120px에서 시작해 단계마다 0.72배', () => {
+test('고리는 120px에서 시작해 단계마다 0.79배, 마지막도 8px 이상', () => {
   expect(START_PX).toBe(120)
-  expect(SHRINK).toBe(0.72)
+  expect(SHRINK).toBe(0.79)
   expect(MAX_STAGE).toBe(12)
   expect(sizeAt(0)).toBe(120)
-  expect(sizeAt(1)).toBe(86.4)
-  expect(sizeAt(2)).toBe(62.2)
+  expect(sizeAt(1)).toBe(94.8)
+  expect(sizeAt(2)).toBe(74.9)
   for (let s = 1; s < MAX_STAGE; s++) expect(sizeAt(s)).toBeLessThan(sizeAt(s - 1))
-  expect(sizeAt(MAX_STAGE - 1)).toBeGreaterThan(3)
+  expect(sizeAt(MAX_STAGE - 1)).toBeGreaterThanOrEqual(8)
 })
 
 test('방향은 rng로 뽑고 직전 방향은 피한다', () => {

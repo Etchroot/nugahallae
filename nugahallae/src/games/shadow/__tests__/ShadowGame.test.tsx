@@ -4,7 +4,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces } from '../../../domain/pieces'
 import { ShadowGame, REVEAL_MS } from '../ShadowGame'
-import { MAX_MS, makeQuestions } from '../logic'
+import { MAX_MS, makeQuestionSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -18,7 +18,9 @@ const seeded = (seed: number) => {
 }
 
 const order = drawPieces(2, () => 0.5)
-const questions = makeQuestions(seeded(3))
+// 사람마다 다른 그림: 컴포넌트와 같은 씨앗으로 미리 뽑는다
+const sets = makeQuestionSets(seeded(3), order.length)
+const questions = sets[0]
 let clock = 0
 const now = () => clock
 
@@ -45,9 +47,9 @@ const tap = (text: string, wait = 500) => {
   pass(wait)
   fireEvent.click(screen.getByRole('button', { name: text }))
 }
-const playAll = (wrongAt = -1) => {
+const playAll = (wrongAt = -1, person = 0) => {
   start()
-  questions.forEach((q, i) => {
+  sets[person].forEach((q, i) => {
     tap(i === wrongAt ? q.options.find((o) => o !== q.name)! : q.name)
     pass(REVEAL_MS)
   })
@@ -59,7 +61,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보이고, 시작 전에는 그림이 보이지 않는다', () => {
   mount()
-  expect(screen.getByText('그림자 주인 맞히기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('그림자 주인 맞히기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.queryByTestId('picture')).toBeNull()
 })
@@ -92,9 +94,11 @@ test('기록에는 그림을 보여 주는 시간이 들어가지 않고, 틀리
   mount()
   playAll()
   expect(screen.getByText('3.00초')).toBeTruthy()
+  expect(screen.getByTestId('done-note').textContent).toBe('')
   next()
-  playAll(2)
+  playAll(2, 1)
   expect(screen.getByText('5.00초')).toBeTruthy()
+  expect(screen.getByTestId('done-note').textContent).toBe('오답 1번 +2초')
 })
 
 test('틀리면 고른 보기와 정답이 함께 표시된다', () => {
@@ -111,7 +115,7 @@ test('가장 오래 걸린 사람이 onFinish로 한 번', () => {
   const { onFinish } = mount()
   playAll(0)
   next()
-  playAll()
+  playAll(-1, 1)
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[1].className).toContain('rg-lose')
@@ -140,4 +144,14 @@ test('그림을 보여 주는 중에 언마운트해도 타이머가 남지 않�
   expect(vi.getTimerCount()).toBe(0)
   act(() => { vi.advanceTimersByTime(60000) })
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('다음 사람에게는 다른 그림이 나온다', () => {
+  mount()
+  playAll()
+  next()
+  start()
+  expect(screen.getByTestId('picture').textContent).toBe(sets[1][0].emoji)
+  const first = new Set(sets[0].map((q) => q.name))
+  expect(sets[1].some((q) => first.has(q.name))).toBe(false)
 })

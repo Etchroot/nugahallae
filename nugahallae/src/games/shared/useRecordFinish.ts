@@ -3,6 +3,7 @@ import type { Piece } from '../../domain/pieces'
 import { pieceLabel } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
+import { setResultReason } from './resultDetail'
 import { settleWorst } from './settle'
 import { RECORD_END_MS } from './timing'
 
@@ -46,7 +47,9 @@ export function useRecordFinish<T extends { piece: Piece }>(opts: Options<T>) {
     const loser = s.loser
     setRanked(s.ranked)
     void haptic('error')
-    setOverlay(`${pieceLabel(loser.piece)} ${o.why(loser)}${s.tie ? TIE_SUFFIX : ''}`)
+    const reason = `${o.why(loser)}${s.tie ? TIE_SUFFIX : ''}`
+    setResultReason(reason)
+    setOverlay(`${pieceLabel(loser.piece)}\n${reason}`)
     timers.current.push(
       setTimeout(() => optsRef.current.onFinish(loser.piece), RECORD_END_MS),
     )

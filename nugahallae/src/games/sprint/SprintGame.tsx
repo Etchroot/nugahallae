@@ -136,15 +136,9 @@ export function SprintGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{RULE}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 

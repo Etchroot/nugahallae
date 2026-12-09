@@ -14,7 +14,7 @@ import {
   hueColor,
   hueDistance,
   makeRecord,
-  makeTargets,
+  makeTargetSets,
   recordText,
   startHue,
   whyText,
@@ -32,7 +32,8 @@ export function HueGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [targets] = useState(() => makeTargets(rng))
+  // 사람마다 다른 목표 색
+  const [sets] = useState(() => makeTargetSets(rng, order.length))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [round, setRound] = useState(0)
@@ -41,6 +42,7 @@ export function HueGame({
   const [records, setRecords] = useState<HueRecord[]>([])
   const phaseRef = useRef<Phase>('ready')
   const { guard } = useScreenGuard(now)
+  const targets = sets[Math.min(idx, order.length - 1)]
 
   const { ranked, overlay, finish } = useRecordFinish<HueRecord>({
     onFinish,
@@ -85,6 +87,8 @@ export function HueGame({
     setIdx(idx + 1)
     setRound(0)
     setDiffs([])
+    // 앞사람 손잡이 위치를 남기지 않는다
+    setHue(0)
     setP('ready')
   }
 

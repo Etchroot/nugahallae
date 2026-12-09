@@ -80,6 +80,9 @@ test('매운 조각만 남으면 안내가 바뀌고, 차례인 사람이 먹어
   expect(document.querySelectorAll('.chomp-gone')).toHaveLength(19)
   expect(turn()).toContain(order[2].animalName)
   tap(at(0, 0))
+  // 먹은 뒤에도 안내가 처음 문구로 되돌아가지 않는다
+  expect(screen.getByText('매운 조각만 남음')).toBeTruthy()
+  expect(screen.queryByText('고른 칸의 오른쪽·아래쪽도 사라짐')).toBeNull()
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[2])

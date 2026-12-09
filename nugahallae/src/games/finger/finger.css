@@ -71,7 +71,8 @@
   transform: scale(1.7);
   background: rgba(240, 68, 82, 0.55);
   box-shadow: 0 0 40px 14px rgba(240, 68, 82, 0.8);
-  z-index: 2;
+  /* 알림 카드(3)보다 위: 찍힌 고리는 가려지지 않는다 */
+  z-index: 4;
 }
 .fg-overlay {
   position: absolute;

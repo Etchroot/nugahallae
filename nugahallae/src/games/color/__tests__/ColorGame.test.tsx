@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { ColorGame } from '../ColorGame'
-import { COLORS, makeQuestions } from '../logic'
+import { COLORS, makeQuestionSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 import { haptic } from '../../../platform/sdk'
 
@@ -19,7 +19,9 @@ const seededRng = () => {
     return s / 4294967296
   }
 }
-const QS = makeQuestions(seededRng())
+/** 첫 사람이 받는 문제 순서 */
+const QS = makeQuestionSets(3, seededRng())[0]
+const turn = () => screen.getByTestId('turn-label').textContent
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -71,7 +73,7 @@ const next = () => {
 test('규칙 띠·차례·시작 버튼', () => {
   mount()
   expect(screen.getByText(RULE)).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].animalName} 차례`)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
 
@@ -89,14 +91,14 @@ test('3·2·1 뒤 첫 문제와 답 버튼 4개(고정 순서)', () => {
   expect(word.getAttribute('data-ink')).toBe(QS[0].ink)
   expect(word.textContent).toBe(nameOf(QS[0].word))
   const names = screen.getAllByTestId('color-answer').map((b) => b.textContent)
-  expect(names).toEqual(['빨강', '파랑', '노랑', '보라'])
+  expect(names).toEqual(['빨강', '파랑', '검정', '보라'])
   expect(screen.getByTestId('color-progress').textContent).toContain('1 / 10')
 })
 
-test('모든 사람이 같은 10문제', () => {
+test('사람마다 같은 문제 묶음이 다른 순서로 나온다', () => {
   mount()
   const seen: string[][] = []
-  for (let p = 0; p < 2; p++) {
+  for (let p = 0; p < 3; p++) {
     startRound()
     const seq: string[] = []
     for (let q = 0; q < 10; q++) {
@@ -107,8 +109,11 @@ test('모든 사람이 같은 10문제', () => {
     seen.push(seq)
     next()
   }
-  expect(seen[0]).toEqual(seen[1])
   expect(seen[0]).toEqual(QS.map((q) => `${nameOf(q.word)}/${q.ink}`))
+  expect(seen[1]).not.toEqual(seen[0])
+  expect(seen[2]).not.toEqual(seen[1])
+  expect([...seen[1]].sort()).toEqual([...seen[0]].sort())
+  expect([...seen[2]].sort()).toEqual([...seen[0]].sort())
 })
 
 test('오답이면 같은 문제 유지, 누른 버튼만 200ms 흔들림, +1초 문구', () => {
@@ -201,7 +206,7 @@ test('모두 끝나면 가장 느린 사람이 onFinish로 1회, 햅틱 error 1�
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].className).toContain('rg-lose')
-  expect(screen.getByText(`${pieceLabel(order[1])} 12.00초로 가장 느림`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n12.00초로 가장 느림`)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(RECORD_END_MS - 1)
@@ -217,10 +222,10 @@ test('다음 사람 연타 가드', () => {
   run(9000)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].animalName} 차례`)
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].animalName} 차례`)
 })
 
 test('카운트다운·플레이 중 백그라운드 → 무효, 같은 사람이 다시', () => {
@@ -243,7 +248,7 @@ test('카운트다운·플레이 중 백그라운드 → 무효, 같은 사람�
   setVisibility('visible')
   expect(screen.queryByTestId('color-word')).toBeNull()
   expect(screen.getByText('다시 하기')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].animalName} 차례`)
   run(7000)
   expect(screen.getByText('7.00초')).toBeTruthy()
   expect(screen.queryByText('다시 하기')).toBeNull()
@@ -270,7 +275,7 @@ test('결과 연출 도중 언마운트 → onFinish 미호출', () => {
   next()
   run(6000)
   next()
-  advance(600)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()

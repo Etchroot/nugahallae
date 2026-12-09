@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
-import { BombGame } from '../BombGame'
+import { BombGame, PASS_LOCK_MS } from '../BombGame'
+import { getResultDetail } from '../../shared/resultDetail'
 import { END_EFFECT_MS } from '../../shared/timing'
 import { haptic } from '../../../platform/sdk'
 
@@ -30,7 +31,7 @@ const tapN = (n: number) => { for (let i = 0; i < n; i++) fireEvent.pointerDown(
 test('규칙 띠, 차례, 시작 버튼이 보인다', () => {
   render(<BombGame order={order} onFinish={() => {}} rng={() => 0} now={now} />)
   expect(screen.getByText('7번 탭해서 넘기기 손에서 터지면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].animalName} 차례`)
   expect(screen.getByRole('button', { name: '불 붙이기' })).toBeTruthy()
 })
 
@@ -47,7 +48,7 @@ test('7번 탭하면 다음 사람 + haptic tap 1회', () => {
   render(<BombGame order={order} onFinish={() => {}} rng={() => 0} now={now} />)
   ignite()
   tapN(7)
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].animalName} 차례`)
   expect(tapBtn().textContent).toBe('넘기기 (0/7)')
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
@@ -65,6 +66,7 @@ test('터지면 연출 후 onFinish가 들고 있던 말로 1회, haptic error 1
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   expect(screen.getByText(`${pieceLabel(order[1])} 펑`)).toBeTruthy()
+  expect(getResultDetail().reason).toBe('손에서 폭탄이 터짐')
   fireEvent.pointerDown(screen.getByRole('button', { name: /^넘기기/ })) // 끝난 뒤 무시
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
@@ -139,4 +141,15 @@ test('키보드 Enter/Space는 탭으로 세고, 키 반복(repeat)은 무시', 
 test('탭 버튼 스타일은 최소 높이 120px를 지정한다(css)', () => {
   const css = readFileSync(join(__dirname, '..', 'bomb.css'), 'utf8')
   expect(css).toMatch(/\.bm-tap\s*\{[^}]*min-height:\s*120px/)
+})
+
+test('넘긴 직후의 연타는 다음 사람 횟수로 세지 않는다', () => {
+  render(<BombGame order={order} onFinish={() => {}} rng={() => 0} now={now} />)
+  ignite()
+  tapN(9) // 7번째에 넘어가고, 남은 2번은 무시
+  expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
+  expect(tapBtn().textContent).toBe('넘기기 (0/7)')
+  advance(PASS_LOCK_MS)
+  tapN(2)
+  expect(tapBtn().textContent).toBe('넘기기 (2/7)')
 })

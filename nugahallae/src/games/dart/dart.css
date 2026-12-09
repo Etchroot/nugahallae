@@ -27,3 +27,12 @@
   color: var(--pl-text);
 }
 .dart-shot.dart-empty { color: var(--pl-disabled-text); }
+.dart-bar {
+  width: 100%;
+  max-width: 280px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--pl-surface-2);
+  overflow: hidden;
+}
+.dart-bar-fill { height: 100%; background: var(--pl-primary); }

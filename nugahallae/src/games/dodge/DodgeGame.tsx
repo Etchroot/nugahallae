@@ -22,10 +22,11 @@ import {
   makeRecord,
   makeRocks,
   recordText,
+  rerollX,
   visibleRocks,
   whyText,
 } from './logic'
-import type { DodgeRecord } from './logic'
+import type { DodgeRecord, Rock } from './logic'
 import './dodge.css'
 
 const TICK_MS = 16
@@ -42,8 +43,9 @@ export function DodgeGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 돌 일정은 한 번만 만들어 모두에게 똑같이 쓴다
-  const [rocks] = useState(() => makeRocks(rng))
+  // 나오는 시각·속도는 한 번만 만들어 모두 같게, 가로 위치는 시작할 때마다 새로 뽑는다
+  const [rocks, setRocks] = useState<Rock[]>(() => makeRocks(rng))
+  const rocksRef = useRef(rocks)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [elapsed, setElapsed] = useState(0)
@@ -99,7 +101,7 @@ export function DodgeGame({
   const check = (): boolean => {
     if (phaseRef.current !== 'running') return true
     const e = now() - t0.current
-    if (anyHit(rocks, Math.min(e, MAX_MS), pxRef.current)) {
+    if (anyHit(rocksRef.current, Math.min(e, MAX_MS), pxRef.current)) {
       endRef.current(e, true)
       return true
     }
@@ -117,6 +119,8 @@ export function DodgeGame({
     if (phaseRef.current !== 'ready') return
     setLastRec(null)
     setElapsed(0)
+    rocksRef.current = rerollX(rocksRef.current, rng)
+    setRocks(rocksRef.current)
     movePlayer(FIELD_W / 2)
     playSfx('goBeep')
     t0.current = now()
@@ -177,15 +181,9 @@ export function DodgeGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{RULE}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 
@@ -205,6 +203,10 @@ export function DodgeGame({
         ) : null
       }
     >
+      {/* 시간은 무대 밖에 둬 돌에 가리지 않게 한다. 끝나면 가운데 기록과 겹치므로 비운다 */}
+      <div className="dodge-time" data-testid="dodge-time">
+        {phase === 'running' ? `${(elapsed / 1000).toFixed(1)}초` : ''}
+      </div>
       <div
         className="dodge-field"
         data-testid="dodge-field"
@@ -214,9 +216,6 @@ export function DodgeGame({
         onPointerCancel={onUp}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <div className="dodge-time" data-testid="dodge-time">
-          {(elapsed / 1000).toFixed(1)}초
-        </div>
         {shown.map((r) => (
           <div
             key={r.i}

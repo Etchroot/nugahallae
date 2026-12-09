@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { GameProps } from '../types'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
@@ -7,13 +7,13 @@ import { GameFrame } from '../shared/GameFrame'
 import { PassGate } from '../shared/PassGate'
 import { useLoseFinish } from '../shared/useLoseFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { QUESTIONS, REVEAL_MS, judgeImage, pickQuestion, tally } from './logic'
+import { DENSE_FROM, QUESTIONS, judgeImage, pickQuestion, tally } from './logic'
 import type { ImageResult } from './logic'
 import './image.css'
 
 const RULE = '가장 많이 지목되면 벌칙'
 
-type Phase = 'intro' | 'gate' | 'pick' | 'reveal'
+type Phase = 'intro' | 'gate' | 'pick' | 'ready' | 'reveal'
 
 export function ImageGame({
   order,
@@ -27,14 +27,8 @@ export function ImageGame({
   const [turn, setTurn] = useState(0)
   const [votes, setVotes] = useState<number[]>([])
   const [result, setResult] = useState<ImageResult | null>(null)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const { overlay, lose, done } = useLoseFinish(onFinish)
   const { guard } = useScreenGuard(now)
-
-  useEffect(() => {
-    const list = timers.current
-    return () => list.forEach(clearTimeout)
-  }, [])
 
   const question = QUESTIONS[q]
 
@@ -48,11 +42,21 @@ export function ImageGame({
       setPhase('gate')
       return
     }
+    // 마지막 사람만 화면을 보고 있으므로, 모두 모인 뒤 버튼으로 득표를 연다
+    playSfx('tapSoft')
+    setPhase('ready')
+  }
+
+  const reveal = () => {
+    if (phase !== 'ready') return
     playSfx('cardFlip')
-    const r = judgeImage(tally(next, n), rng)
-    setResult(r)
+    setResult(judgeImage(tally(votes, n), rng))
     setPhase('reveal')
-    timers.current.push(setTimeout(() => lose(order[r.loser], '가장 많이 지목됨'), REVEAL_MS))
+  }
+
+  const confirm = () => {
+    if (phase !== 'reveal' || !result) return
+    lose(order[result.loser], result.top.length > 1 ? '가장 많이 지목됨 (동점자 중 무작위)' : '가장 많이 지목됨')
   }
 
   if (phase === 'intro') {
@@ -108,12 +112,38 @@ export function ImageGame({
     )
   }
 
+  if (phase === 'ready') {
+    return (
+      <GameFrame
+        rule={RULE}
+        guide="모두 함께 보기"
+        footer={
+          <button type="button" className="rg-btn" data-click onClick={guard(reveal)}>
+            결과 같이 보기
+          </button>
+        }
+      >
+        <div className="rg-card image-q">{question}</div>
+      </GameFrame>
+    )
+  }
+
   const counts = tally(votes, n)
   const max = Math.max(...counts)
   return (
-    <GameFrame rule={RULE} overlay={overlay}>
-      <div className="rg-card image-q">{question}</div>
-      <ul className="image-votes" data-testid="image-votes">
+    <GameFrame
+      rule={RULE}
+      overlay={overlay}
+      footer={
+        done ? null : (
+          <button type="button" className="rg-btn" data-click onClick={guard(confirm)}>
+            벌칙 확인
+          </button>
+        )
+      }
+    >
+      <p className="image-q-line">{question}</p>
+      <ul className={'image-votes' + (n >= DENSE_FROM ? ' image-dense' : '')} data-testid="image-votes">
         {order.map((piece, i) => (
           <li key={piece.id} className={'image-row' + (done && result?.loser === i ? ' image-lose' : '')}>
             <span className="image-chip" style={{ background: piece.color }} aria-hidden="true">

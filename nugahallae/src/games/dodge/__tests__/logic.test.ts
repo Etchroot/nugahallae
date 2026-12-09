@@ -11,6 +11,7 @@ import {
   collides,
   makeRecord,
   makeRocks,
+  rerollX,
   recordText,
   rockY,
   visibleRocks,
@@ -37,6 +38,17 @@ test('같은 rng면 같은 돌 일정, 모두 무대 안에서 30초 전에 시�
     expect(r.x).toBeGreaterThanOrEqual(ROCK_R)
     expect(r.x).toBeLessThanOrEqual(FIELD_W - ROCK_R)
     expect(r.speed).toBeGreaterThan(0)
+  }
+})
+
+test('가로 위치만 새로 뽑고 시각·속도는 그대로 둔다', () => {
+  const a = makeRocks(seeded(3))
+  const b = rerollX(a, seeded(99))
+  expect(b.map((r) => [r.at, r.speed])).toEqual(a.map((r) => [r.at, r.speed]))
+  expect(b.map((r) => r.x)).not.toEqual(a.map((r) => r.x))
+  for (const r of b) {
+    expect(r.x).toBeGreaterThanOrEqual(ROCK_R)
+    expect(r.x).toBeLessThanOrEqual(FIELD_W - ROCK_R)
   }
 })
 

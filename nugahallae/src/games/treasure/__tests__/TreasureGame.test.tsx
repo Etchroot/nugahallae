@@ -8,7 +8,7 @@ import { RECORD_END_MS } from '../../shared/timing'
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
 const order = drawPieces(2, () => 0.5)
-// rng=0.5 → 보물은 중심의 왼쪽 (48, 160)
+// rng=0.5 → 보물은 중심의 왼쪽 (64, 160)
 const T = treasureFor(() => 0.5)
 const FAR = { x: 300, y: 300 }
 let clock = 0
@@ -50,7 +50,7 @@ const findAfter = (ms: number) => {
 
 test('시작 전 터치는 무시되고, 가까울수록 원이 커지고 진해진다', () => {
   mount()
-  expect(screen.getByText('원이 커지는 쪽으로 이동. 가장 늦으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('원이 커지는 쪽으로 이동 가장 늦으면 벌칙')).toBeTruthy()
   down(FAR)
   expect(screen.queryByTestId('treasure-ring')).toBeNull()
   up(FAR)
@@ -128,8 +128,9 @@ test('끝까지 하면 가장 오래 걸린 사람으로 onFinish가 한 번 불
   expect(onFinish).toHaveBeenCalledWith(order[0])
 })
 
-test('사람이 바뀌면 보물 방향을 새로 뽑는다(중심에서의 거리는 같다)', () => {
-  const seq = [0.5, 0.25]
+test('사람이 바뀌면 보물 방향과 거리를 새로 뽑는다', () => {
+  // [방향, 거리] 순서로 쓴다
+  const seq = [0.5, 0.5, 0.25, 1]
   let i = 0
   const rng = () => seq[Math.min(i++, seq.length - 1)]
   render(<TreasureGame order={order} onFinish={vi.fn()} rng={rng} now={now} />)
@@ -140,12 +141,13 @@ test('사람이 바뀌면 보물 방향을 새로 뽑는다(중심에서의 거�
   const firstLeft = first.style.left
   tap('다음 사람')
   tap('시작')
-  // rng=0.25 → 중심의 아래쪽 (160, 272)
-  down({ x: 160, y: 272 })
+  // 방향 0.25, 거리 최대 → 중심의 아래쪽 (160, 292)
+  down({ x: 160, y: 292 })
   run(DWELL_MS)
   const second = screen.getByTestId('treasure-spot')
   expect(second.style.left).not.toBe(firstLeft)
   expect(second.style.left).toBe('50%')
+  expect(second.style.top).toBe('91.25%')
 })
 
 test('진행 중 언마운트하면 타이머가 남지 않는다', () => {

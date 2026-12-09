@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { MAX_RETRY, SAMPLE_GAP, analyze, failText, pathOf, recordText, whyText } from './logic'
+import { MAX_RETRY, PARTIAL_NOTE, SAMPLE_GAP, analyze, failText, pathOf, recordText, whyText } from './logic'
 import type { CircleRecord, Pt } from './logic'
 import './circle.css'
 
@@ -94,7 +94,7 @@ export function CircleGame({
     setPath(pathOf(points.current))
     const res = analyze(points.current)
     if (res.ok) {
-      setNote('')
+      setNote(res.partial ? PARTIAL_NOTE : '')
       close({ score: res.score, ideal: { cx: res.cx, cy: res.cy, r: res.r } })
       return
     }

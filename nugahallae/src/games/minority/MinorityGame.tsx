@@ -18,7 +18,7 @@ type Phase = 'gate' | 'pick' | 'reveal' | 'final'
 function resultNote(r: RoundResult): string {
   if (r.kind === 'again') return r.reason === 'even' ? '같은 수, 다시 선택' : '모두 같은 쪽, 다시 선택'
   if (r.kind === 'lose') return '적은 쪽 한 명'
-  return `적은 쪽 ${r.alive.length}명만 남음`
+  return `적은 쪽 ${r.alive.length}명 다음 판\n많은 쪽 통과`
 }
 
 export function MinorityGame({
@@ -112,7 +112,7 @@ export function MinorityGame({
             </button>
           ))}
         </div>
-        <p className="rg-note">적을 것 같은 쪽 선택</p>
+        <p className="rg-note">많을 것 같은 쪽 선택</p>
       </GameFrame>
     )
   }
@@ -144,9 +144,8 @@ export function MinorityGame({
             )
           })}
         </div>
-        <p className="rg-note">
-          한 장은 벌칙 카드. 통과 카드 선택 시 {order[alive[1]].colorName} {order[alive[1]].animalName}{' '}
-          벌칙
+        <p className="rg-note minority-lines">
+          {`벌칙 카드 뽑으면 벌칙\n통과 카드면 ${order[alive[1]].colorName} ${order[alive[1]].animalName} 벌칙`}
         </p>
       </GameFrame>
     )
@@ -170,10 +169,18 @@ export function MinorityGame({
         {([0, 1] as const).map((side) => {
           const who = alive.filter((_, i) => picks[i] === side)
           const few = r.kind !== 'again' && r.side === side
+          // 많은 쪽은 빠져나갔다: 흐리게 해서 남은 쪽(벌칙 후보)과 구분한다
+          const safe = r.kind !== 'again' && r.side !== side
           return (
-            <div key={side} className={'minority-col' + (few ? ' minority-few' : '')}>
+            <div
+              key={side}
+              className={'minority-col' + (few ? ' minority-few' : '') + (safe ? ' minority-safe' : '')}
+              data-testid={`minority-col-${side}`}
+            >
               <div className="minority-label">{pair[side]}</div>
-              <div className="minority-num">{who.length}명</div>
+              <div className="minority-num">
+                {who.length}명{safe ? ' · 통과' : few ? ' · 남음' : ''}
+              </div>
               <div className="minority-chips">
                 {who.map((idx) => (
                   <span
@@ -190,7 +197,7 @@ export function MinorityGame({
           )
         })}
       </div>
-      <p className="rg-note">{resultNote(r)}</p>
+      <p className="rg-note minority-lines">{resultNote(r)}</p>
     </GameFrame>
   )
 }

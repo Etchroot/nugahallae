@@ -175,10 +175,11 @@ export function TowelGame({
           />
         ) : null}
         <circle className="towel-runner" data-testid="towel-runner" cx={runner.x} cy={runner.y} r={7} />
+        {/* 잡은 횟수는 원 한가운데 빈 곳에 적어 그림 자리를 넓힌다 */}
+        <text className="towel-round" data-testid="towel-round" x={CX} y={CY}>
+          {phase === 'ready' ? '' : `${round}번 잡음`}
+        </text>
       </svg>
-      <p className="rg-note" data-testid="towel-round">
-        {phase === 'ready' ? ' ' : `${round}번 잡음`}
-      </p>
       <PlayerTiles
         order={order}
         now={now}

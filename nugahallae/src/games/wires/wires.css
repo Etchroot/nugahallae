@@ -25,6 +25,7 @@
   font-size: 15px;
   font-weight: 700;
   text-align: center;
+  white-space: pre-line;
 }
 .wr-turn {
   margin-top: 16px;
@@ -101,7 +102,10 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: max-content;
   max-width: 88%;
+  white-space: pre-line;
   padding: 16px 24px;
   border-radius: 16px;
   background: var(--pl-surface);

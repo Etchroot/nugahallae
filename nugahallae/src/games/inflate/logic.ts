@@ -55,5 +55,5 @@ export function recordText(r: InflateRecord): string {
 }
 
 export function whyText(r: InflateRecord): string {
-  return `테두리와 ${r.pct.toFixed(1)}% 다름`
+  return `${r.pct.toFixed(1)}%로 가장 다름`
 }

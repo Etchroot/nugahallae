@@ -54,3 +54,4 @@
   display: flex;
   justify-content: center;
 }
+.fivesec-hidden { color: var(--pl-text-3); }

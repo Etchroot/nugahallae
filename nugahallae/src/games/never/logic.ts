@@ -1,8 +1,6 @@
 import type { Rng } from '../../domain/rng'
 
 export const FINGERS = 5
-/** 첫 0이 나온 뒤 같은 순간 접은 다른 사람을 기다리는 시간 */
-export const ZERO_SETTLE_MS = 500
 
 export const SENTENCES: readonly string[] = [
   '나는 지하철에서 내릴 역을 지나쳐 본 적 없다',
@@ -71,6 +69,11 @@ export function initFingers(n: number): number[] {
 
 export function foldFinger(fingers: number[], index: number): number[] {
   return fingers.map((f, i) => (i === index ? Math.max(0, f - 1) : f))
+}
+
+/** 같은 라운드에 잘못 접은 손가락을 되돌린다 */
+export function unfoldFinger(fingers: number[], index: number): number[] {
+  return fingers.map((f, i) => (i === index ? Math.min(FINGERS, f + 1) : f))
 }
 
 export function zeroed(fingers: number[]): number[] {

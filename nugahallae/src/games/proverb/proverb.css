@@ -11,3 +11,7 @@
   height: 26px;
   border-bottom: 3px solid var(--pl-primary);
 }
+.proverb-miss {
+  opacity: 0.4;
+  text-decoration: line-through;
+}

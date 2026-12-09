@@ -12,7 +12,7 @@ export const FLASH_MS = 140
 
 export interface RhythmRecord {
   piece: Piece
-  /** 이상적인 시각과의 차이 합(ms) */
+  /** 누른 간격과 박자 간격의 차이 합(ms) */
   err: number
 }
 
@@ -46,10 +46,15 @@ export function deadlineAt(interval: number): number {
   return beatTime(interval, BEATS - 1) + TAP_LIMIT_MS
 }
 
-/** 누른 시각들 → 오차 합. 못 누른 횟수마다 간격만큼 더한다 */
+/**
+ * 누른 시각들 → 오차 합. 누른 간격(세 번)이 박자 간격과 얼마나 다른지만 본다.
+ * 첫 누름을 언제 시작했는지는 따지지 않는다(숨을 고르고 시작해도 불리하지 않게).
+ * 못 누른 횟수마다 간격만큼 더한다
+ */
 export function errorOf(taps: number[], interval: number): number {
   const used = taps.slice(0, BEATS)
-  const sum = used.reduce((a, t, i) => a + Math.abs(t - idealTime(interval, i)), 0)
+  let sum = 0
+  for (let i = 1; i < used.length; i++) sum += Math.abs(used[i] - used[i - 1] - interval)
   return Math.round(sum + (BEATS - used.length) * interval)
 }
 

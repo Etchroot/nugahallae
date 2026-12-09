@@ -2,7 +2,8 @@ import type { Rng } from '../../domain/rng'
 
 export const LIMIT_START_MS = 1600
 export const LIMIT_STEP_MS = 150
-export const LIMIT_MIN_MS = 800
+/** 보고 누르는 데 드는 시간(약 0.4초)에 가깝게 내려, 판이 끝없이 이어지지 않게 한다 */
+export const LIMIT_MIN_MS = 450
 export const WALK_MIN_MS = 1500
 export const WALK_MAX_MS = 4000
 /** 원 밖을 한 바퀴 도는 데 걸리는 기준 시간 */

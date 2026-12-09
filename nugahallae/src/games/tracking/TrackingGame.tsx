@@ -41,7 +41,9 @@ export function TrackingGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [path] = useState(() => makePath(rng))
+  // 표적이 가는 길은 사람마다 새로 뽑는다(앞사람 것을 보고 외울 수 없게). 빠르기 범위는 같아 난이도는 같다
+  const [path, setPath] = useState(() => makePath(rng))
+  const pathRef = useRef(path)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [t, setT] = useState(0)
@@ -104,7 +106,7 @@ export function TrackingGame({
   const tick = () => {
     if (phaseRef.current !== 'run') return
     const elapsed = now() - t0.current
-    const wasInside = isInside(fingerRef.current, targetAt(path, lastT.current))
+    const wasInside = isInside(fingerRef.current, targetAt(pathRef.current, lastT.current))
     tally.current = accumulate(tally.current, elapsed - lastT.current, wasInside)
     lastT.current = elapsed
     if (isOver(tally.current)) {
@@ -122,7 +124,7 @@ export function TrackingGame({
       return
     }
     setT(elapsed)
-    setOn(isInside(fingerRef.current, targetAt(path, elapsed)))
+    setOn(isInside(fingerRef.current, targetAt(pathRef.current, elapsed)))
   }
 
   const start = () => {
@@ -139,7 +141,7 @@ export function TrackingGame({
     tick()
     if (phaseRef.current !== 'run') return
     fingerRef.current = toLocal(stageRef.current?.getBoundingClientRect(), e.clientX, e.clientY)
-    setOn(isInside(fingerRef.current, targetAt(path, lastT.current)))
+    setOn(isInside(fingerRef.current, targetAt(pathRef.current, lastT.current)))
   }
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -179,6 +181,8 @@ export function TrackingGame({
     }
     idxRef.current = idx + 1
     setIdx(idx + 1)
+    pathRef.current = makePath(rng)
+    setPath(pathRef.current)
     setLastRec(null)
     reset()
     setP('ready')
@@ -218,7 +222,9 @@ export function TrackingGame({
     >
       <div
         ref={stageRef}
-        className={'tracking-stage' + (phase === 'ready' ? ' tracking-idle' : '')}
+        className={
+          'tracking-stage' + (phase === 'ready' ? ' tracking-idle' : '') + (on ? ' tracking-stage-on' : '')
+        }
         data-testid="tracking-stage"
         onPointerDown={onDown}
         onPointerMove={onMove}

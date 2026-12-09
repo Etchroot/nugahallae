@@ -32,13 +32,25 @@ export interface DotsRound {
 export interface DotsRecord {
   piece: Piece
   guesses: number[]
+  /** 문제별 오차(개) */
+  errors: number[]
   /** 오차 합(개) */
   total: number
 }
 
-export function makeRound(rng: Rng): DotsRound {
-  const span = MAX_COUNT - MIN_COUNT + 1
-  const count = MIN_COUNT + Math.min(span - 1, Math.floor(rng() * span))
+/**
+ * 한 사람이 받는 세 문제의 개수 구간. 사람마다 문제는 새로 내되
+ * 적은·중간·많은 문제를 하나씩 받게 해 난이도 구성을 같게 맞춘다.
+ */
+export const BANDS: [number, number][] = [
+  [12, 20],
+  [21, 30],
+  [31, 40],
+]
+
+export function makeRound(rng: Rng, min = MIN_COUNT, max = MAX_COUNT): DotsRound {
+  const span = max - min + 1
+  const count = min + Math.min(span - 1, Math.floor(rng() * span))
   const cells = Array.from({ length: GRID * GRID }, (_, i) => i)
   for (let i = cells.length - 1; i > 0; i--) {
     const j = Math.min(i, Math.floor(rng() * (i + 1)))
@@ -51,8 +63,14 @@ export function makeRound(rng: Rng): DotsRound {
   return { count, dots }
 }
 
+/** 한 사람 몫의 세 문제. 구간마다 하나씩 만들고 나오는 순서를 섞는다 */
 export function makeRounds(rng: Rng): DotsRound[] {
-  return Array.from({ length: ROUNDS }, () => makeRound(rng))
+  const rounds = BANDS.map(([min, max]) => makeRound(rng, min, max))
+  for (let i = rounds.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.floor(rng() * (i + 1)))
+    ;[rounds[i], rounds[j]] = [rounds[j], rounds[i]]
+  }
+  return rounds
 }
 
 export function clampGuess(n: number): number {
@@ -60,18 +78,15 @@ export function clampGuess(n: number): number {
 }
 
 export function makeRecord(piece: Piece, guesses: number[], rounds: DotsRound[]): DotsRecord {
-  const total = guesses.reduce((sum, g, i) => sum + Math.abs(g - rounds[i].count), 0)
-  return { piece, guesses, total }
+  const errors = guesses.map((g, i) => Math.abs(g - rounds[i].count))
+  return { piece, guesses, errors, total: errors.reduce((a, b) => a + b, 0) }
 }
 
+/** 문제가 사람마다 달라 고른 숫자 대신 문제별 오차를 보여 준다 */
 export function recordText(r: DotsRecord): string {
-  return `${r.guesses.join(' · ')} (오차 합 ${r.total})`
+  return `오차 합 ${r.total} (${r.errors.join(' · ')})`
 }
 
 export function whyText(r: DotsRecord): string {
   return `오차 합 ${r.total}개로 가장 큼`
-}
-
-export function answerText(rounds: DotsRound[]): string {
-  return `정답은 ${rounds.map((r) => r.count).join(' · ')}개`
 }

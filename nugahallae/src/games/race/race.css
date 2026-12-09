@@ -47,3 +47,5 @@
   white-space: nowrap;
 }
 .race-rank.race-last { color: var(--pl-danger-text); }
+/* 알림 카드는 레인(동물·등수)을 가리지 않게 무대 아래쪽에 띄운다 */
+.race-lanes + [role="status"] { top: auto; bottom: 8px; transform: translateX(-50%); }

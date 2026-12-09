@@ -5,6 +5,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { CrocGame } from '../CrocGame'
 import { END_EFFECT_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -18,12 +19,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 const tooth = (i: number) => screen.getByRole('button', { name: `이빨 ${i + 1}` }) as HTMLButtonElement
+const turn = () => screen.getByTestId('turn-label').textContent
 const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
 
 test('규칙 띠, 차례, 이빨 12개가 보인다', () => {
   render(<CrocGame order={order} onFinish={() => {}} rng={() => 0} />)
   expect(screen.getByText('아픈 이빨은 딱 하나 물리면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[0].animalName} 차례`)
+  expect(document.querySelector('.rg-turn-chip')).toBeTruthy()
   expect(screen.getAllByRole('button', { name: /^이빨 / })).toHaveLength(12)
 })
 
@@ -31,9 +34,9 @@ test('안전한 이빨은 눌리면 비활성 + 차례가 넘어간다', () => {
   render(<CrocGame order={order} onFinish={() => {}} rng={() => 0} />)
   fireEvent.click(tooth(5))
   expect(tooth(5).disabled).toBe(true)
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].animalName} 차례`)
   fireEvent.click(tooth(5))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turn()).toContain(`${order[1].animalName} 차례`)
 })
 
 test('함정을 누르면 연출 후 onFinish가 올바른 말로 1회, haptic error 1회', () => {
@@ -43,7 +46,8 @@ test('함정을 누르면 연출 후 onFinish가 올바른 말로 1회, haptic e
   fireEvent.click(tooth(0))
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
-  expect(screen.getByText(`${pieceLabel(order[1])} 콱`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n아픈 이빨을 누름`)
+  expect(getResultDetail().reason).toBe('아픈 이빨을 누름')
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)

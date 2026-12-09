@@ -1,7 +1,7 @@
 import type { Rng } from '../../domain/rng'
 
-/** 공개 화면을 먼저 보여 주는 시간(이후 알림 카드 + END_EFFECT_MS) */
-export const REVEAL_MS = 1000
+/** 공개 화면을 먼저 보여 주는 시간(이후 알림 카드 + END_EFFECT_MS). 10명이어도 누가 어느 쪽인지 볼 만큼 둔다 */
+export const REVEAL_MS = 1800
 
 export type Side = 0 | 1
 

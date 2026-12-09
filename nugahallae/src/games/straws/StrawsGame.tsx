@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import { currentPlayer, drawStraw, initStraws } from './logic'
 import type { StrawsState } from './logic'
-import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { useLoseFinish } from '../shared/useLoseFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
+import '../shared/record.css'
 import './straws.css'
 
 export function StrawsGame({
@@ -17,20 +18,10 @@ export function StrawsGame({
   rng = defaultRng,
 }: GameProps & { rng?: Rng }) {
   const [state, setState] = useState<StrawsState>(() => initStraws(order.length, rng))
-  const [overlay, setOverlay] = useState<string | null>(null)
   const stateRef = useRef(state)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
+  // 알림·진동·효과음·결과 화면에 넘길 이유까지 공용 마무리에 맡긴다
+  const { overlay, lose } = useLoseFinish(onFinish)
   const { guard } = useScreenGuard()
-
-  useEffect(() => {
-    const list = timers.current
-    return () => {
-      list.forEach(clearTimeout)
-      list.length = 0
-    }
-  }, [])
 
   const pull = (i: number) => {
     const prev = stateRef.current
@@ -41,11 +32,7 @@ export function StrawsGame({
     // 뽑는 소리는 어느 막대든 같고, 결과음은 공개와 같은 순간에
     playSfx('whoosh', { pitch: 1.4 })
     if (next.phase === 'lost' && next.loser) {
-      const loser = next.loser
-      void haptic('error')
-      playSfx('loseSting')
-      setOverlay(`${pieceLabel(loser)} 짧은 막대`)
-      timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
+      lose(next.loser, '짧은 막대')
     } else {
       void haptic('tap')
       playSfx('success', { gain: 0.7 })
@@ -57,7 +44,7 @@ export function StrawsGame({
   return (
     <div className="st-root">
       <div className="st-bar">{'짧은 막대는 하나\n뽑으면 벌칙'}</div>
-      <div className="st-turn">{pieceLabel(currentPlayer(state, order))} 차례</div>
+      <TurnLabel piece={currentPlayer(state, order)} />
       <div className="st-stage">
         <div className="st-grid" style={{ ['--st-cols' as string]: Math.min(count, 5) }}>
           {state.drawn.map((isDrawn, i) => {
@@ -99,7 +86,7 @@ export function StrawsGame({
           </div>
         )}
       </div>
-      <p className="st-hint">막대 하나 눌러 뽑기</p>
+      <p className="st-hint">{over ? '' : '막대 하나 눌러 뽑기'}</p>
     </div>
   )
 }

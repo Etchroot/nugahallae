@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { COLORS, QUESTION_COUNT, makeQuestions, makeRecord, recordText, whyText } from '../logic'
+import { COLORS, QUESTION_COUNT, makeQuestionSets, makeQuestions, makeRecord, recordText, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 function seeded(seed: number) {
@@ -14,8 +14,8 @@ test('색은 4가지, 초록 제외, 지정한 값', () => {
   expect(COLORS.map((c) => [c.name, c.hex])).toEqual([
     ['빨강', '#F04452'],
     ['파랑', '#3182F6'],
-    ['노랑', '#B7791F'],
-    ['보라', '#8B5CF6'],
+    ['검정', '#191F28'],
+    ['보라', '#9C36B5'],
   ])
 })
 
@@ -42,6 +42,16 @@ test('10문제, 같은 시드면 같은 문제', () => {
   expect(QUESTION_COUNT).toBe(10)
   expect(makeQuestions(seeded(5))).toEqual(a)
   expect(makeQuestions(seeded(6))).not.toEqual(a)
+})
+
+test('사람마다 같은 문제 묶음을 다른 순서로 받는다', () => {
+  const sets = makeQuestionSets(10, seeded(5))
+  expect(sets).toHaveLength(10)
+  const sorted = (qs: { word: string; ink: string }[]) => qs.map((q) => `${q.word}/${q.ink}`).sort()
+  for (let p = 1; p < sets.length; p++) {
+    expect(sorted(sets[p])).toEqual(sorted(sets[0]))
+    expect(sets[p]).not.toEqual(sets[p - 1])
+  }
 })
 
 test('뜻과 색이 같은 문제는 약 25%', () => {

@@ -42,7 +42,7 @@ const mount = (onFinish = vi.fn(), rng = () => 0) => {
 
 test('전원이 누른 순간 시작하고 숫자가 초당 10씩 오른다', () => {
   mount()
-  expect(screen.getByText('터지기 전에 손 떼기. 점수 낮으면 벌칙')).toBeTruthy()
+  expect(screen.getByText(/터질 때 누르고 있으면 벌칙\s+모두 떼면 먼저 뗀 사람/)).toBeTruthy()
   press(0)
   press(1)
   advance(2000)
@@ -66,7 +66,7 @@ test('시작 전에 손을 떼면 무효: 다시 눌러야 시작한다', () => 
   expect(count()).toBe('5')
 })
 
-test('손을 뗀 순간의 숫자가 점수, 터질 때까지 누르면 0점 → 최저점이 벌칙', () => {
+test('손을 뗀 순간의 숫자가 점수, 터질 때까지 누르고 있던 사람이 벌칙', () => {
   const onFinish = mount()
   press(0)
   press(1)
@@ -82,7 +82,7 @@ test('손을 뗀 순간의 숫자가 점수, 터질 때까지 누르면 0점 →
   expect(status(2)).toBe('0점')
   expect(onFinish).not.toHaveBeenCalled()
   advance(SHOW_MS)
-  expect(screen.getByText(`${pieceLabel(order[2])} 점수 가장 낮음`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[2])} 터질 때 누르고 있음`)).toBeTruthy()
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[2])
@@ -97,18 +97,20 @@ test('모두 터지기 전에 떼면 바로 끝나고 가장 먼저 뗀 사람�
   press(2)
   advance(500)
   lift(1)
-  advance(500)
+  advance(700)
   lift(0)
-  advance(500)
+  advance(600)
   lift(2)
   expect(count()).not.toBe('펑')
-  advance(SHOW_MS + END_EFFECT_MS)
+  advance(SHOW_MS)
+  expect(screen.getByText(`${pieceLabel(order[1])} 가장 먼저 뗌`)).toBeTruthy()
+  advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledWith(order[1])
   advance(20000)
   expect(onFinish).toHaveBeenCalledTimes(1)
 })
 
-test('터진 사람이 여럿이면 동점자 중 무작위', () => {
+test('터질 때 누르고 있던 사람이 여럿이면 그중 무작위, 일찍 뗀 사람은 안전', () => {
   const onFinish = mount(vi.fn(), () => 0.99) // 12초 직전에 터진다
   press(0)
   press(1)
@@ -118,7 +120,7 @@ test('터진 사람이 여럿이면 동점자 중 무작위', () => {
   advance(11000)
   expect(count()).toBe('펑')
   advance(SHOW_MS)
-  expect(screen.getByText(`${pieceLabel(order[2])} 점수 가장 낮음 (동점자 중 랜덤)`)).toBeTruthy()
+  expect(screen.getByText(`${pieceLabel(order[2])} 터질 때 누르고 있음 (동점자 중 랜덤)`)).toBeTruthy()
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledWith(order[2])
 })
@@ -147,4 +149,21 @@ test('언마운트하면 onFinish가 불리지 않는다', () => {
   unmount()
   advance(20000)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('먼저 뗀 사람을 바로 따라 떼면 같은 후보가 된다', () => {
+  const onFinish = mount() // rng 0 → 후보 중 첫 사람
+  press(0)
+  press(1)
+  press(2)
+  advance(500)
+  lift(1) // 5점
+  advance(300)
+  lift(0) // 8점: 0.3초 만에 따라 뗌
+  advance(1200)
+  lift(2) // 20점
+  advance(SHOW_MS)
+  expect(screen.getByText(`${pieceLabel(order[0])} 가장 먼저 뗌 (동점자 중 랜덤)`)).toBeTruthy()
+  advance(END_EFFECT_MS)
+  expect(onFinish).toHaveBeenCalledWith(order[0])
 })

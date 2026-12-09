@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { CrossingGame, HOP_LOCK_MS } from '../CrossingGame'
-import { LIMIT_MS, hitsCar, makeLanes } from '../logic'
+import { LIMIT_MS, hitsCar, makeLaneSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -13,10 +13,12 @@ const seeded = (seed: number) => () => {
   return seed / 4294967296
 }
 const SEED = 11
-const lanes = makeLanes(seeded(SEED))
+const laneSets = makeLaneSets(2, seeded(SEED))
+/** 첫 사람의 길 */
+const lanes = laneSets[0]
 /** 시작 후 from ms 이후에 다섯 차선이 모두 비는 첫 시각 */
-const allClearAfter = (from: number) => {
-  for (let t = from; t < LIMIT_MS; t += 10) if (lanes.every((l) => !hitsCar(l, t))) return t
+const allClearAfter = (from: number, who = 0) => {
+  for (let t = from; t < LIMIT_MS; t += 10) if (laneSets[who].every((l) => !hitsCar(l, t))) return t
   throw new Error('다섯 차선이 모두 비는 순간이 없다')
 }
 /** 시작 후 from ms 이후에 첫 차선에 차가 지나가는 첫 시각 */
@@ -62,7 +64,7 @@ const crossAt = (at: number, sofar: number) => {
 
 test('처음에는 출발선에 내 동물이 있고 시작 전에는 움직이지 않는다', () => {
   mount()
-  expect(screen.getByText('차를 피해 건너기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('차를 피해 건너기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('crossing-me').textContent).toBe(order[0].emoji)
   expect(screen.getAllByTestId('crossing-car').length).toBeGreaterThanOrEqual(5)
   fireEvent.pointerDown(road())
@@ -120,13 +122,19 @@ test('차는 시간이 지나면 움직인다', () => {
 test('도착한 시간이 기록되고, 오래 걸린 사람이 벌칙으로 한 번 불린다', () => {
   const { onFinish } = mount()
   const t1 = allClearAfter(HOP_LOCK_MS)
-  const t2 = allClearAfter(t1 + 2000)
+  const t2 = allClearAfter(t1 + 2000, 1)
+  const firstCars = screen.getAllByTestId('crossing-car').map((c) => (c as HTMLElement).style.left)
   start()
   crossAt(t1, 0)
   expect(screen.getByTestId('crossing-status').textContent).toBe(`${(t1 / 1000).toFixed(2)}초`)
   next()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
   expect(row()).toBe(0)
+  // 다음 사람은 차가 다른 위치에서 출발한다
+  const cars = () => screen.getAllByTestId('crossing-car').map((c) => (c as HTMLElement).style.left)
+  expect(laneSets[1].map((l) => l.offset)).not.toEqual(lanes.map((l) => l.offset))
+  expect(laneSets[1].map((l) => [l.speed, l.period, l.carW])).toEqual(lanes.map((l) => [l.speed, l.period, l.carW]))
+  expect(cars()).not.toEqual(firstCars)
   start()
   crossAt(t2, 0)
   expect(screen.getByTestId('crossing-status').textContent).toBe(`${(t2 / 1000).toFixed(2)}초`)

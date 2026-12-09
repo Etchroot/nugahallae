@@ -1,8 +1,18 @@
+/* 사람이 많아도 얼굴을 알아볼 수 있게 그림이 줄어드는 하한을 둔다 */
 .towel-scene {
   display: block;
+  flex: 0 1 170px;
   width: 100%;
   max-width: 420px;
+  min-height: 128px;
   max-height: 170px;
+}
+.towel-round {
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--pl-text-2);
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 .towel-path {
   fill: none;

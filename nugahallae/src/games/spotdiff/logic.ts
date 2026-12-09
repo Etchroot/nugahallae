@@ -64,7 +64,7 @@ export function shuffled<T>(list: readonly T[], rng: Rng): T[] {
   return a
 }
 
-/** 모두가 같이 볼 판 */
+/** 한 사람이 볼 판 */
 export function makeBoard(rng: Rng): Board {
   const pairs = shuffled(PAIRS, rng).slice(0, CELLS)
   const side = pairs.map(() => (rng() < 0.5 ? 0 : 1))
@@ -77,6 +77,11 @@ export function makeBoard(rng: Rng): Board {
   const top = pairs.map((p, i) => p[side[i]])
   const bottom = pairs.map((p, i) => (diffs.includes(i) ? p[1 - side[i]] : p[side[i]]))
   return { top, bottom, diffs }
+}
+
+/** 사람마다 다른 판(그림도 다른 칸도 새로). 앞사람이 누른 자리를 따라 할 수 없게 한다 */
+export function makeBoards(rng: Rng, people: number): Board[] {
+  return Array.from({ length: people }, () => makeBoard(rng))
 }
 
 export function makeRecord(piece: Piece, ms: number): SpotRecord {

@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { playSfx } from '../../platform/sound'
+import { GameFrame } from '../shared/GameFrame'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { distanceOf, makeRecord, pickRound, positionAt, recordText, whyText } from './logic'
 import type { GaugeRecord, Round } from './logic'
-import '../shared/record.css'
 import './gauge.css'
 
 const TICK_MS = 16
@@ -120,42 +119,22 @@ export function GaugeGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{RULE}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 
   return (
-    <div className="rg-root">
-      <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
-      <div className="rg-stage">
-        <div className="gg-track" aria-hidden="true">
-          <div className="gg-zone" data-testid="gauge-zone" />
-          <div className="gg-center" />
-          <div
-            className={'gg-marker' + (phase === 'stopped' ? ' gg-fixed' : '')}
-            style={{ left: `${pos * 100}%` }}
-          />
-        </div>
-        <div className="gg-rec">
-          {lastRec ? recordText(lastRec) : retry ? '다시 하기' : ' '}
-        </div>
-      </div>
-      <div className="rg-after">
-        {phase === 'ready' && (
+    <GameFrame
+      rule={RULE}
+      turn={piece}
+      footer={
+        phase === 'ready' ? (
           <button key="start" type="button" className="rg-btn" onClick={guard(start)}>
             시작
           </button>
-        )}
-        {phase === 'running' && (
+        ) : phase === 'running' ? (
           <button
             key="stop"
             type="button"
@@ -171,9 +150,17 @@ export function GaugeGame({
           >
             멈춤
           </button>
-        )}
-        {phase === 'stopped' && <NextButton key="next" last={isLast} onNext={guard(next)} />}
+        ) : (
+          <NextButton key="next" last={isLast} onNext={guard(next)} />
+        )
+      }
+    >
+      <div className="gg-track" aria-hidden="true">
+        <div className="gg-zone" data-testid="gauge-zone" />
+        <div className="gg-center" />
+        <div className={'gg-marker' + (phase === 'stopped' ? ' gg-fixed' : '')} style={{ left: `${pos * 100}%` }} />
       </div>
-    </div>
+      <div className="gg-rec">{lastRec ? recordText(lastRec) : retry ? '다시 하기' : ' '}</div>
+    </GameFrame>
   )
 }

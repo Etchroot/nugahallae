@@ -14,8 +14,9 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-/* 누를 차례일 때는 조금 더 또렷하게 */
-.sequence-live .sequence-pad { opacity: 0.45; }
+/* 누를 차례일 때는 칸과 안내 글자를 또렷하게(보는 중과 헷갈리지 않게) */
+.sequence-live .sequence-pad { opacity: 0.6; }
+.sequence-go { color: var(--pl-text); font-size: 20px; font-weight: 700; }
 .sequence-pad.sequence-lit {
   opacity: 1;
   transform: scale(1.04);

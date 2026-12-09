@@ -155,7 +155,7 @@ export function MugunghwaGame({
               />
             </span>
             <span className="mugunghwa-steps" data-testid={`mugunghwa-pos-${i}`}>
-              {pos[i] >= GOAL ? '도착' : pos[i]}
+              {pos[i] >= GOAL ? '도착' : `${pos[i]}/${GOAL}`}
             </span>
           </li>
         ))}

@@ -39,6 +39,7 @@ const fire = (el: Element, type: string, id = 1) => act(() => { el.dispatchEvent
 const winFire = (type: string, id = 1) => act(() => { window.dispatchEvent(ev(type, id)) })
 const holdBtn = () => screen.getByRole('button', { name: '꾹 눌러 확인' })
 const html = () => document.body.innerHTML
+const turnText = () => screen.getByTestId('turn-label').textContent ?? ''
 
 function setup(liarIdx = 0) {
   const onFinish = vi.fn()
@@ -99,7 +100,7 @@ test('다른 손가락이 누르고 있을 때 다음 사람을 눌러도 카드
   setup(0)
   fire(holdBtn(), 'pointerdown', 1)
   click('다음 사람')
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[1].colorName} ${order[1].animalName}`)
   expect(html()).not.toContain('라이어예요')
   expect(html()).not.toContain('김밥')
   fire(holdBtn(), 'pointerup', 1)
@@ -116,7 +117,7 @@ test('토론·투표 단계에서도 제시어와 라이어 문구가 DOM에 없
   click('투표 시작')
   expect(html()).not.toContain('김밥')
   expect(html()).not.toContain('라이어예요')
-  expect(html()).not.toContain('라이어는 ')
+  expect(screen.queryByTestId('liar-who')).toBeNull()
 })
 
 test('투표는 pointerdown만으로는 선택되지 않는다(스크롤 오선택 방지)', () => {

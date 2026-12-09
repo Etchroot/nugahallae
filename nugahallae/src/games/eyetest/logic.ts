@@ -8,8 +8,8 @@ export const DIR_LABEL: Record<Dir, string> = { up: '위', down: '아래', left:
 
 /** 첫 고리의 지름(px) */
 export const START_PX = 120
-/** 단계마다 줄어드는 비율 */
-export const SHRINK = 0.72
+/** 단계마다 줄어드는 비율. 0.72에서는 마지막 고리가 3.2px라 찍기가 됐다. 0.79면 마지막이 약 9px(틈 1.8px)로 보인다 */
+export const SHRINK = 0.79
 export const MAX_STAGE = 12
 /** 한 단계를 고를 수 있는 시간 */
 export const LIMIT_MS = 5000

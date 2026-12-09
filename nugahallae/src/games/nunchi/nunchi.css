@@ -26,3 +26,7 @@
   line-height: 1;
   color: var(--pl-primary);
 }
+.nu-clash {
+  font-weight: 700;
+  color: var(--pl-warn-text);
+}

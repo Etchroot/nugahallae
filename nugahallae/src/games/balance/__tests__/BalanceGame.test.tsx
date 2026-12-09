@@ -134,3 +134,12 @@ test('진행 중 언마운트하면 타이머가 남지 않고 onFinish도 없�
   advance(40000)
   expect(onFinish).not.toHaveBeenCalled()
 })
+
+test('바람 방향을 무대에 보여 준다', () => {
+  mount()
+  expect(screen.getByTestId('balance-wind').textContent).toBe('바람이 막대를 밀어냄')
+  start()
+  run(32)
+  // rng 0.5 → 오른쪽으로 미는 바람
+  expect(screen.getByTestId('balance-wind').textContent).toBe('바람 →')
+})

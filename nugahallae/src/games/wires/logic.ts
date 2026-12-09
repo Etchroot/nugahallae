@@ -33,8 +33,12 @@ const PATTERNS: { p: Pattern; name: string }[] = [
   { p: 'striped', name: '줄무늬' },
 ]
 
+/**
+ * 전선 수는 인원의 배수(6명 이하 인원×2, 7명 이상 인원 수).
+ * 틀린 전선이 몇 번째로 잘릴지는 고르므로, 배수여야 모든 사람의 자르는 횟수(=걸릴 확률)가 같다.
+ */
 export function wireCount(players: number): number {
-  return Math.min(MAX_WIRES, players + 3)
+  return Math.min(MAX_WIRES, players <= 6 ? players * 2 : players)
 }
 
 export function wireSpecs(count: number): WireSpec[] {

@@ -15,7 +15,6 @@ import {
   ROUNDS,
   SHOW_MS,
   START_GUESS,
-  answerText,
   clampGuess,
   makeRecord,
   makeRounds,
@@ -42,7 +41,8 @@ export function DotsGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [rounds] = useState(() => makeRounds(rng))
+  // 문제는 사람마다 새로 낸다(개수 구간 구성은 같음). 다시 하기에서는 같은 문제를 쓴다
+  const [rounds, setRounds] = useState(() => makeRounds(rng))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const [round, setRound] = useState(0)
@@ -123,6 +123,7 @@ export function DotsGame({
       return
     }
     setIdx(idx + 1)
+    setRounds(makeRounds(rng))
     setRound(0)
     setGuesses([])
     setGuess(START_GUESS)
@@ -133,7 +134,6 @@ export function DotsGame({
     return (
       <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        <div className="rg-note dots-answer">{answerText(rounds)}</div>
       </GameFrame>
     )
   }
@@ -186,7 +186,7 @@ export function DotsGame({
       ) : phase === 'done' ? (
         <>
           <div className="rg-big">{guesses.join(' · ')}</div>
-          <div className="rg-note">세 문제 완료. 정답은 마지막에 공개</div>
+          <div className="rg-note">세 문제 완료. 오차는 마지막에 공개</div>
         </>
       ) : (
         <>

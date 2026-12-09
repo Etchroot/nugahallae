@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { MAX_MS, SIZE, makeBoard, recordText, slideTo, whyText } from './logic'
+import { MAX_MS, SIZE, makeBoards, recordText, slideTo, whyText } from './logic'
 import type { Dir, SlideRecord } from './logic'
 import './slide.css'
 
@@ -33,9 +33,10 @@ export function SlideGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모두에게 같은 판: 시작할 때 한 번만 만든다
-  const [board] = useState(() => makeBoard(rng))
+  // 사람마다 다른 판(최소 수는 같음): 시작할 때 사람 수만큼 만들어 둔다
+  const [boards] = useState(() => makeBoards(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const board = boards[Math.min(idx, boards.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [pos, setPos] = useState(board.start)
   const [elapsed, setElapsed] = useState(0)
@@ -133,8 +134,8 @@ export function SlideGame({
     setIdx(idx + 1)
     setLastRec(null)
     setElapsed(0)
-    posRef.current = board.start
-    setPos(board.start)
+    posRef.current = boards[idx + 1].start
+    setPos(boards[idx + 1].start)
     setP('ready')
   }
 

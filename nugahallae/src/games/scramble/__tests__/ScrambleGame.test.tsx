@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces } from '../../../domain/pieces'
 import { ScrambleGame } from '../ScrambleGame'
-import { MAX_MS, makePuzzles } from '../logic'
+import { MAX_MS, makePuzzleSets } from '../logic'
 import type { Puzzle } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
@@ -17,7 +17,9 @@ const seeded = (seed: number) => {
 }
 
 const order = drawPieces(2, () => 0.5)
-const puzzles = makePuzzles(seeded(3))
+// 사람마다 다른 낱말: 컴포넌트와 같은 씨앗으로 미리 뽑는다
+const sets = makePuzzleSets(seeded(3), order.length)
+const puzzles = sets[0]
 let clock = 0
 const now = () => clock
 
@@ -53,10 +55,10 @@ const solve = (p: Puzzle) => {
 }
 /** 섞여 나온 순서 그대로 눌러서 틀린다 */
 const fail = (p: Puzzle) => p.tiles.forEach((_, i) => tile(i))
-const playAll = (misses = 0) => {
+const playAll = (misses = 0, person = 0) => {
   start()
-  for (let k = 0; k < misses; k++) fail(puzzles[0])
-  puzzles.forEach(solve)
+  for (let k = 0; k < misses; k++) fail(sets[person][0])
+  sets[person].forEach(solve)
 }
 const next = () => {
   clock += 500
@@ -66,7 +68,7 @@ const slotsText = () => [...screen.getByTestId('slots').children].map((c) => c.t
 
 test('규칙 띠·차례·시작 버튼이 보이고, 시작 전에는 글자가 보이지 않는다', () => {
   mount()
-  expect(screen.getByText('글자 눌러 낱말 만들기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('글자 눌러 낱말 만들기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.queryByTestId('tiles')).toBeNull()
 })
@@ -113,17 +115,19 @@ test('네 낱말을 다 만들면 걸린 시간(벌점 포함)이 기록된다',
   mount()
   playAll()
   expect(screen.getByText('4.00초')).toBeTruthy()
+  expect(screen.getByTestId('done-note').textContent).toBe('')
   next()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
-  playAll(2)
+  playAll(2, 1)
   expect(screen.getByText('6.00초')).toBeTruthy()
+  expect(screen.getByTestId('done-note').textContent).toBe('오답 2번 +2초')
 })
 
 test('가장 오래 걸린 사람이 onFinish로 한 번', () => {
   const { onFinish } = mount()
   playAll(1)
   next()
-  playAll()
+  playAll(0, 1)
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[1].className).toContain('rg-lose')
@@ -155,4 +159,15 @@ test('진행 중 언마운트하면 타이머가 남지 않고 onFinish도 없�
   expect(vi.getTimerCount()).toBe(0)
   advance(60000)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('다음 사람에게는 다른 낱말이 나온다', () => {
+  mount()
+  playAll()
+  next()
+  start()
+  const shownTiles = [...screen.getByTestId('tiles').children].map((c) => c.textContent)
+  expect(shownTiles).toEqual(sets[1][0].tiles)
+  const first = new Set(sets[0].map((p) => p.word))
+  expect(sets[1].some((p) => first.has(p.word))).toBe(false)
 })

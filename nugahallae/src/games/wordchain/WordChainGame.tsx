@@ -128,7 +128,7 @@ export function WordChainGame({
           </button>
         ) : words.length > 1 ? (
           <button type="button" className="rg-btn rg-sub" disabled={done} onClick={guard(fake)}>
-            없는 말
+            앞 낱말은 없는 말
           </button>
         ) : null
       }
@@ -172,6 +172,7 @@ export function WordChainGame({
           <p className="wordchain-reason" role="alert">
             {reason}
           </p>
+          {words.length > 1 ? <p className="wordchain-tip">없는 말이면 함께 판단해 아래 버튼</p> : null}
         </>
       ) : (
         <p className="rg-note">한 사람당 12초</p>

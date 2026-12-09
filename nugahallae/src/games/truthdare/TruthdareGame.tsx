@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { haptic } from '../../platform/sdk'
 import { playSfx, playTickTrain } from '../../platform/sound'
 import { useTapGuard } from '../../app/useTapGuard'
-import { END_EFFECT_MS } from '../shared/timing'
-import { cardsOf, drawCard, pickPlayer } from './logic'
+import { TurnLabel } from '../shared/TurnLabel'
+import { setResultReason } from '../shared/resultDetail'
+import { SPIN_STEPS, cardsOf, drawCard, pickPlayer, spinDelays } from './logic'
 import type { CardKind } from './logic'
+import '../shared/record.css'
 import './truthdare.css'
 
-export const SPIN_MS = 800
-const SPIN_TICK_MS = 80
-const STEPS = SPIN_MS / SPIN_TICK_MS
-/** 멈춘 뒤 선택된 칸을 보여 주는 시간 */
-export const HOLD_MS = 300
+const DELAYS = spinDelays()
+const STEPS = SPIN_STEPS
+/** 룰렛이 도는 시간(약 2.4초). 점점 느려지다 멈춘다 */
+export const SPIN_MS = DELAYS.reduce((a, b) => a + b, 0)
+/** 멈춘 뒤 걸린 칸을 보여 주는 시간: 누가 걸렸는지 읽을 만큼 */
+export const HOLD_MS = 1000
+/** 완료를 누른 뒤 결과 화면으로 넘어가기까지. 걸린 사람은 이미 화면에 나와 있어 기다리지 않는다 */
+export const DONE_MS = 60
 
 type Phase = 'start' | 'spin' | 'choose' | 'card' | 'done'
 
@@ -35,18 +39,14 @@ export function TruthdareGame({
   const guard = useTapGuard(now)
   const used = useRef<Record<CardKind, number[]>>({ truth: [], dare: [] })
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const intervals = useRef<ReturnType<typeof setInterval>[]>([])
   const onFinishRef = useRef(onFinish)
   onFinishRef.current = onFinish
 
   useEffect(() => {
     const ts = timers.current
-    const is = intervals.current
     return () => {
       ts.forEach(clearTimeout)
-      is.forEach(clearInterval)
       ts.length = 0
-      is.length = 0
     }
   }, [])
 
@@ -60,19 +60,20 @@ export function TruthdareGame({
     setHl(at(0))
     setPhase('spin')
     let step = 0
-    const iv = setInterval(() => {
+    const tick = () => {
       step++
       setHl(at(step))
       playSfx('tick')
       if (step >= STEPS) {
-        clearInterval(iv)
         void haptic('tap')
         playSfx('chime')
-        // 선택된 칸이 하이라이트된 채 잠깐 머문 뒤 선택 화면으로 넘어간다.
+        // 걸린 칸이 하이라이트된 채 머문 뒤 선택 화면으로 넘어간다.
         timers.current.push(setTimeout(() => setPhase('choose'), HOLD_MS))
+        return
       }
-    }, SPIN_TICK_MS)
-    intervals.current.push(iv)
+      timers.current.push(setTimeout(tick, DELAYS[step]))
+    }
+    timers.current.push(setTimeout(tick, DELAYS[0]))
   }
 
   const choose = (k: CardKind) => {
@@ -99,7 +100,8 @@ export function TruthdareGame({
     setPhase('done')
     playSfx('success')
     const loser = order[selected]
-    timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
+    setResultReason('룰렛에 걸림')
+    timers.current.push(setTimeout(() => onFinishRef.current(loser), DONE_MS))
   }
 
   return (
@@ -136,7 +138,7 @@ export function TruthdareGame({
 
         {phase === 'choose' && (
           <>
-            <div className="td-turn">{pieceLabel(order[selected])} 차례</div>
+            <TurnLabel piece={order[selected]} suffix="걸림" />
             <div className="td-choices">
               <button type="button" className="td-btn" onClick={guard(() => choose('truth'))}>
                 진실
@@ -150,7 +152,7 @@ export function TruthdareGame({
 
         {(phase === 'card' || phase === 'done') && (
           <>
-            <div className="td-turn">{pieceLabel(order[selected])} 차례</div>
+            <TurnLabel piece={order[selected]} suffix="걸림" />
             <div className="td-kind">{kind === 'truth' ? '진실' : '미션'}</div>
             <div className="td-card">{cardsOf(kind)[card]}</div>
             <button
@@ -165,12 +167,6 @@ export function TruthdareGame({
               완료
             </button>
           </>
-        )}
-
-        {phase === 'done' && (
-          <div className="td-overlay" role="status">
-            {pieceLabel(order[selected])} 걸림
-          </div>
         )}
       </div>
     </div>

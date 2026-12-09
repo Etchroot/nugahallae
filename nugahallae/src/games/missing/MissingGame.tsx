@@ -9,7 +9,7 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { LIMIT_MS, SHOWN, SHOW_MS, WRONG_MS, makeQuestions, makeRecord, recordText, whyText } from './logic'
+import { LIMIT_MS, SHOWN, SHOW_MS, WRONG_MS, makeQuestionSets, makeRecord, recordText, whyText } from './logic'
 import type { MissingRecord } from './logic'
 import './missing.css'
 
@@ -34,8 +34,10 @@ export function MissingGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [questions] = useState(() => makeQuestions(rng))
+  const [sets] = useState(() => makeQuestionSets(rng, order.length))
   const [idx, setIdx] = useState(0)
+  // 지금 사람의 문제(사람마다 다른 그림)
+  const questions = sets[Math.min(idx, sets.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [note, setNote] = useState('')
@@ -180,6 +182,7 @@ export function MissingGame({
               </span>
             ))}
           </div>
+          <div className={'missing-pick' + (phase === 'answer' ? '' : ' missing-hide')}>보기</div>
           <div className={'rg-choices' + (phase === 'answer' ? '' : ' missing-hide')}>
             {cur.options.map((o, k) => (
               <button

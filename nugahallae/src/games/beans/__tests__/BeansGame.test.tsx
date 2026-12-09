@@ -56,7 +56,8 @@ const next = () => {
 
 test('처음에는 콩 12개가 접시에 있고 시작 전에는 끌리지 않는다', () => {
   mount()
-  expect(screen.getByText('콩을 그릇에 담기. 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('콩을 그릇에 담기 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByTestId('beans-status').textContent).toBe('10초 안에 콩을 그릇으로 끌기')
   expect(beans()).toHaveLength(12)
   toBowl(0)
   expect(inCount()).toBe(0)

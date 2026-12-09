@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
-import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import { PlayerTiles } from '../shared/PlayerTiles'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { END_EFFECT_MS } from '../shared/timing'
-import { ZERO_SETTLE_MS, draw, foldFinger, initFingers, newDeck, zeroed } from './logic'
+import { useLoseFinish } from '../shared/useLoseFinish'
+import { TIE_SUFFIX } from '../shared/useRecordFinish'
+import { draw, foldFinger, initFingers, newDeck, unfoldFinger, zeroed } from './logic'
 import type { Deck } from './logic'
 import '../shared/record.css'
 import './never.css'
@@ -27,55 +26,36 @@ export function NeverGame({
   const [round, setRound] = useState(1)
   const [fingers, setFingers] = useState<number[]>(() => initFingers(n))
   const [folded, setFolded] = useState<number[]>([])
-  const [overlay, setOverlay] = useState<string | null>(null)
-  const [locked, setLocked] = useState(false)
   const deckRef = useRef<Deck>(first.deck)
   const fingersRef = useRef(fingers)
   const foldedRef = useRef<number[]>([])
-  const decidedRef = useRef(false)
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const endTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
+  const { overlay, lose, done, isDone } = useLoseFinish(onFinish)
   const { guard } = useScreenGuard(now)
 
-  useEffect(
-    () => () => {
-      if (settleTimer.current !== null) clearTimeout(settleTimer.current)
-      if (endTimer.current !== null) clearTimeout(endTimer.current)
-    },
-    [],
-  )
-
-  const conclude = () => {
-    settleTimer.current = null
-    const zeros = zeroed(fingersRef.current)
-    if (zeros.length === 0) return
-    decidedRef.current = true
-    const loser = zeros[Math.min(zeros.length - 1, Math.floor(rng() * zeros.length))]
-    void haptic('error')
-    playSfx('loseSting')
-    setOverlay(`${pieceLabel(order[loser])} 손가락 다 접음`)
-    endTimer.current = setTimeout(() => onFinishRef.current(order[loser]), END_EFFECT_MS)
-  }
-
+  // 누르면 접고, 같은 라운드에 다시 누르면 편다(잘못 누른 것 취소)
   const onTileDown = (index: number) => {
-    if (decidedRef.current) return
-    if (foldedRef.current.includes(index)) return
-    fingersRef.current = foldFinger(fingersRef.current, index)
+    if (isDone()) return
+    const wasFolded = foldedRef.current.includes(index)
+    fingersRef.current = wasFolded
+      ? unfoldFinger(fingersRef.current, index)
+      : foldFinger(fingersRef.current, index)
     playSfx('never.fold', { pitch: 0.8 + 0.05 * fingersRef.current[index] })
-    foldedRef.current = [...foldedRef.current, index]
+    foldedRef.current = wasFolded
+      ? foldedRef.current.filter((i) => i !== index)
+      : [...foldedRef.current, index]
     setFingers(fingersRef.current)
     setFolded(foldedRef.current)
-    // 같은 순간 0이 된 다른 사람을 기다렸다가 확정한다
-    if (zeroed(fingersRef.current).length > 0 && settleTimer.current === null) {
-      setLocked(true)
-      settleTimer.current = setTimeout(conclude, ZERO_SETTLE_MS)
-    }
   }
 
+  // 판정은 라운드를 넘길 때 한다: 그 라운드에 0이 된 사람 모두가 대상이고, 여럿이면 그중 무작위
   const next = () => {
-    if (decidedRef.current || settleTimer.current !== null) return
+    if (isDone()) return
+    const zeros = zeroed(fingersRef.current)
+    if (zeros.length > 0) {
+      const loser = zeros[Math.min(zeros.length - 1, Math.floor(rng() * zeros.length))]
+      lose(order[loser], `손가락 다 접음${zeros.length > 1 ? TIE_SUFFIX : ''}`)
+      return
+    }
     const r = draw(deckRef.current, rng)
     deckRef.current = r.deck
     playSfx('cardFlip')
@@ -84,6 +64,7 @@ export function NeverGame({
     setSentence(r.sentence)
     setRound((k) => k + 1)
   }
+  const anyZero = zeroed(fingers).length > 0
 
   return (
     <div className="rg-root">
@@ -99,7 +80,7 @@ export function NeverGame({
           order={order}
           now={now}
           onTileDown={onTileDown}
-          disabled={(i) => decidedRef.current || folded.includes(i)}
+          disabled={() => done}
           renderStatus={(i) => (
             <>
               <span aria-hidden="true">✋ ×{fingers[i]}</span>
@@ -117,11 +98,11 @@ export function NeverGame({
       <div className="rg-after">
         <button
           type="button"
-          className={'rg-btn' + (locked ? ' nv-off' : '')}
-          aria-disabled={locked}
+          className={'rg-btn' + (done ? ' nv-off' : '')}
+          aria-disabled={done}
           onClick={guard(next)}
         >
-          다음 문장
+          {anyZero ? '결과 보기' : '다음 문장'}
           <svg
             aria-hidden="true"
             width="18"

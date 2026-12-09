@@ -2,14 +2,14 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { TypingGame } from '../TypingGame'
-import { LIMIT_MS, SENTENCES } from '../logic'
+import { LIMIT_MS, pickSentences } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
 const order = drawPieces(2, () => 0.5)
-// rng=0.5 → 열한 번째 문장
-const TARGET = SENTENCES[10]
+// 사람마다 다른 문장(rng 0.5로 섞은 앞 두 개)
+const [TARGET, SECOND] = pickSentences(() => 0.5, 2)
 let clock = 0
 const now = () => clock
 
@@ -42,13 +42,13 @@ const next = () => {
 
 test('시작 전에는 문장과 입력창이 없고, 시작하면 입력창에 초점이 간다', () => {
   mount()
-  expect(screen.getByText('똑같이 따라 쓰기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('똑같이 따라 쓰기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.queryByTestId('typing-input')).toBeNull()
   start()
   expect(screen.getByTestId('typing-target').textContent).toBe(TARGET)
   expect(document.activeElement).toBe(input())
   expect(input().value).toBe('')
-  expect(status()).toBe('첫 글자부터 시간 시작')
+  expect(status()).toBe('첫 글자부터 40초 안에')
 })
 
 test('시간은 시작 버튼이 아니라 첫 글자부터 잰다', () => {
@@ -97,9 +97,13 @@ test('사람이 바뀌면 입력창이 비고, 느린 사람이 벌칙으로 한
   expect(screen.queryByTestId('typing-input')).toBeNull()
   start()
   expect(input().value).toBe('')
+  // 다음 사람은 글자 수가 같은 다른 문장
+  expect(screen.getByTestId('typing-target').textContent).toBe(SECOND)
+  expect(SECOND).not.toBe(TARGET)
+  expect(SECOND.length).toBe(TARGET.length)
   type('ㅂ')
   advance(7500)
-  type(TARGET)
+  type(SECOND)
   expect(status()).toBe('7.50초')
   next()
   const items = screen.getAllByRole('listitem')
@@ -108,6 +112,17 @@ test('사람이 바뀌면 입력창이 비고, 느린 사람이 벌칙으로 한
   advance(5000)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[1])
+})
+
+test('중간에 틀리면 끝까지 치기 전에 바로 빨간 테두리', () => {
+  mount()
+  start()
+  type(TARGET.slice(0, 3))
+  expect(input().className).not.toContain('typing-off')
+  type(TARGET.slice(0, 2) + '갉' + TARGET.slice(3, 5))
+  expect(input().className).toContain('typing-off')
+  type(TARGET.slice(0, 5))
+  expect(input().className).not.toContain('typing-off')
 })
 
 test('40초가 지나면 남은 글자 수로 끝난다', () => {

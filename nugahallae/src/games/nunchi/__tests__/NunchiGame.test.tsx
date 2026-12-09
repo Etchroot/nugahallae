@@ -4,6 +4,7 @@ import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { NunchiGame } from '../NunchiGame'
 import { COUNT_STEP_MS, OVERLAP_MS } from '../logic'
 import { END_EFFECT_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -31,6 +32,11 @@ const press = (i: number) => {
   Object.assign(e, { pointerId: ++pid, pointerType: 'touch' })
   fireEvent(tile(i), e)
 }
+const overlay = () => document.querySelector('.rg-overlay')?.textContent
+const nm = (i: number) => `${order[i].colorName} ${order[i].animalName}`
+const clashed = (loser: number, group: number[]) =>
+  `${pieceLabel(order[loser])}\n${group.map(nm).join('·')} 겹침 (그중 랜덤)`
+const lastOne = (loser: number) => `${pieceLabel(order[loser])}\n끝까지 못 누름`
 const begin = (onFinish = vi.fn(), rng = () => 0) => {
   render(<NunchiGame order={order} onFinish={onFinish} rng={rng} now={now} />)
   fireEvent.click(screen.getByRole('button', { name: '시작' }))
@@ -81,7 +87,10 @@ test('겹침: 250ms 이내 두 사람 → 묶음 중 rng로 한 명, 햅틱 erro
   press(3)
   expect(screen.queryByText(/겹침/)).toBeNull()
   advance(OVERLAP_MS)
-  expect(screen.getByText(`${pieceLabel(order[3])} 겹침`)).toBeTruthy()
+  expect(overlay()).toBe(clashed(3, [1, 3]))
+  // 겹친 칸은 모두 '겹침'으로 표시된다
+  expect(screen.getAllByText('겹침')).toHaveLength(2)
+  expect(getResultDetail().reason).toBe(`${nm(1)}·${nm(3)} 겹침 (그중 랜덤)`)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(END_EFFECT_MS - 1)
@@ -101,7 +110,7 @@ test('연쇄 겹침: 같은 순간 세 번째 손가락도 후보에 들어간�
   press(1)
   press(2)
   advance(OVERLAP_MS)
-  expect(screen.getByText(`${pieceLabel(order[2])} 겹침`)).toBeTruthy()
+  expect(overlay()).toBe(clashed(2, [0, 1, 2]))
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledWith(order[2])
 })
@@ -114,7 +123,7 @@ test('겹침 없이 n-1명이 누르면 남은 한 명이 마지막', () => {
   advance(1000)
   press(1)
   advance(OVERLAP_MS)
-  expect(screen.getByText(`${pieceLabel(order[2])} 마지막`)).toBeTruthy()
+  expect(overlay()).toBe(lastOne(2))
   expect(haptic).toHaveBeenCalledTimes(1)
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
@@ -136,7 +145,7 @@ test('4명: n-1번째 뒤 249ms에 마지막 사람이 누르면 겹침(두 명 
   advance(OVERLAP_MS - 1)
   press(3)
   advance(OVERLAP_MS)
-  expect(screen.getByText(`${pieceLabel(order[3])} 겹침`)).toBeTruthy()
+  expect(overlay()).toBe(clashed(3, [2, 3]))
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledWith(order[3])
 })
@@ -146,7 +155,7 @@ test('4명: 같은 249ms 겹침에서 rng가 낮으면 n-1번째 사람이 loser
   advance(OVERLAP_MS - 1)
   press(3)
   advance(OVERLAP_MS)
-  expect(screen.getByText(`${pieceLabel(order[2])} 겹침`)).toBeTruthy()
+  expect(overlay()).toBe(clashed(2, [2, 3]))
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledWith(order[2])
 })
@@ -154,7 +163,7 @@ test('4명: 같은 249ms 겹침에서 rng가 낮으면 n-1번째 사람이 loser
 test('4명: n-1번째 뒤 251ms에 누르면 이미 마지막으로 확정되어 늦은 터치는 무시', () => {
   const onFinish = upToThree(() => 0)
   advance(OVERLAP_MS + 1)
-  expect(screen.getByText(`${pieceLabel(order[3])} 마지막`)).toBeTruthy()
+  expect(overlay()).toBe(lastOne(3))
   press(3)
   advance(END_EFFECT_MS)
   expect(screen.queryByText(/겹침/)).toBeNull()
@@ -167,7 +176,7 @@ test('첫 입력 전에는 시간 제한 없이 기다려도 된다', () => {
   const onFinish = begin()
   advance(600000)
   expect(onFinish).not.toHaveBeenCalled()
-  expect(screen.queryByText(/겹침$|마지막$/)).toBeNull()
+  expect(overlay()).toBeUndefined()
 })
 
 test('백그라운드로 가면 그 판은 무효 + 다시 하기, 다시 시작할 수 있다', () => {

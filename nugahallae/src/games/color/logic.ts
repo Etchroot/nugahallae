@@ -17,13 +17,16 @@ export interface InkColor {
   hex: string
 }
 
-/** 색약을 고려해 초록은 뺀 4색. 답 버튼 배치 순서이기도 하다 */
+/**
+ * 색약을 고려해 초록은 뺀 4색. 답 버튼 배치 순서이기도 하다.
+ * 노랑은 밝은 배경에서 보이게 하면 갈색이 되어 이름과 어긋나므로 검정을 쓰고,
+ * 보라는 파랑과 헷갈리지 않게 붉은 쪽으로 옮겼다.
+ */
 export const COLORS: InkColor[] = [
   { id: 'red', name: '빨강', hex: '#F04452' },
   { id: 'blue', name: '파랑', hex: '#3182F6' },
-  // 라이트 배경에서 큰 글자 대비 3:1 이상이 되도록 짙은 호박색을 쓴다(#FFC342는 1.6:1이라 안 보임).
-  { id: 'yellow', name: '노랑', hex: '#B7791F' },
-  { id: 'purple', name: '보라', hex: '#8B5CF6' },
+  { id: 'black', name: '검정', hex: '#191F28' },
+  { id: 'purple', name: '보라', hex: '#9C36B5' },
 ]
 
 export interface Question {
@@ -48,6 +51,30 @@ export function makeQuestions(rng: Rng, count = QUESTION_COUNT): Question[] {
     }
   }
   return out
+}
+
+/** 같은 문제 묶음을 순서만 바꾼다. 문제 구성이 같으니 난이도는 같고, 앞사람 답을 외워도 쓸 수 없다 */
+export function shuffleQuestions(base: Question[], rng: Rng): Question[] {
+  const out = [...base]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = pick(i + 1, rng)
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+/** 사람마다 쓸 문제 순서. 바로 앞사람과 똑같은 순서는 피한다 */
+export function makeQuestionSets(people: number, rng: Rng, count = QUESTION_COUNT): Question[][] {
+  const base = makeQuestions(rng, count)
+  const key = (qs: Question[]) => qs.map((q) => q.word + q.ink).join(',')
+  const sets: Question[][] = []
+  for (let p = 0; p < people; p++) {
+    let next = shuffleQuestions(base, rng)
+    // 모두 같은 문제뿐이면 순서를 바꿔도 같으므로 몇 번만 다시 섞는다
+    for (let k = 0; k < 5 && p > 0 && key(next) === key(sets[p - 1]); k++) next = shuffleQuestions(base, rng)
+    sets.push(next)
+  }
+  return sets
 }
 
 export interface ColorRecord {

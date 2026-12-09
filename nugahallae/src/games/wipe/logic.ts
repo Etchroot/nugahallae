@@ -55,7 +55,8 @@ export function secText(ms: number): string {
 }
 
 export function recordText(r: WipeRecord): string {
-  return r.left > 0 ? `30초 + ${r.left}칸` : secText(r.ms)
+  // 남은 칸은 칸당 1초로 더해 한 단위(초)로 보여 준다
+  return r.left > 0 ? `${Math.round(scoreOf(r) / 1000)}초 (${r.left}칸 남음)` : secText(r.ms)
 }
 
 export function whyText(r: WipeRecord): string {

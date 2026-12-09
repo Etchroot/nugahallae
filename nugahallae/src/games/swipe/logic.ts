@@ -51,6 +51,11 @@ export function makeQuestions(rng: Rng): Question[] {
   return out
 }
 
+/** 사람마다 다른 12문제. 빨강 4개 규칙이 같아 난이도는 같고, 앞사람 순서를 외워 둘 수 없다 */
+export function makeQuestionSets(rng: Rng, people: number): Question[][] {
+  return Array.from({ length: people }, () => makeQuestions(rng))
+}
+
 /** 그 문제에서 밀어야 하는 방향 */
 export function expectedDir(q: Question): Dir {
   return q.red ? opposite(q.dir) : q.dir

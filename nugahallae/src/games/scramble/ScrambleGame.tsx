@@ -8,12 +8,13 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { MAX_MS, PENALTY_MS, assemble, makePuzzles, makeRecord, recordText, whyText } from './logic'
+import { MAX_MS, PENALTY_MS, assemble, makePuzzleSets, makeRecord, recordText, whyText } from './logic'
 import type { ScrambleRecord } from './logic'
 import './scramble.css'
 
 const RULE = '글자 눌러 낱말 만들기. 가장 느리면 벌칙'
 const TICK_MS = 100
+const PENALTY_SEC = PENALTY_MS / 1000
 
 type Phase = 'ready' | 'playing' | 'done'
 
@@ -23,8 +24,10 @@ export function ScrambleGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [puzzles] = useState(() => makePuzzles(rng))
+  // 사람마다 다른 낱말(글자 수 구성은 같다)
+  const [sets] = useState(() => makePuzzleSets(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const puzzles = sets[Math.min(idx, sets.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [shown, setShown] = useState(0)
@@ -33,6 +36,7 @@ export function ScrambleGame({
   const [miss, setMiss] = useState(false)
   const [records, setRecords] = useState<ScrambleRecord[]>([])
   const [lastRec, setLastRec] = useState<ScrambleRecord | null>(null)
+  const [wrongs, setWrongs] = useState(0)
   const run = useRef({ phase: 'ready' as Phase, t0: 0, penalty: 0, q: 0, picked: [] as number[] })
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
   const { guard, prime } = useScreenGuard(now)
@@ -77,6 +81,7 @@ export function ScrambleGame({
     setShown(0)
     setPicked([])
     setMiss(false)
+    setWrongs(0)
     setPhase('playing')
     interval.current = setInterval(() => {
       const e = elapsed()
@@ -101,6 +106,7 @@ export function ScrambleGame({
       r.penalty += PENALTY_MS
       playSfx('buzz')
       setMiss(true)
+      setWrongs((n) => n + 1)
       setShown(Math.min(elapsed(), MAX_MS))
       return
     }
@@ -162,7 +168,7 @@ export function ScrambleGame({
       {phase === 'playing' && (
         <>
           <p className="rg-note" data-testid="progress">
-            {q + 1} / {puzzles.length} · {(shown / 1000).toFixed(1)}초{miss ? ' · 오답 +1초' : ''}
+            {q + 1} / {puzzles.length} · {(shown / 1000).toFixed(1)}초{miss ? ` · 오답 +${PENALTY_SEC}초` : ''}
           </p>
           <div className="scramble-row" data-testid="slots">
             {puzzle.tiles.map((_, k) => {
@@ -173,7 +179,7 @@ export function ScrambleGame({
                   type="button"
                   data-testid={`slot-${k}`}
                   className={'scramble-slot' + (filled ? ' scramble-filled' : '')}
-                  aria-label={filled ? `${k + 1}번째 칸 ${puzzle.tiles[picked[k]]}, 누르면 되돌려요` : `${k + 1}번째 칸 비어 있음`}
+                  aria-label={filled ? `${k + 1}번째 칸 ${puzzle.tiles[picked[k]]}, 누르면 되돌리기` : `${k + 1}번째 칸 비어 있음`}
                   disabled={!filled}
                   onClick={() => drop(k)}
                 >
@@ -205,7 +211,9 @@ export function ScrambleGame({
       {phase === 'done' && lastRec && (
         <>
           <div className="rg-big">{recordText(lastRec)}</div>
-          <p className="rg-note">{lastRec.ms >= MAX_MS ? '시간 종료' : '틀린 만큼 시간 추가'}</p>
+          <p className="rg-note" data-testid="done-note">
+            {lastRec.ms >= MAX_MS ? '시간 종료' : wrongs > 0 ? `오답 ${wrongs}번 +${wrongs * PENALTY_SEC}초` : ''}
+          </p>
         </>
       )}
     </GameFrame>

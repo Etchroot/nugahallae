@@ -46,7 +46,7 @@ test('시작 낱말과 규칙 띠가 보이고, 시작 전에는 입력창이 �
   expect(screen.queryByLabelText('낱말 입력')).toBeNull()
   start()
   expect(screen.getByLabelText('낱말 입력')).toBeTruthy()
-  expect(screen.queryByRole('button', { name: '없는 말' })).toBeNull()
+  expect(screen.queryByRole('button', { name: '앞 낱말은 없는 말' })).toBeNull()
 })
 
 test('맞는 낱말을 적으면 다음 사람으로 넘어가고 시간이 다시 찬다', () => {
@@ -74,7 +74,8 @@ test('조건에 안 맞으면 이유를 보여 주고 차례와 시간은 그대
   advance(5950)
   expect(screen.queryByRole('status')).toBeNull()
   advance(50)
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])} 시간 초과`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])}
+시간 초과`)
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[0])
@@ -100,9 +101,11 @@ test('없는 말를 누르면 방금 적은 사람이 벌칙', () => {
   advance(500)
   type('자갈밭')
   expect(turnText()).toContain(order[2].animalName)
+  expect(screen.getByText('없는 말이면 함께 판단해 아래 버튼')).toBeTruthy()
   advance(500)
-  fireEvent.click(screen.getByRole('button', { name: '없는 말' }))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 없는 말 입력`)
+  fireEvent.click(screen.getByRole('button', { name: '앞 낱말은 없는 말' }))
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}
+없는 말 입력`)
   expect(haptic).toHaveBeenCalledTimes(1)
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
@@ -120,7 +123,8 @@ test('12초를 넘기면 지금 차례인 사람이 벌칙', () => {
   advance(LIMIT_MS - 1)
   expect(screen.queryByRole('status')).toBeNull()
   advance(1)
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 시간 초과`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}
+시간 초과`)
   type('자두')
   expect(screen.getByTestId('wordchain-word').textContent).toBe('과자')
   advance(END_EFFECT_MS)

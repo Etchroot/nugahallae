@@ -175,7 +175,7 @@ export function RhythmGame({
       ? '박자 듣기'
       : tapping
         ? '같은 박자로 네 번 누르기'
-        : note
+        : note || '시작 누르면 박자 네 번'
 
   return (
     <GameFrame

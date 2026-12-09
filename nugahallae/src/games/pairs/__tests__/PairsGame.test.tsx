@@ -45,7 +45,7 @@ const mount = (onFinish = vi.fn()) => {
 
 test('규칙 띠·차례·점수 칩·카드 16장', () => {
   mount()
-  expect(screen.getByText('같은 그림 찾기. 가장 적으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('같은 그림 찾기 가장 적으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getAllByRole('button')).toHaveLength(16)
   expect(screen.getByLabelText(`${pieceLabel(order[1])} 0쌍`)).toBeTruthy()
@@ -83,7 +83,7 @@ test('끝까지: 가장 적게 맞춘 사람이 onFinish로 한 번', () => {
   matchOne()
   missOne() // 2번(2쌍) → 0번
   for (let k = 0; k < 5; k++) matchOne() // 0번 5쌍
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 1쌍, 가장 적음`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n1쌍, 가장 적음`)
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)

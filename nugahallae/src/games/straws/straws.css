@@ -25,13 +25,7 @@
   font-size: 15px;
   font-weight: 700;
   text-align: center;
-}
-.st-turn {
-  margin-top: 20px;
-  padding: 0 16px;
-  font-size: 20px;
-  font-weight: 700;
-  text-align: center;
+  white-space: pre-line;
 }
 .st-stage {
   position: relative;
@@ -98,9 +92,11 @@
   font-size: 22px;
   font-weight: 700;
   text-align: center;
+  white-space: pre-line;
   z-index: 3;
 }
 .st-hint {
+  min-height: 20px;
   margin: 0 16px 34px;
   font-size: 15px;
   color: var(--pl-text-3);

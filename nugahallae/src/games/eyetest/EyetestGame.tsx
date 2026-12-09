@@ -10,7 +10,6 @@ import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  DIRS,
   DIR_LABEL,
   LIMIT_MS,
   MAX_STAGE,
@@ -28,7 +27,9 @@ import './eyetest.css'
 const TICK_MS = 100
 /** 새 고리가 나온 직후의 연타를 막는 시간 */
 export const ANSWER_LOCK_MS = 200
-const RULE = '고리의 트인 쪽 맞히기. 먼저 틀리면 벌칙'
+const RULE = '고리의 트인 쪽 맞히기. 통과 단계 적으면 벌칙'
+/** 방향 버튼을 실제 방향과 같은 자리에 놓는다(위 / 왼쪽·아래·오른쪽) */
+const PAD: Dir[] = ['up', 'left', 'down', 'right']
 
 const ARROW_TURN: Record<Dir, number> = { up: 0, right: 90, down: 180, left: 270 }
 
@@ -65,6 +66,8 @@ export function EyetestGame({
   const [dir, setDir] = useState<Dir>('right')
   const [passed, setPassed] = useState(0)
   const [endNote, setEndNote] = useState('')
+  /** 이번 단계의 남은 시간 비율(1 → 0) */
+  const [left, setLeft] = useState(1)
   const [records, setRecords] = useState<EyeRecord[]>([])
   const phaseRef = useRef<Phase>('ready')
   const stageRef = useRef(0)
@@ -100,6 +103,7 @@ export function EyetestGame({
     t0.current = now()
     setStage(s)
     setDir(d)
+    setLeft(1)
   }
 
   const end = (count: number, note: string) => {
@@ -120,9 +124,13 @@ export function EyetestGame({
     setP('play')
     interval.current = setInterval(() => {
       if (phaseRef.current !== 'play') return
-      if (now() - t0.current >= LIMIT_MS) {
+      const el = now() - t0.current
+      if (el >= LIMIT_MS) {
+        setLeft(0)
         playSfx('buzz')
         end(stageRef.current, '시간 초과')
+      } else {
+        setLeft(1 - el / LIMIT_MS)
       }
     }, TICK_MS)
   }
@@ -162,6 +170,7 @@ export function EyetestGame({
     setStage(0)
     setPassed(0)
     setEndNote('')
+    setLeft(1)
     setP('ready')
   }
 
@@ -218,15 +227,22 @@ export function EyetestGame({
           </svg>
         )}
       </div>
+      <div className="eyetest-bar" aria-hidden="true">
+        <div
+          className={'eyetest-fill' + (left < 0.3 ? ' eyetest-low' : '')}
+          data-testid="eyetest-time"
+          style={{ width: `${(phase === 'ready' ? 1 : left) * 100}%` }}
+        />
+      </div>
       <div className="rg-note" data-testid="eyetest-note">
         {note}
       </div>
-      <div className="rg-choices">
-        {DIRS.map((d) => (
+      <div className="eyetest-pad">
+        {PAD.map((d) => (
           <button
             key={d}
             type="button"
-            className="rg-choice eyetest-dir"
+            className={`rg-choice eyetest-dir eyetest-${d}`}
             disabled={phase !== 'play'}
             onClick={() => answer(d)}
           >

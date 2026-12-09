@@ -166,15 +166,9 @@ export function JumpGame({
 
   if (ranked) {
     return (
-      <div className="rg-root">
-        <div className="rg-bar">{RULE}</div>
+      <GameFrame rule={RULE} overlay={overlay}>
         <RankList rows={ranked.map((r) => ({ piece: r.piece, text: recordText(r) }))} />
-        {overlay && (
-          <div className="rg-overlay" role="status">
-            {overlay}
-          </div>
-        )}
-      </div>
+      </GameFrame>
     )
   }
 
@@ -208,7 +202,7 @@ export function JumpGame({
     >
       <div className="jump-count">
         넘은 개수
-        <b data-testid="jump-count">{cleared}</b>/ {OBSTACLES}
+        <b data-testid="jump-count">{cleared}</b> / {OBSTACLES}
       </div>
       <div
         className="jump-field"

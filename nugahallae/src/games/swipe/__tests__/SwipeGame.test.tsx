@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { SwipeGame } from '../SwipeGame'
 import { RECORD_END_MS } from '../../shared/timing'
-import { MAX_MS, QUESTIONS, expectedDir, makeQuestions, opposite } from '../logic'
+import { MAX_MS, QUESTIONS, RED_COUNT, expectedDir, makeQuestionSets, makeQuestions, opposite } from '../logic'
 import type { Dir } from '../logic'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -52,7 +52,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보이고 시작 전에는 화살표가 없다', () => {
   mount()
-  expect(screen.getByText('파랑은 그대로, 빨강은 반대로. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('파랑은 그대로, 빨강은 반대로 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.queryByTestId('swipe-arrow')).toBeNull()
 })
@@ -118,9 +118,11 @@ test('끝까지 진행하면 가장 오래 걸린 사람으로 onFinish 1회', (
   playRound(5500, 1) // 6.5초
   expect(screen.queryByRole('button', { name: '다음 사람' })).toBeNull()
   next()
+  // 순위 화면의 규칙 띠도 진행 중 화면과 같은 두 줄
+  expect(document.querySelector('.rg-bar')?.textContent).toBe('파랑은 그대로, 빨강은 반대로\n가장 느리면 벌칙')
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[2]))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])} 6.50초로 가장 느림`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[2])}\n6.50초로 가장 느림`)
   act(() => {
     vi.advanceTimersByTime(RECORD_END_MS - 1)
   })
@@ -140,4 +142,34 @@ test('진행 중 언마운트하면 타이머가 남지 않는다', () => {
   unmount()
   expect(vi.getTimerCount()).toBe(0)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('사람마다 다른 문제가 나오고 빨강 4개는 같다', () => {
+  const seeded = () => {
+    let s = 5
+    return () => {
+      s = (s * 1664525 + 1013904223) % 4294967296
+      return s / 4294967296
+    }
+  }
+  const sets = makeQuestionSets(seeded(), 2)
+  expect(sets[1]).not.toEqual(sets[0])
+  for (const set of sets) expect(set.filter((q) => q.red)).toHaveLength(RED_COUNT)
+  render(<SwipeGame order={order} onFinish={vi.fn()} rng={seeded()} now={now} />)
+  const shown = () => {
+    const seen: string[] = []
+    for (let i = 0; i < QUESTIONS; i++) {
+      const arrow = screen.getByTestId('swipe-arrow')
+      seen.push(`${arrow.getAttribute('data-dir')}${arrow.getAttribute('data-red')}`)
+      if (i < QUESTIONS - 1) swipe('up')
+    }
+    swipe('up')
+    return seen
+  }
+  const code = (set: typeof sets[number]) => set.map((q) => `${q.dir}${q.red ? '1' : '0'}`)
+  start()
+  expect(shown()).toEqual(code(sets[0]))
+  next()
+  start()
+  expect(shown()).toEqual(code(sets[1]))
 })

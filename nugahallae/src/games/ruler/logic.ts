@@ -1,7 +1,7 @@
 import type { Piece } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 
-/** CSS 기준 1cm = 37.8px */
+/** CSS 기준 1cm = 37.8px. 실제 길이는 폰마다 달라서 화면에 1cm 기준 막대를 함께 보여 준다 */
 export const CM_PX = 37.8
 /** 이보다 짧은 선은 무시하고 다시 그리게 한다 */
 export const MIN_CM = 0.5
@@ -45,7 +45,7 @@ export function makeRecord(piece: Piece, cm: number, target: number): RulerRecor
 }
 
 export function recordText(r: RulerRecord): string {
-  return `${r.cm.toFixed(1)}cm (±${r.err.toFixed(1)}cm)`
+  return `${r.cm.toFixed(1)}cm (${r.err.toFixed(1)}cm 차이)`
 }
 
 export function whyText(r: RulerRecord): string {

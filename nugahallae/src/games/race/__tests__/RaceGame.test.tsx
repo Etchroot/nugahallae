@@ -40,7 +40,7 @@ const positions = () => screen.getAllByTestId('race-runner').map((el) => Number(
 
 test('출발 전에는 모두 출발선에 있고 출발 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('끝까지 지켜보기. 꼴찌면 벌칙')).toBeTruthy()
+  expect(screen.getByText('끝까지 지켜보기 꼴찌면 벌칙')).toBeTruthy()
   expect(screen.getByText('출발 누르면 함께 달리기')).toBeTruthy()
   expect(positions()).toEqual([0, 0, 0, 0])
   expect(screen.getByRole('button', { name: '출발' })).toBeTruthy()

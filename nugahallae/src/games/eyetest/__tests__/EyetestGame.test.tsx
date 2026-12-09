@@ -48,9 +48,11 @@ const wrong = () => tap(DIRS.find((d) => d !== shownDir())!)
 
 test('방향 버튼 4개가 글자와 함께 보이고, 시작 전에는 고리가 없다', () => {
   mount()
-  expect(screen.getByText('고리의 트인 쪽 맞히기. 먼저 틀리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('고리의 트인 쪽 맞히기 통과 단계 적으면 벌칙')).toBeTruthy()
   for (const d of DIRS) expect(screen.getByRole('button', { name: DIR_LABEL[d] })).toBeTruthy()
   expect(screen.queryByTestId('eyetest-ring')).toBeNull()
+  // 버튼 자리가 실제 방향과 같다
+  for (const d of DIRS) expect(screen.getByRole('button', { name: DIR_LABEL[d] }).className).toContain(`eyetest-${d}`)
 })
 
 test('맞히면 고리가 작아지고 방향이 바뀐다', () => {
@@ -82,6 +84,16 @@ test('5초 안에 고르지 않으면 끝난다', () => {
   clock += LIMIT_MS
   act(() => { vi.advanceTimersByTime(200) })
   expect(screen.getByTestId('eyetest-note').textContent).toBe('통과 1단계 · 시간 초과')
+})
+
+test('단계마다 남은 시간 막대가 줄고, 맞히면 다시 찬다', () => {
+  mount()
+  start()
+  clock += LIMIT_MS / 2
+  act(() => { vi.advanceTimersByTime(100) })
+  expect(screen.getByTestId('eyetest-time').style.width).toBe('50%')
+  right()
+  expect(screen.getByTestId('eyetest-time').style.width).toBe('100%')
 })
 
 test('12단계를 모두 맞히면 끝난다', () => {

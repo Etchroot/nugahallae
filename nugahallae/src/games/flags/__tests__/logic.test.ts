@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import {
-  ANSWERS, LIMIT_MS, QUESTION_COUNT, START_STATE, applyAnswer, makeQuestions, makeRecord, recordText, scoreOf,
+  ANSWERS, LIMIT_MS, QUESTION_COUNT, START_STATE, applyAnswer, kindOf, makeQuestions, makeRecord, recordText, remix, scoreOf,
   whyText,
 } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
@@ -81,11 +81,36 @@ test('기록: 틀릴 때마다 1초, 못 풀면 30초와 남은 문제', () => {
   expect(recordText(clean)).toBe('8.20초')
   const sloppy = makeRecord(pieces[1], 8200, 2, 0)
   expect(sloppy.ms).toBe(10200)
-  expect(recordText(sloppy)).toBe('10.20초 (실수 2번)')
+  expect(recordText(sloppy)).toBe('10.20초 (실수 2번 +2초)')
   expect(whyText(sloppy)).toBe('10.20초로 가장 느림')
   const late = makeRecord(pieces[1], LIMIT_MS, 1, 3)
   expect(recordText(late)).toBe('30초 (3문제 남음)')
   expect(whyText(late)).toBe('끝까지 못 풂')
   expect(scoreOf(late)).toBeGreaterThan(scoreOf(makeRecord(pieces[0], LIMIT_MS, 0, 0)))
   expect(scoreOf(sloppy)).toBeGreaterThan(scoreOf(clean))
+})
+
+test('remix: 종류 구성은 같고 순서·깃발은 새로, 규칙은 그대로', () => {
+  const texts = new Set<string>()
+  for (let s = 1; s <= 40; s++) {
+    const rng = seeded(s)
+    const base = makeQuestions(rng)
+    const qs = remix(base, rng)
+    expect(qs).toHaveLength(QUESTION_COUNT)
+    expect(qs.map(kindOf).sort()).toEqual(base.map(kindOf).sort())
+    let state = START_STATE
+    qs.forEach((q, i) => {
+      expect(q.before).toEqual(state)
+      expect(q.after).toEqual(applyAnswer(state, q.answer))
+      if (q.answer === 'stay') {
+        if (i > 0) expect(qs[i - 1].answer).not.toBe('stay')
+      } else {
+        expect(q.after).not.toEqual(state)
+      }
+      state = q.after
+    })
+    texts.add(qs.map((q) => q.text).join('|'))
+    expect(qs.map((q) => q.text)).not.toEqual(base.map((q) => q.text))
+  }
+  expect(texts.size).toBeGreaterThan(35)
 })

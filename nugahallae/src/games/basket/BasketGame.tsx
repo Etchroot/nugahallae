@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
@@ -9,11 +8,12 @@ import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  BALL_D, BALL_X, BALL_Y, BASKET_Y, H, THROWS, W,
-  clampPull, flightAnimMs, launchOf, makeRecord, pickBasket, positionAt, recordText, resolveThrow, whyText,
+  BALL_D, BALL_X, BALL_Y, BASKET_Y, H, PREVIEW_SHOWN, PREVIEW_STEPS, THROWS, W,
+  clampPull, flightAnimMs, launchOf, makeBaskets, makeRecord, positionAt, recordText, resolveThrow, whyText,
 } from './logic'
 import type { BasketRecord, Launch, Resolved } from './logic'
 import '../shared/record.css'
@@ -42,8 +42,8 @@ export function BasketGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모든 사람이 같은 바구니(판마다 한 번)
-  const [basket] = useState(() => pickBasket(rng))
+  // 사람마다·던질 때마다 바구니 자리가 바뀐다(거리 구성은 모두 같음)
+  const [baskets] = useState(() => makeBaskets(rng, order.length))
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('aim')
   const [made, setMade] = useState(0)
@@ -203,7 +203,7 @@ export function BasketGame({
       return
     }
     playSfx('whoosh')
-    fly(l, resolveThrow(l, basket))
+    fly(l, resolveThrow(l, baskets[idx][Math.min(thrownRef.current, THROWS - 1)]))
   }
 
   const onCancel = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -227,6 +227,7 @@ export function BasketGame({
   }
 
   const piece: Piece = order[Math.min(idx, order.length - 1)]
+  const basket = baskets[Math.min(idx, order.length - 1)][Math.min(thrown, THROWS - 1)]
   const isLast = idx + 1 >= order.length
 
   if (ranked) {
@@ -243,7 +244,7 @@ export function BasketGame({
     )
   }
 
-  // 당기는 동안: 공이 손가락을 따라오고(최대 길이 제한) 예상 궤적을 점선으로 보여 준다
+  // 당기는 동안: 공이 손가락을 따라오고(최대 길이 제한) 예상 궤적의 앞부분만 점선으로 보여 준다
   let drawBall = ball
   const preview: Pt[] = []
   if (phase === 'aim' && pull) {
@@ -252,7 +253,7 @@ export function BasketGame({
     const l = launchOf(pull.x - BALL_X, pull.y - BALL_Y)
     if (l) {
       const tEnd = resolveThrow(l, basket).tEnd
-      for (let i = 0; i <= 16; i++) preview.push(positionAt(l, (tEnd * i) / 16))
+      for (let i = 0; i <= PREVIEW_SHOWN; i++) preview.push(positionAt(l, (tEnd * i) / PREVIEW_STEPS))
     }
   }
 
@@ -263,7 +264,7 @@ export function BasketGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage bk-stage">
         <div className="bk-info">
           <span className="bk-count">{`${made}/${THROWS}`}</span>
@@ -298,6 +299,11 @@ export function BasketGame({
           )}
           {phase === 'aim' && pull && (
             <line className="bk-pull" x1={BALL_X} y1={BALL_Y} x2={drawBall.x} y2={drawBall.y} />
+          )}
+          {phase === 'aim' && !pull && thrown === 0 && (
+            <text className="bk-hint" x={W / 2} y={BALL_Y + 64} textAnchor="middle">
+              공을 아래로 당겼다 놓기
+            </text>
           )}
           <circle className="bk-ball" cx={drawBall.x} cy={drawBall.y} r={BALL_D / 2} />
         </svg>

@@ -16,7 +16,12 @@ function seeded(seed: number) {
 }
 
 const order = drawPieces(2, () => 0.5)
-const problems = makeProblems(seeded(5))
+// 사람마다 다른 문제: 같은 rng에서 차례로 만든다
+const sets = (() => {
+  const r = seeded(5)
+  return order.map(() => makeProblems(r))
+})()
+const problems = sets[0]
 let clock = 0
 const now = () => clock
 
@@ -44,9 +49,9 @@ const next = () => {
   clock += 500
   fireEvent.click(screen.getByRole('button', { name: /^(다음 사람|결과 보기)$/ }))
 }
-const pick = (q: number, right: boolean, thinkMs = 480) => {
+const pick = (q: number, right: boolean, thinkMs = 480, who = 0) => {
   run(thinkMs)
-  const a = answerOf(problems[q])
+  const a = answerOf(sets[who][q])
   const slot = right ? a : (a + 1) % 5
   fireEvent.click(screen.getByRole('button', { name: `${slot + 1}번 칸` }))
   run(ANIM_MS + 32)
@@ -54,7 +59,7 @@ const pick = (q: number, right: boolean, thinkMs = 480) => {
 
 test('칸을 고르면 공이 내려오고 맞았는지 알려 준다', () => {
   mount()
-  expect(screen.getByText('공이 떨어질 칸 맞히기. 적게 맞히면 벌칙')).toBeTruthy()
+  expect(screen.getByText('공이 떨어질 칸 맞히기 적게 맞히면 벌칙')).toBeTruthy()
   start()
   expect(screen.getByTestId('bounce-note').textContent).toContain('1 / 5 문제')
   run(480)
@@ -89,7 +94,7 @@ test('다섯 문제 뒤 기록이 나오고, 적게 맞힌 사람이 onFinish로
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
   start()
   for (let q = 0; q < PROBLEM_COUNT; q++) {
-    pick(q, q < 2)
+    pick(q, q < 2, 480, 1)
     run(SHOWN_MS + 32)
   }
   expect(screen.getByTestId('bounce-note').textContent).toMatch(/^2개/)
@@ -111,7 +116,7 @@ test('정답 수가 같으면 오래 걸린 사람이 벌칙', () => {
   next()
   start()
   for (let q = 0; q < PROBLEM_COUNT; q++) {
-    pick(q, true, 480)
+    pick(q, true, 480, 1)
     run(SHOWN_MS + 32)
   }
   next()
@@ -128,4 +133,19 @@ test('진행 중 언마운트 → 타이머 정리, onFinish 없음', () => {
   expect(vi.getTimerCount()).toBe(0)
   act(() => { vi.advanceTimersByTime(30000) })
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('사람마다 다른 문제가 나온다', () => {
+  expect(sets[1]).not.toEqual(sets[0])
+  mount()
+  start()
+  for (let q = 0; q < PROBLEM_COUNT; q++) {
+    pick(q, true)
+    run(SHOWN_MS + 32)
+  }
+  next()
+  start()
+  // 둘째 사람의 첫 문제는 둘째 묶음의 정답으로 맞는다
+  pick(0, true, 480, 1)
+  expect(screen.getByTestId('bounce-note').textContent).toContain('정답 1')
 })

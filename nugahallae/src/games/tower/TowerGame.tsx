@@ -9,6 +9,9 @@ import { playSfx } from '../../platform/sound'
 import { COLS, ROWS, TOP, initTower, pullBlock } from './logic'
 import type { TowerState } from './logic'
 import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { setResultReason } from '../shared/resultDetail'
+import '../shared/record.css'
 import './tower.css'
 
 const MESSAGES = {
@@ -80,7 +83,8 @@ export function TowerGame({
     void haptic('error')
     playSfx('tower.collapse')
     setFlying(scatter(rng))
-    setOverlay(`${pieceLabel(loser)} 와르르`)
+    setResultReason('탑이 무너짐')
+    setOverlay(`${pieceLabel(loser)}\n탑이 무너짐`)
     timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
   }
 
@@ -92,7 +96,7 @@ export function TowerGame({
   return (
     <div className="tw-root">
       <div className="tw-bar">{'블록 하나씩 빼기\n무너뜨리면 벌칙'}</div>
-      <div className="tw-turn">{pieceLabel(holder)} 차례</div>
+      <TurnLabel piece={holder} />
       <div className="tw-msg" role="status" aria-live="polite">
         {msg}
       </div>

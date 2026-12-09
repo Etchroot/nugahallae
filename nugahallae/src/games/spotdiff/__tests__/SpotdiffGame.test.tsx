@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces } from '../../../domain/pieces'
 import { SpotdiffGame } from '../SpotdiffGame'
-import { CELLS, MAX_MS, makeBoard } from '../logic'
+import { CELLS, MAX_MS, makeBoards } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -16,8 +16,12 @@ const seeded = (seed: number) => {
 }
 
 const order = drawPieces(2, () => 0.5)
-const board = makeBoard(seeded(3))
-const same = Array.from({ length: CELLS }, (_, i) => i).filter((i) => !board.diffs.includes(i))
+// 사람마다 판이 다르다: 게임과 같은 순서로 만들어 둔다
+const boards = makeBoards(seeded(3), order.length)
+const board = boards[0]
+const sameOf = (who: number) =>
+  Array.from({ length: CELLS }, (_, i) => i).filter((i) => !boards[who].diffs.includes(i))
+const same = sameOf(0)
 let clock = 0
 const now = () => clock
 
@@ -40,10 +44,10 @@ const tap = (i: number, wait = 1000) => {
   clock += wait
   fireEvent.click(screen.getByTestId(`cell-${i}`))
 }
-const playAll = (misses = 0) => {
+const playAll = (misses = 0, who = 0) => {
   start()
-  for (let k = 0; k < misses; k++) tap(same[k], 0)
-  board.diffs.forEach((i) => tap(i))
+  for (let k = 0; k < misses; k++) tap(sameOf(who)[k], 0)
+  boards[who].diffs.forEach((i) => tap(i))
 }
 const next = () => {
   clock += 500
@@ -52,7 +56,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보이고, 시작 전에는 판이 보이지 않는다', () => {
   mount()
-  expect(screen.getByText('다른 곳 세 군데 찾기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('다른 곳 세 군데 찾기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.queryByTestId('top-board')).toBeNull()
 })
@@ -94,15 +98,26 @@ test('세 군데를 다 찾으면 걸린 시간(벌점 포함)이 기록된다',
   expect(screen.getByText('3.00초')).toBeTruthy()
   expect(screen.getByText('세 군데 모두 찾음')).toBeTruthy()
   next()
-  playAll(2)
+  playAll(2, 1)
   expect(screen.getByText('5.00초')).toBeTruthy()
+})
+
+test('다음 사람에게는 다른 판이 나온다', () => {
+  mount()
+  expect(boards[1].bottom).not.toEqual(boards[0].bottom)
+  expect(boards[1].diffs).not.toEqual(boards[0].diffs)
+  playAll()
+  next()
+  start()
+  const bottom = [...screen.getByTestId('bottom-board').children].map((c) => c.textContent)
+  expect(bottom).toEqual(boards[1].bottom)
 })
 
 test('가장 오래 걸린 사람이 onFinish로 한 번', () => {
   const { onFinish } = mount()
   playAll(1)
   next()
-  playAll()
+  playAll(0, 1)
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[1].className).toContain('rg-lose')

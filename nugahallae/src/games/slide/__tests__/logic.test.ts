@@ -4,8 +4,10 @@ import {
   MAX_MOVES,
   MIN_MOVES,
   SIZE,
+  flipBoard,
   isFair,
   makeBoard,
+  makeBoards,
   recordText,
   slideTo,
   solve,
@@ -72,4 +74,26 @@ test('문구', () => {
   expect(recordText({ piece: p, ms: 45000, out: false })).toBe('시간 초과')
   expect(whyText({ piece: p, ms: 9870, out: true })).toBe('9.87초로 가장 느림')
   expect(whyText({ piece: p, ms: 45000, out: false })).toBe('시간 안에 못 나옴')
+})
+
+test('사람마다 다른 판을 만들되 최소 수는 모두 같다', () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const list = makeBoards(seeded(seed), 6)
+    const moves = solve(list[0])!.length
+    expect(list).toHaveLength(6)
+    for (const b of list) expect(solve(b)!.length).toBe(moves)
+    expect(new Set(list.map((b) => JSON.stringify(b))).size).toBe(6)
+  }
+})
+
+test('뒤집은 판은 풀이 수가 같고, 맞는 판을 못 찾으면 첫 판을 뒤집어 쓴다', () => {
+  for (let k = 1; k <= 7; k++) {
+    const f = flipBoard(BUILTIN, k)
+    expect(f).not.toEqual(BUILTIN)
+    expect(solve(f)!.length).toBe(solve(BUILTIN)!.length)
+  }
+  const list = makeBoards(() => 0.5, 3)
+  expect(list[0]).toBe(BUILTIN)
+  expect(list[1]).toEqual(flipBoard(BUILTIN, 1))
+  expect(list[2]).toEqual(flipBoard(BUILTIN, 2))
 })

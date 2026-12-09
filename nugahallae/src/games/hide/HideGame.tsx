@@ -13,7 +13,7 @@ import './hide.css'
 
 const RULE = '술래가 처음 찾은 사람이 벌칙'
 
-type Phase = 'gate' | 'pick' | 'seek'
+type Phase = 'gate' | 'pick' | 'ready' | 'seek'
 
 export function HideGame({
   order,
@@ -46,9 +46,16 @@ export function HideGame({
       setPhase('gate')
       return
     }
-    const p = seek(next, openOrder(rng), rng)
+    // 마지막 사람만 화면을 보고 있으므로, 모두 모인 뒤 버튼으로 술래를 출발시킨다
+    setPhase('ready')
+  }
+
+  const startSeek = () => {
+    if (phase !== 'ready') return
+    const p = seek(picks, openOrder(rng), rng)
     setPlan(p)
     setPhase('seek')
+    playSfx('goBeep')
     for (let step = 1; step <= p.foundStep; step++) {
       timers.current.push(
         setTimeout(() => {
@@ -92,7 +99,18 @@ export function HideGame({
   const openedSpots = plan ? plan.sequence.slice(0, opened) : []
   const found = plan !== null && opened >= plan.foundStep
   return (
-    <GameFrame rule={RULE} guide={found ? '찾음' : '술래가 한 곳씩 열기'} overlay={overlay}>
+    <GameFrame
+      rule={RULE}
+      guide={phase === 'ready' ? '모두 함께 보기' : found ? '찾음' : '술래가 한 곳씩 열기'}
+      overlay={overlay}
+      footer={
+        phase === 'ready' ? (
+          <button type="button" className="rg-btn" data-click onClick={guard(startSeek)}>
+            술래 출발
+          </button>
+        ) : null
+      }
+    >
       <div className="hide-spots" data-testid="hide-spots">
         {SPOTS.map((spot, i) => {
           const isOpen = openedSpots.includes(i)

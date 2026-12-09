@@ -23,10 +23,10 @@ test('initLiar: 주제·단어·라이어를 rng로 고른다(재현성)', () =>
 })
 
 test('tally: 최다 득표, 동점은 rng', () => {
-  expect(tally([2, 2, 1, 2], 4, () => 0)).toBe(2)
-  expect(tally([0, 1, 2, 3], 4, () => 0)).toBe(0)
-  expect(tally([0, 1, 2, 3], 4, () => 0.999)).toBe(3)
-  expect(tally([1, 1, 0, 0], 4, () => 0.5)).toBe(1)
+  expect(tally([2, 2, 1, 2], 4, () => 0)).toEqual({ pointed: 2, tie: false })
+  expect(tally([0, 1, 2, 3], 4, () => 0)).toEqual({ pointed: 0, tie: true })
+  expect(tally([0, 1, 2, 3], 4, () => 0.999)).toEqual({ pointed: 3, tie: true })
+  expect(tally([1, 1, 0, 0], 4, () => 0.5)).toEqual({ pointed: 1, tie: true })
 })
 
 test('resolveLiar: 적중이면 라이어, 아니면 지목된 사람이 loser', () => {

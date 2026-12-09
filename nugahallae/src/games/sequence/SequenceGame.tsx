@@ -41,8 +41,10 @@ export function SequenceGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [seq] = useState(() => makeSequence(rng))
+  // 앞사람 차례에 본 순서를 외워도 소용없게 사람마다 새 순서
+  const [seqs] = useState(() => order.map(() => makeSequence(rng)))
   const [idx, setIdx] = useState(0)
+  const seq = seqs[Math.min(idx, seqs.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [len, setLen] = useState(START_LEN)
   const [pos, setPos] = useState(0)
@@ -181,7 +183,7 @@ export function SequenceGame({
         ) : null
       }
     >
-      <div className="rg-note" data-testid="sequence-status">
+      <div className={'rg-note' + (phase === 'input' ? ' sequence-go' : '')} data-testid="sequence-status">
         {status}
       </div>
       <div className={'sequence-pads' + (phase === 'input' ? ' sequence-live' : '')}>

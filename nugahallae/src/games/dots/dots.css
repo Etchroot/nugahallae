@@ -29,4 +29,3 @@
   -webkit-tap-highlight-color: transparent;
 }
 .dots-step-btn:active { background: var(--pl-surface-2); }
-.dots-answer { flex: none; padding: 0 16px 12px; }

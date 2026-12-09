@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { RunawayGame } from '../RunawayGame'
-import { LIMIT_MS, MAX_STAY_MS, makeSteps } from '../logic'
+import { LIMIT_MS, MAX_STAY_MS, makeStays, makeSteps } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -12,7 +12,11 @@ const seeded = (seed: number) => () => {
   seed = (seed * 1664525 + 1013904223) >>> 0
   return seed / 4294967296
 }
-const steps = makeSteps(seeded(9))
+// 컴포넌트와 같은 순서로 뽑는다: 머무는 시간 한 번, 자리는 사람마다
+const setRng = seeded(9)
+const stays = makeStays(setRng)
+const sets = order.map(() => makeSteps(setRng, stays))
+const steps = sets[0]
 let clock = 0
 const now = () => clock
 
@@ -28,7 +32,7 @@ const advance = (ms: number) =>
     vi.advanceTimersByTime(ms)
   })
 const mount = (onFinish = vi.fn()) => {
-  // 컴포넌트가 rng로 처음 만드는 것이 자리 순서라, 같은 씨앗이면 위의 steps와 같다
+  // 같은 씨앗이면 위의 sets와 같다
   const view = render(<RunawayGame order={order} onFinish={onFinish} rng={seeded(9)} now={now} />)
   return { onFinish, ...view }
 }
@@ -52,7 +56,7 @@ const playFive = (gap: number) => {
 
 test('시작 전에는 버튼이 없고, 시작하면 첫 자리에 나타난다', () => {
   mount()
-  expect(screen.getByText('달아나기 전에 다섯 번 누르기. 가장 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText('달아나기 전에 다섯 번 누르기 가장 느리면 벌칙')).toBeTruthy()
   expect(screen.queryByTestId('runaway-btn')).toBeNull()
   start()
   expect(btn().style.left).toBe(`${steps[0].x * 100}%`)
@@ -125,4 +129,17 @@ test('진행 중 언마운트하면 타이머가 남지 않고 onFinish도 없�
   expect(vi.getTimerCount()).toBe(0)
   advance(LIMIT_MS * 2)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('자리는 사람마다 다르고 머무는 시간은 같다', () => {
+  mount()
+  start()
+  expect(btn().style.left).toBe(`${sets[0][0].x * 100}%`)
+  playFive(MAX_STAY_MS)
+  next()
+  start()
+  expect(btn().style.left).toBe(`${sets[1][0].x * 100}%`)
+  expect(btn().style.top).toBe(`${sets[1][0].y * 100}%`)
+  expect(sets[1].map((s) => [s.x, s.y])).not.toEqual(sets[0].map((s) => [s.x, s.y]))
+  expect(sets[1].map((s) => s.until)).toEqual(sets[0].map((s) => s.until))
 })

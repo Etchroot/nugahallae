@@ -18,4 +18,6 @@
 }
 /* 보는 동안에는 보기를 숨기되 자리는 그대로 둔다(화면이 흔들리지 않게) */
 .missing-hide { visibility: hidden; }
-.missing-opt { font-size: 32px; }
+/* 위쪽 남은 그림과 헷갈리지 않게 보기에는 이름표와 파란 테두리를 둔다 */
+.missing-pick { font-size: 15px; font-weight: 700; color: var(--pl-primary); }
+.missing-opt { font-size: 32px; box-shadow: inset 0 0 0 2px var(--pl-primary); }

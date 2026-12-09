@@ -11,7 +11,7 @@ import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  LIMIT_MS, isComplete, makeRecord, matchedLength, pickSentence, recordText, scoreOf, whyText,
+  LIMIT_MS, hasTypo, isComplete, makeRecord, matchedLength, pickSentences, recordText, scoreOf, whyText,
 } from './logic'
 import type { TypingRecord } from './logic'
 import './typing.css'
@@ -27,9 +27,10 @@ export function TypingGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모든 사람이 같은 문장 — 판마다 한 번만 고른다
-  const [sentence] = useState(() => pickSentence(rng))
+  // 사람마다 다른 문장(글자 수는 같다). 앞사람 문장을 외워 둘 수 없다
+  const [sentences] = useState(() => pickSentences(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const sentence = sentences[Math.min(idx, sentences.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [value, setValue] = useState('')
   const [elapsed, setElapsed] = useState<number | null>(null)
@@ -136,7 +137,8 @@ export function TypingGame({
   const piece: Piece = order[Math.min(idx, order.length - 1)]
   const isLast = idx + 1 >= order.length
   const ok = matchedLength(sentence, value)
-  const off = phase === 'play' && ok < value.length && value.length >= sentence.length
+  // 틀린 글자가 생기면 바로 빨간 테두리
+  const off = phase === 'play' && hasTypo(sentence, value)
 
   return (
     <GameFrame
@@ -188,7 +190,7 @@ export function TypingGame({
             {phase === 'done' && lastRec
               ? recordText(lastRec)
               : elapsed === null
-                ? '첫 글자부터 시간 시작'
+                ? '첫 글자부터 40초 안에'
                 : `${(elapsed / 1000).toFixed(1)}초`}
           </div>
         </div>

@@ -49,7 +49,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보이고 시작 전에는 돌이 없다', () => {
   mount()
-  expect(screen.getByText('좌우로 끌어 돌 피하기. 빨리 맞으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('좌우로 끌어 돌 피하기 빨리 맞으면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.queryByTestId('dodge-rock')).toBeNull()
   expect(screen.getByTestId('dodge-me').textContent).toBe(order[0].emoji)
@@ -78,6 +78,8 @@ test('가만히 있으면 첫 돌에 맞아 끝난다', () => {
   expect(screen.queryByText('돌에 맞음')).toBeNull()
   run(1500)
   expect(screen.getByText('돌에 맞음')).toBeTruthy()
+  // 끝나면 위쪽 시간은 비워 같은 값이 두 번 나오지 않는다
+  expect(screen.getByTestId('dodge-time').textContent).toBe('')
   expect(screen.getByRole('button', { name: '다음 사람' })).toBeTruthy()
 })
 
@@ -124,6 +126,29 @@ test('끝까지 진행하면 가장 짧게 버틴 사람으로 onFinish 1회', (
   })
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[1])
+})
+
+test('돌의 가로 위치는 사람마다 새로 뽑는다', () => {
+  // 처음 돌 일정을 만든 뒤(가운데 0.5), 첫 사람은 왼쪽(0.1), 둘째 사람은 오른쪽(0.9)으로 뽑힌다
+  let calls = 0
+  let value = 0.5
+  const rng = () => {
+    calls += 1
+    return value
+  }
+  render(<DodgeGame order={order} onFinish={vi.fn()} rng={rng} now={now} />)
+  expect(calls).toBeGreaterThan(0)
+  const rockLeft = () => parseFloat(screen.getAllByTestId('dodge-rock')[0].style.left)
+  value = 0.1
+  start()
+  run(1500)
+  const first = rockLeft()
+  run(MAX_MS)
+  next()
+  value = 0.9
+  start()
+  run(1500)
+  expect(rockLeft()).toBeGreaterThan(first)
 })
 
 test('진행 중 언마운트하면 타이머가 남지 않는다', () => {

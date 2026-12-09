@@ -34,8 +34,10 @@ export function OddoneGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [rounds] = useState(() => makeRounds(rng))
+  // 사람마다 색과 위치를 새로 뽑는다(칸 수·밝기 차이는 같아 난이도는 같다). 앞사람 화면을 봐도 외울 수 없다
+  const [allRounds] = useState(() => order.map(() => makeRounds(rng)))
   const [idx, setIdx] = useState(0)
+  const rounds = allRounds[Math.min(idx, order.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [note, setNote] = useState('')

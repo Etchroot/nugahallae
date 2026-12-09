@@ -30,3 +30,12 @@
 .image-count { flex: none; min-width: 32px; text-align: right; font-weight: 700; }
 .image-lose { box-shadow: inset 0 0 0 2px var(--pl-danger); }
 .image-lose .image-count { color: var(--pl-danger-text); }
+/* 득표 화면: 질문은 한 줄 작은 글씨로 줄여 표가 규칙 띠를 밀지 않게 한다 */
+.image-q-line { margin: 0; max-width: 420px; font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--pl-text-2); text-align: center; }
+/* 6명부터 두 줄: 막대를 빼고 이름과 표 수만 */
+.image-dense { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.image-dense .image-row { gap: 6px; padding: 2px 8px; font-size: 14px; }
+.image-dense .image-chip { width: 28px; height: 28px; border-radius: 14px; font-size: 16px; }
+.image-dense .image-name { flex: 1; width: auto; min-width: 0; }
+.image-dense .image-track { display: none; }
+.image-dense .image-count { min-width: 28px; }

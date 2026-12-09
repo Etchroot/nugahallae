@@ -66,15 +66,30 @@ function distractors(item: Item, rng: Rng): string[] {
   return [...near, ...far].map((x) => x.name)
 }
 
-/** 모두가 같이 풀 문제 */
-export function makeQuestions(rng: Rng, count = ROUNDS): Question[] {
-  return shuffled(ITEMS, rng)
-    .slice(0, count)
-    .map((item) => ({
+/**
+ * 사람 수만큼의 문제 묶음. 그림을 한 벌에서 차례로 나눠 줘서 사람끼리 겹치지 않는다
+ * (앞사람 답을 봐도 소용없게). 그림이 모자라면(10명 × 6문제 > 59개) 다시 섞어 이어 쓴다
+ */
+export function makeQuestionSets(rng: Rng, people: number, count = ROUNDS): Question[][] {
+  let deck: Item[] = []
+  return Array.from({ length: people }, () => {
+    const mine: Item[] = []
+    while (mine.length < count) {
+      if (deck.length === 0) deck = shuffled(ITEMS, rng)
+      const item = deck.shift() as Item
+      if (!mine.some((x) => x.name === item.name)) mine.push(item)
+    }
+    return mine.map((item) => ({
       emoji: item.emoji,
       name: item.name,
       options: shuffled([item.name, ...distractors(item, rng)], rng),
     }))
+  })
+}
+
+/** 한 사람의 문제 */
+export function makeQuestions(rng: Rng, count = ROUNDS): Question[] {
+  return makeQuestionSets(rng, 1, count)[0]
 }
 
 export function makeRecord(piece: Piece, ms: number): ShadowRecord {

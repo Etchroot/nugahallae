@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
 import { playSfx } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
-import { displayElapsed, makeRecord, pickTarget, recordText } from './logic'
+import { diffText, displayElapsed, makeRecord, pickTarget, recordText } from './logic'
 import type { TimerRecord } from './logic'
 import '../shared/record.css'
 import './timer.css'
@@ -112,7 +112,7 @@ export function TimerGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">목표에서 가장 멀면 벌칙</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage">
         <div className="tm-target">
           목표 <b>{target.toFixed(1)}초</b>
@@ -123,7 +123,7 @@ export function TimerGame({
         >
           {shown}
         </div>
-        <div className="tm-rec">{lastRec ? recordText(lastRec) : '\u00a0'}</div>
+        <div className="tm-rec">{lastRec ? diffText(lastRec) : '\u00a0'}</div>
       </div>
       <div className="rg-after">
         {phase === 'ready' && (

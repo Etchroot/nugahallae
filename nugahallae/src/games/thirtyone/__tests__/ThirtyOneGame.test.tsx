@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { ThirtyOneGame } from '../ThirtyOneGame'
 import { END_EFFECT_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -25,7 +26,7 @@ const pick = (c: number) => {
 test('규칙 띠, 차례, 지금까지 0, 버튼 3개', () => {
   render(<ThirtyOneGame order={order} onFinish={() => {}} />)
   expect(screen.getByText('1~3개씩 이어 부르기 31을 부르면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getByText('지금까지 0')).toBeTruthy()
   expect([1, 2, 3].every((c) => !btn(c).disabled)).toBe(true)
 })
@@ -34,7 +35,7 @@ test('고르면 숫자가 늘고 차례가 넘어가며 haptic tap 1회', () => 
   render(<ThirtyOneGame order={order} onFinish={() => {}} />)
   pick(2)
   expect(screen.getByText('지금까지 2')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   expect(screen.getByText(`${pieceLabel(order[0])}: 1, 2`)).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
@@ -58,7 +59,8 @@ test('n=30에서는 1개만 활성, 눌러 31을 부르면 즉결 + onFinish 1�
   expect(btn(3).disabled).toBe(true)
   vi.mocked(haptic).mockClear()
   pick(1)
-  expect(screen.getByText(`${pieceLabel(order[1])} 31 벌칙`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n31을 부름`)
+  expect(getResultDetail().reason).toBe('31을 부름')
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
   advance(END_EFFECT_MS - 1)

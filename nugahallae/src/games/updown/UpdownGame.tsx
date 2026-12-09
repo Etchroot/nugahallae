@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
-import { haptic } from '../../platform/sdk'
 import { playSfx } from '../../platform/sound'
 import { initUpdown, submitGuess } from './logic'
 import type { UpdownState } from './logic'
-import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import { useLoseFinish } from '../shared/useLoseFinish'
+import '../shared/record.css'
 import './updown.css'
 
 function Arrow({ up }: { up: boolean }) {
@@ -34,20 +34,23 @@ export function UpdownGame({
   const [state, setState] = useState<UpdownState>(() => initUpdown(rng))
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
-  const [overlay, setOverlay] = useState<string | null>(null)
   const stateRef = useRef(state)
   const inputRef = useRef<HTMLInputElement>(null)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
-  const onFinishRef = useRef(onFinish)
-  onFinishRef.current = onFinish
+  const histRef = useRef<HTMLDivElement>(null)
+  // 알림·진동·결과 화면 이유까지 공용 마무리 흐름에 맡긴다
+  const { overlay, lose } = useLoseFinish(onFinish)
 
+  // 들어오자마자 바로 입력할 수 있게 초점을 준다
   useEffect(() => {
-    const list = timers.current
-    return () => {
-      list.forEach(clearTimeout)
-      list.length = 0
-    }
+    inputRef.current?.focus()
   }, [])
+
+  // 기록이 늘면 최신 칩이 보이게 맨 아래로 내린다
+  const count = state.history.length
+  useEffect(() => {
+    const el = histRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [count])
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -66,11 +69,7 @@ export function UpdownGame({
     inputRef.current?.focus()
     if (r.state.hint) playSfx(r.state.hint === 'up' ? 'updown.up' : 'updown.down')
     if (r.state.phase === 'boom' && r.state.loser) {
-      const loser = r.state.loser
-      void haptic('error')
-      playSfx('boom')
-      setOverlay(`${pieceLabel(loser)} 펑`)
-      timers.current.push(setTimeout(() => onFinishRef.current(loser), END_EFFECT_MS))
+      lose(r.state.loser, `폭탄 숫자 ${r.state.secret}`, 'boom')
     }
   }
 
@@ -81,7 +80,7 @@ export function UpdownGame({
   return (
     <div className="ud-root">
       <div className="ud-bar">{'범위 안에서 숫자 고르기\n폭탄 숫자를 부르면 벌칙'}</div>
-      <div className="ud-turn">{pieceLabel(holder)} 차례</div>
+      <TurnLabel piece={holder} />
       <div className="ud-range">{boom ? `💥 ${last?.n}` : `${state.lo} ~ ${state.hi}`}</div>
       <div className="ud-hint" role="status">
         {state.hint === 'up' && (
@@ -97,7 +96,7 @@ export function UpdownGame({
           </span>
         )}
       </div>
-      <div className="ud-hist">
+      <div className="ud-hist" ref={histRef} data-testid="ud-hist">
         {state.history.map((h, i) => (
           <span key={i} className="ud-chip">{`${h.piece.emoji} ${h.n}`}</span>
         ))}

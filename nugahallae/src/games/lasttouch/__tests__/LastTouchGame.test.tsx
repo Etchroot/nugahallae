@@ -1,7 +1,8 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
-import { LastTouchGame } from '../LastTouchGame'
+import { LastTouchGame, SHOW_TIMES_MS } from '../LastTouchGame'
+import { getResultDetail } from '../../shared/resultDetail'
 import { COUNT_STEP_MS, LIMIT_MS, WAIT_MIN_MS } from '../logic'
 import { END_EFFECT_MS } from '../../shared/timing'
 import { haptic } from '../../../platform/sdk'
@@ -115,7 +116,14 @@ test('모두 누르면 즉시 종료, 가장 늦게 누른 사람이 loser, 신�
   expect(screen.getByText('0.50초')).toBeTruthy()
   expect(screen.getByText('0.90초')).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
-  advance(END_EFFECT_MS)
+  // 기록을 가리는 알림 카드 없이, 읽을 만큼 기다린 뒤 넘어간다
+  expect(document.querySelector('.rg-overlay')).toBeNull()
+  expect(getResultDetail().reason).toBe('가장 늦음')
+  expect(getResultDetail().rows?.map((r) => r.text)).toEqual(['0.50초', '0.30초', '0.90초'].sort())
+  expect(getResultDetail().rows?.[2].piece).toBe(order[1])
+  advance(SHOW_TIMES_MS - 1)
+  expect(onFinish).not.toHaveBeenCalled()
+  advance(1)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[1])
 })
@@ -133,7 +141,7 @@ test('같은 칸 중복 입력은 무시하고, 신호 3초 뒤 안 누른 사�
   advance(1)
   expect(screen.getByText(`${pieceLabel(order[1])} 가장 늦음`)).toBeTruthy()
   expect(screen.getByText('못 누름')).toBeTruthy()
-  advance(END_EFFECT_MS)
+  advance(SHOW_TIMES_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[1])
 })
@@ -145,7 +153,7 @@ test('안 누른 사람이 여러 명이면 rng로 고른다', () => {
   advance(6000)
   press(0)
   advance(LIMIT_MS)
-  advance(END_EFFECT_MS)
+  advance(SHOW_TIMES_MS)
   expect(onFinish).toHaveBeenCalledWith(order[2])
 })
 

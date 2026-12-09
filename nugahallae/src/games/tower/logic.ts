@@ -1,7 +1,8 @@
 import type { Piece } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 
-export const ROWS = 14
+/** 10줄: 375×667 화면에서 블록 높이가 40px 넘게 나와 위아래 줄을 잘못 누르지 않는다 */
+export const ROWS = 10
 export const COLS = 3
 /** 맨 윗줄 인덱스(0이 맨 아래). 못 뺀다 */
 export const TOP = ROWS - 1

@@ -54,7 +54,7 @@ const playRound = (k: number) => {
 
 test('시작 전에는 제시어가 보이지 않는다', () => {
   mount()
-  expect(screen.getByText('몸짓으로만 설명. 적게 맞히면 벌칙')).toBeTruthy()
+  expect(screen.getByText('몸짓으로만 설명 적게 맞히면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.queryByTestId('charades-word')).toBeNull()
 })
@@ -130,7 +130,8 @@ test('가장 적게 맞힌 사람이 벌칙, onFinish 1회', () => {
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].className).toContain('rg-lose')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 1개로 가장 적게 맞힘`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}
+1개로 가장 적게 맞힘`)
   expect(haptic).toHaveBeenCalledTimes(1)
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()

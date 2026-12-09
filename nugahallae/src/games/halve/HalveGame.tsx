@@ -13,7 +13,7 @@ import {
   BOX,
   MIN_STROKE,
   cutResult,
-  makePolygon,
+  makePolygons,
   pctText,
   pointsAttr,
   recordText,
@@ -32,7 +32,8 @@ export function HalveGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [shape] = useState(() => makePolygon(rng))
+  // 사람마다 다른 도형(꼭짓점 수는 같음)
+  const [shapes] = useState(() => makePolygons(rng, order.length))
   const [idx, setIdx] = useState(0)
   const [draft, setDraft] = useState<{ a: Pt; b: Pt } | null>(null)
   const [cut, setCut] = useState<(Cut & { a: Pt; b: Pt }) | null>(null)
@@ -41,6 +42,7 @@ export function HalveGame({
   const drag = useRef<{ id: number; a: Pt } | null>(null)
   const cutRef = useRef(false)
   const { guard, prime } = useScreenGuard(now)
+  const shape = shapes[Math.min(idx, order.length - 1)]
 
   const { ranked, overlay, finish } = useRecordFinish<HalveRecord>({
     onFinish,

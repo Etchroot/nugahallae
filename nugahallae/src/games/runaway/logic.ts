@@ -26,13 +26,27 @@ export interface RunawayRecord {
   hits: number
 }
 
-/** 30초를 채우는 자리 순서와 머무는 시간. 모두에게 같은 것을 준다 */
-export function makeSteps(rng: Rng): Step[] {
+/** 30초를 채우는 머무는 시간 목록. 판마다 한 번 뽑아 모두에게 같은 것을 준다(공정) */
+export function makeStays(rng: Rng): number[] {
+  const stays: number[] = []
+  for (let at = 0; at < LIMIT_MS; ) {
+    const stay = MIN_STAY_MS + Math.round(rng() * (MAX_STAY_MS - MIN_STAY_MS))
+    stays.push(stay)
+    at += stay
+  }
+  return stays
+}
+
+/**
+ * 한 사람의 자리 순서. 자리는 사람마다 새로 뽑아 앞사람 판을 봐도 미리 댈 수 없고,
+ * 머무는 시간(stays)은 넘겨받은 것을 그대로 써서 모두 같다
+ */
+export function makeSteps(rng: Rng, stays: number[] = makeStays(rng)): Step[] {
   const steps: Step[] = []
   let at = 0
   let px = 0.5
   let py = 0.5
-  while (at < LIMIT_MS) {
+  for (const stay of stays) {
     let x = rng()
     let y = rng()
     for (let tries = 0; tries < 8 && Math.hypot(x - px, y - py) < MIN_JUMP; tries++) {
@@ -44,7 +58,6 @@ export function makeSteps(rng: Rng): Step[] {
       x = (px + 0.5) % 1
       y = (py + 0.5) % 1
     }
-    const stay = MIN_STAY_MS + Math.round(rng() * (MAX_STAY_MS - MIN_STAY_MS))
     steps.push({ x, y, at, until: at + stay })
     at += stay
     px = x

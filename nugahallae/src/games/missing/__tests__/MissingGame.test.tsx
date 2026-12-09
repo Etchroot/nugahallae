@@ -2,8 +2,9 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { MissingGame } from '../MissingGame'
-import { LIMIT_MS, QUESTIONS, SHOW_MS, makeQuestions } from '../logic'
+import { LIMIT_MS, QUESTIONS, SHOW_MS, makeQuestionSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
 
@@ -12,7 +13,8 @@ const seeded = (s: number) => () => {
   return s / 4294967296
 }
 const order = drawPieces(3, () => 0.5)
-const qs = makeQuestions(seeded(31))
+const sets = makeQuestionSets(seeded(31), order.length)
+const qs = sets[0]
 let clock = 0
 const now = () => clock
 
@@ -38,23 +40,24 @@ const next = () => {
   clock += 500
   fireEvent.click(screen.getByRole('button', { name: /^(다음 사람|결과 보기)$/ }))
 }
-const pick = (q: number, right: boolean) => {
-  const k = qs[q].options.findIndex((o) => (o === qs[q].gone) === right)
+const pick = (q: number, right: boolean, who = 0) => {
+  const cur = sets[who][q]
+  const k = cur.options.findIndex((o) => (o === cur.gone) === right)
   fireEvent.pointerDown(screen.getByTestId(`missing-opt-${k}`))
 }
 /** 문제마다 ms씩 걸려 답한다. wrongAt에 든 문제는 틀린다 */
-const play = (ms: number, wrongAt: number[] = []) => {
+const play = (ms: number, wrongAt: number[] = [], who = 0) => {
   start()
   for (let q = 0; q < QUESTIONS; q++) {
     advance(SHOW_MS)
     clock += ms
-    pick(q, !wrongAt.includes(q))
+    pick(q, !wrongAt.includes(q), who)
   }
 }
 
 test('규칙 띠·차례·시작 버튼', () => {
   mount()
-  expect(screen.getByText('사라진 그림 찾기. 느리면 벌칙')).toBeTruthy()
+  expect(screen.getByText(/사라진 그림 찾기\s+느리면 벌칙/)).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
@@ -96,15 +99,16 @@ test('끝까지: 가장 오래 걸린 사람이 onFinish로 한 번', () => {
   play(1000) // 5.00
   next()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
-  play(1000, [0]) // 7.00
+  play(1000, [0], 1) // 7.00
   next()
-  play(500) // 2.50
+  play(500, [], 2) // 2.50
   expect(screen.queryByRole('button', { name: /다음 사람/ })).toBeNull()
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[2].textContent).toContain(pieceLabel(order[1]))
   expect(items[2].textContent).toContain('7.00초 (틀림 1)')
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 7.00초, 가장 오래 걸림`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}\n7.00초, 가장 오래 걸림`)
+  expect(getResultDetail().reason).toBe('7.00초, 가장 오래 걸림')
   advance(RECORD_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
@@ -121,4 +125,14 @@ test('진행 중 언마운트하면 타이머가 남지 않는다', () => {
   expect(vi.getTimerCount()).toBe(0)
   advance(30000)
   expect(onFinish).not.toHaveBeenCalled()
+})
+
+test('사람마다 문제가 다르다(앞사람이 누른 자리를 베낄 수 없다)', () => {
+  mount()
+  play(1000)
+  next()
+  start()
+  expect(screen.getByTestId('missing-tray').textContent).toBe(sets[1][0].shown.join(''))
+  expect(sets[1].map((q) => q.shown.join(''))).not.toEqual(sets[0].map((q) => q.shown.join('')))
+  expect(sets[1]).toHaveLength(QUESTIONS)
 })

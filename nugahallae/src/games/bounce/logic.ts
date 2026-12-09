@@ -78,7 +78,7 @@ export function pointAt(pts: readonly Pt[], f: number): Pt {
 }
 
 /**
- * 문제 n개(모두에게 같은 문제). 뒤로 갈수록 가로로 더 멀리 가서 더 많이 튕긴다.
+ * 문제 n개(사람마다 새로 만든다). i번째 문제의 난이도 단계는 누구에게나 같고, 뒤로 갈수록 가로로 더 멀리 가서 더 많이 튕긴다.
  * 칸의 경계 가까이에 떨어지는 문제는 헷갈리므로 버린다.
  */
 export function makeProblems(rng: Rng, n = PROBLEM_COUNT): Problem[] {

@@ -56,5 +56,5 @@ test('기록 문구', () => {
   expect(recordText(makeRecord(PIECES[0], p, 0.55))).toBe('10.0% 큼')
   expect(recordText(makeRecord(PIECES[0], p, 0.4))).toBe('20.0% 작음')
   expect(recordText(makeRecord(PIECES[0], p, 0.5))).toBe('딱 맞음')
-  expect(whyText(makeRecord(PIECES[0], p, 0.4))).toBe('테두리와 20.0% 다름')
+  expect(whyText(makeRecord(PIECES[0], p, 0.4))).toBe('20.0%로 가장 다름')
 })

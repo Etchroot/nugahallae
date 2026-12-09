@@ -2,6 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces } from '../../../domain/pieces'
 import { HueGame } from '../HueGame'
+import { makeTargetSets } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -34,7 +35,7 @@ const playTurn = (a: number, b: number) => {
 
 test('시작 전에는 색을 숨기고 막대가 잠겨 있다', () => {
   render(<HueGame order={order} onFinish={vi.fn()} rng={() => 0.5} now={now} />)
-  expect(screen.getByText('같은 색 만들기. 가장 다르면 벌칙')).toBeTruthy()
+  expect(screen.getByText('같은 색 만들기 가장 다르면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].animalName} 차례`)
   expect(slider().disabled).toBe(true)
   expect(screen.getByTestId('hue-target').getAttribute('data-hue')).toBeNull()
@@ -79,4 +80,24 @@ test('끝까지 하면 색 차이 합 가장 큰 사람으로 onFinish가 한 �
   advance(5000)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[0])
+})
+
+test('사람마다 목표 색이 다르고 앞사람 손잡이 위치는 남지 않는다', () => {
+  const seeded = (s: number) => () => {
+    s = (s * 1664525 + 1013904223) % 4294967296
+    return s / 4294967296
+  }
+  const sets = makeTargetSets(seeded(3), 2)
+  expect(sets[0]).not.toEqual(sets[1])
+  render(<HueGame order={order} onFinish={vi.fn()} rng={seeded(3)} now={now} />)
+  tap('시작')
+  expect(screen.getByTestId('hue-target').getAttribute('data-hue')).toBe(String(sets[0][0]))
+  slide(200)
+  tap('확정')
+  slide(227)
+  tap('확정')
+  tap('다음 사람')
+  expect(slider().value).toBe('0')
+  tap('시작')
+  expect(screen.getByTestId('hue-target').getAttribute('data-hue')).toBe(String(sets[1][0]))
 })

@@ -16,7 +16,7 @@ export interface SequenceRecord {
   passed: number
 }
 
-/** 전체 순서(최대 길이). 모든 사람이 이 순서의 앞부분을 이어 쓴다 */
+/** 한 사람의 전체 순서(최대 길이). 사람마다 새로 뽑고, 단계가 오를 때 이 순서의 앞부분을 이어 쓴다 */
 export function makeSequence(rng: Rng): number[] {
   return Array.from({ length: MAX_LEN }, () => Math.min(PADS - 1, Math.floor(rng() * PADS)))
 }

@@ -17,11 +17,15 @@ import {
   tickTimes,
 } from './logic'
 import type { RouletteState } from './logic'
+import { setResultReason } from '../shared/resultDetail'
 import { END_EFFECT_MS } from '../shared/timing'
+import { TurnLabel } from '../shared/TurnLabel'
+import '../shared/record.css'
 import './roulette.css'
 
 const R = 96
 const PASS_OVERLAY_MS = 1200
+const LOSE_WHY = '끝까지 남음'
 
 const point = (deg: number, r: number) => {
   const t = (deg * Math.PI) / 180
@@ -80,7 +84,8 @@ export function RouletteGame({
   const [state, setState] = useState<RouletteState>(() => initRoulette(order))
   const [rotation, setRotation] = useState(0)
   const [durationMs, setDurationMs] = useState(0)
-  const [passed, setPassed] = useState<Piece | null>(null)
+  /** 알림 카드 문구: 통과한 동물, 마지막 판에는 벌칙자 */
+  const [notice, setNotice] = useState<string | null>(null)
 
   const guard = useTapGuard()
   const stateRef = useRef(state)
@@ -131,18 +136,20 @@ export function RouletteGame({
 
     later(() => {
       const next = resolveSpin(spinning, plan.landedIndex)
-      setPassed(next.lastPassed)
       void haptic('tap')
       playSfx('success')
       if (next.phase === 'done' && next.loser) {
-        // 마지막 스핀: 통과 오버레이를 바로 보여주고 END_EFFECT_MS 뒤 종료
+        // 마지막 스핀: 누가 벌칙인지 바로 알리고 END_EFFECT_MS 뒤 종료(이유는 결과 화면에도 나온다)
         const loser = next.loser
+        setResultReason(LOSE_WHY)
+        setNotice(`${pieceLabel(loser)}\n${LOSE_WHY}`)
         later(() => onFinishRef.current(loser), END_EFFECT_MS)
         return
       }
+      setNotice(next.lastPassed ? `${pieceLabel(next.lastPassed)}\n통과` : null)
       later(() => {
         commit(next)
-        setPassed(null)
+        setNotice(null)
         const folded = rotationRef.current % 360
         rotationRef.current = folded
         setDurationMs(0)
@@ -158,10 +165,10 @@ export function RouletteGame({
     <div className="rl-root">
       <div className="rl-bar">
         <span className="rl-rule">{'걸리면 통과\n끝까지 남으면 벌칙'}</span>
-        <span className="rl-count">남은 동물 {state.remaining.length}개</span>
+        <span className="rl-count">남은 동물 {state.remaining.length}마리</span>
       </div>
 
-      <div className="rl-turn">{pieceLabel(spinner)} 차례</div>
+      <TurnLabel piece={spinner} />
 
       <div className="rl-stage">
         <div className="rl-pointer" aria-hidden="true" />
@@ -177,9 +184,9 @@ export function RouletteGame({
         >
           <Wheel pieces={state.remaining} />
         </div>
-        {passed && (
+        {notice && (
           <div className="rl-overlay" role="status">
-            {pieceLabel(passed)} 통과
+            {notice}
           </div>
         )}
       </div>

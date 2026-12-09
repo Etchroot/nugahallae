@@ -2,7 +2,7 @@ import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
 import { PuzzleGame } from '../PuzzleGame'
-import { MAX_MS, misplaced, shuffle } from '../logic'
+import { MAX_MS, OPTIMAL_MOVES, makeBoards, misplaced } from '../logic'
 import { RECORD_END_MS } from '../../shared/timing'
 import { solvePuzzle } from './solver'
 
@@ -17,7 +17,8 @@ function seeded(seed: number) {
 }
 
 const order = drawPieces(2, () => 0.5)
-const initial = shuffle(seeded(8))
+const boards = makeBoards(order.length, seeded(8))
+const initial = boards[0]
 const path = solvePuzzle(initial)!
 let clock = 0
 const now = () => clock
@@ -46,8 +47,8 @@ const layout = () => {
   for (let n = 1; n <= 8; n++) out[Number(tile(n).getAttribute('data-at'))] = n
   return out
 }
-const solveIt = (stepMs: number) => {
-  for (const n of path) {
+const solveIt = (stepMs: number, who = 0) => {
+  for (const n of solvePuzzle(boards[who])!) {
     clock += stepMs
     fireEvent.pointerDown(tile(n))
   }
@@ -55,7 +56,7 @@ const solveIt = (stepMs: number) => {
 
 test('시작 전에는 숫자가 가려져 있고, 시작하면 섞인 판이 나온다', () => {
   mount()
-  expect(screen.getByText('1부터 8까지 맞추기. 늦으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('1부터 8까지 맞추기 늦으면 벌칙')).toBeTruthy()
   expect(screen.queryByRole('button', { name: '1' })).toBeNull()
   start()
   expect(layout()).toEqual(initial)
@@ -79,11 +80,14 @@ test('다 맞추면 기록이 나오고, 오래 걸린 사람이 onFinish로 한
   expect(screen.getByTestId('puzzle-time').textContent).toBe(`${path.length}.00초`)
   expect(screen.getByTestId('puzzle-note').textContent).toBe('완성')
   next()
-  // 다음 사람도 같은 판
+  // 다음 사람은 다른 판, 가장 짧은 풀이 수는 같다
   expect(screen.getByTestId('turn-label').textContent).toContain(order[1].animalName)
   start()
-  expect(layout()).toEqual(initial)
-  solveIt(500)
+  expect(layout()).toEqual(boards[1])
+  expect(boards[1]).not.toEqual(initial)
+  expect(solvePuzzle(boards[1])!.length).toBe(OPTIMAL_MOVES)
+  expect(path.length).toBe(OPTIMAL_MOVES)
+  solveIt(500, 1)
   next()
   const items = screen.getAllByRole('listitem')
   expect(items[1].textContent).toContain(pieceLabel(order[0]))
@@ -92,13 +96,13 @@ test('다 맞추면 기록이 나오고, 오래 걸린 사람이 onFinish로 한
   expect(onFinish).toHaveBeenCalledWith(order[0])
 })
 
-test('60초가 지나면 남은 칸 수와 함께 끝난다', () => {
+test('제한 시간이 지나면 남은 칸 수와 함께 끝난다', () => {
   mount()
   start()
   clock += MAX_MS
   act(() => { vi.advanceTimersByTime(200) })
   expect(screen.getByTestId('puzzle-note').textContent).toBe(`시간 초과 · ${misplaced(initial)}칸 남음`)
-  expect(screen.getByTestId('puzzle-time').textContent).toBe('60.00초')
+  expect(screen.getByTestId('puzzle-time').textContent).toBe('30.00초')
 })
 
 test('진행 중 언마운트 → 타이머 정리, onFinish 없음', () => {

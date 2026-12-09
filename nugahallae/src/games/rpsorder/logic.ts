@@ -2,7 +2,8 @@ import type { Piece } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 
 export const ROUNDS = 10
-export const PENALTY_MS = 1000
+// 한 버튼만 연타(정답률 1/3)하면 정직하게 푼 사람보다 느리도록 3초. 1초일 때는 연타가 더 빨랐다
+export const PENALTY_MS = 3000
 /** 한 사람의 상한 시간 */
 export const MAX_MS = 30000
 
@@ -37,12 +38,23 @@ export function answerFor(q: Question): Hand {
   return ((q.hand + (q.order === 'win' ? 1 : 2)) % 3) as Hand
 }
 
-/** 모두가 같이 풀 문제. 바로 앞 문제와 똑같은 문제는 나오지 않는다 */
+/** 지시 구성: 누구에게나 같은 비율(열 문제면 이겨라 4·져라 3·비겨라 3)을 순서만 섞어 준다 */
+export function orderMix(rng: Rng, count = ROUNDS): Order[] {
+  const mix = Array.from({ length: count }, (_, i) => ORDERS[i % ORDERS.length])
+  for (let i = mix.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.max(0, Math.floor(rng() * (i + 1))))
+    ;[mix[i], mix[j]] = [mix[j], mix[i]]
+  }
+  return mix
+}
+
+/** 한 사람이 풀 문제. 사람마다 새로 뽑되 지시 비율은 같다. 바로 앞 문제와 똑같은 문제는 나오지 않는다 */
 export function makeQuestions(rng: Rng, count = ROUNDS): Question[] {
   const out: Question[] = []
+  const mix = orderMix(rng, count)
   for (let i = 0; i < count; i++) {
     let hand = pick3(rng) as Hand
-    const order = ORDERS[pick3(rng)]
+    const order = mix[i]
     const prev = out[i - 1]
     if (prev && prev.hand === hand && prev.order === order) hand = ((hand + 1) % 3) as Hand
     out.push({ hand, order })

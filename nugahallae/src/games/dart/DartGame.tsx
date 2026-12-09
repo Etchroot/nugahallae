@@ -16,11 +16,12 @@ import {
   distanceOf,
   makeRecord,
   makeSway,
+  rephase,
   recordText,
   scoreOf,
   whyText,
 } from './logic'
-import type { DartRecord, Point } from './logic'
+import type { DartRecord, Point, Sway } from './logic'
 import './dart.css'
 
 const TICK_MS = 16
@@ -40,13 +41,16 @@ export function DartGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [sway] = useState(() => makeSway(rng))
+  const swayRef = useRef<Sway | null>(null)
+  if (swayRef.current === null) swayRef.current = makeSway(rng)
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
-  const [aim, setAim] = useState<Point>(() => aimAt(sway, 0))
+  const [aim, setAim] = useState<Point>({ x: 0, y: 0 })
   const [pins, setPins] = useState<Pin[]>([])
   const [records, setRecords] = useState<DartRecord[]>([])
   const [note, setNote] = useState('')
+  /** 남은 시간 비율(1 → 0) */
+  const [left, setLeft] = useState(1)
   const phaseRef = useRef<Phase>('ready')
   const pinsRef = useRef<Pin[]>([])
   const t0 = useRef(0)
@@ -104,12 +108,21 @@ export function DartGame({
     pinsRef.current = []
     setPins([])
     setNote('')
+    // 시작할 때마다 조준점의 출발 위치를 새로 뽑는다
+    const sway = rephase(swayRef.current as Sway, rng)
+    swayRef.current = sway
     setAim(aimAt(sway, 0))
+    setLeft(1)
     setP('running')
     interval.current = setInterval(() => {
       const elapsed = now() - t0.current
-      if (elapsed >= LIMIT_MS) closeTurn(true)
-      else setAim(aimAt(sway, elapsed))
+      if (elapsed >= LIMIT_MS) {
+        setLeft(0)
+        closeTurn(true)
+      } else {
+        setAim(aimAt(sway, elapsed))
+        setLeft(1 - elapsed / LIMIT_MS)
+      }
     }, TICK_MS)
   }
 
@@ -118,7 +131,7 @@ export function DartGame({
     const elapsed = now() - t0.current
     if (elapsed - lastThrow.current < THROW_LOCK_MS || elapsed >= LIMIT_MS) return
     lastThrow.current = elapsed
-    const p = aimAt(sway, elapsed)
+    const p = aimAt(swayRef.current as Sway, elapsed)
     const pin: Pin = { ...p, score: scoreOf(distanceOf(p)) }
     pinsRef.current = [...pinsRef.current, pin]
     setPins(pinsRef.current)
@@ -137,7 +150,7 @@ export function DartGame({
     pinsRef.current = []
     setPins([])
     setNote('')
-    setAim(aimAt(sway, 0))
+    setLeft(1)
     setP('ready')
   }
 
@@ -204,6 +217,13 @@ export function DartGame({
           </g>
         )}
       </svg>
+      <div className="dart-bar" aria-hidden="true">
+        <div
+          className="dart-bar-fill"
+          data-testid="dart-time"
+          style={{ width: `${(phase === 'ready' ? 1 : left) * 100}%` }}
+        />
+      </div>
       <div className="dart-shots">
         {Array.from({ length: SHOTS }, (_, i) => (
           <span key={i} className={'dart-shot' + (pins[i] ? '' : ' dart-empty')} data-testid="dart-shot">
@@ -211,7 +231,7 @@ export function DartGame({
           </span>
         ))}
       </div>
-      <div className="rg-note">{phase === 'done' ? `${note ? note + ' · ' : ''}합계 ${sum}점` : note}</div>
+      <div className="rg-note">{phase === 'done' ? `${note ? note + ' · ' : ''}합계 ${sum}점` : note || (phase === 'ready' ? `${LIMIT_MS / 1000}초 안에 세 발` : '')}</div>
     </GameFrame>
   )
 }

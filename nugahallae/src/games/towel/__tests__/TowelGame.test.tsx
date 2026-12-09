@@ -43,7 +43,7 @@ const runnerX = () => Number(screen.getByTestId('towel-runner').getAttribute('cx
 
 test('시작하면 한 친구가 원 밖을 돌고, 정한 시간이 지나야 수건이 놓인다', () => {
   render(<TowelGame order={order} onFinish={() => {}} rng={rngOf([0.5, 0])} now={now} />)
-  expect(screen.getByText('내 뒤에 수건 놓이면 누르기. 늦으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('내 뒤에 수건 놓이면 누르기 늦으면 벌칙')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '시작' }))
   const x0 = runnerX()
   advance(400)
@@ -75,7 +75,7 @@ test('제한 시간 안에 못 누르면 그 사람이 벌칙, onFinish 1회', (
   advance(limitFor(0))
   expect(overlayText()).toBeNull()
   advance(16)
-  expect(overlayText()).toBe(`${pieceLabel(order[2])} 수건 놓침`)
+  expect(overlayText()).toBe(`${pieceLabel(order[2])}\n수건 놓침`)
   expect(haptic).toHaveBeenCalledTimes(1)
   press(2)
   advance(END_EFFECT_MS - 16 - 1)
@@ -94,14 +94,14 @@ test('판마다 제한 시간이 0.15초씩 줄어든다', () => {
   advance(limitFor(1))
   expect(overlayText()).toBeNull()
   advance(16)
-  expect(overlayText()).toBe(`${pieceLabel(order[0])} 수건 놓침`)
+  expect(overlayText()).toBe(`${pieceLabel(order[0])}\n수건 놓침`)
 })
 
 test('수건이 놓이기 전에 누르면 누른 사람이 벌칙', () => {
   const { onFinish } = begin([0.5, 0])
   advance(700)
   press(2)
-  expect(overlayText()).toBe(`${pieceLabel(order[2])} 잘못 누름`)
+  expect(overlayText()).toBe(`${pieceLabel(order[2])}\n잘못 누름`)
   advance(END_EFFECT_MS)
   advance(20000)
   expect(onFinish).toHaveBeenCalledTimes(1)
@@ -112,7 +112,7 @@ test('수건이 다른 사람 뒤에 놓였는데 누르면 누른 사람이 벌
   const { onFinish } = begin([0.5, 0])
   advance(WALK_MIN_MS)
   press(1)
-  expect(overlayText()).toBe(`${pieceLabel(order[1])} 잘못 누름`)
+  expect(overlayText()).toBe(`${pieceLabel(order[1])}\n잘못 누름`)
   press(2)
   advance(END_EFFECT_MS)
   expect(onFinish).toHaveBeenCalledTimes(1)
@@ -126,7 +126,7 @@ test('시간이 지난 뒤에 누르면 틱 전이라도 늦은 것으로 본다
     clock += limitFor(0) + 1
   })
   press(2)
-  expect(overlayText()).toBe(`${pieceLabel(order[2])} 수건 놓침`)
+  expect(overlayText()).toBe(`${pieceLabel(order[2])}\n수건 놓침`)
 })
 
 test('시작 전에는 눌러도 아무 일도 없다', () => {

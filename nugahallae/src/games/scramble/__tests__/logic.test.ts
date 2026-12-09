@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { MAX_MS, ROUNDS, WORDS, assemble, makePuzzles, makeRecord, recordText, scramble, whyText } from '../logic'
+import { LENGTHS, MAX_MS, ROUNDS, WORDS, assemble, makePuzzleSets, makePuzzles, makeRecord, recordText, scramble, whyText } from '../logic'
 import { drawPieces } from '../../../domain/pieces'
 
 const seeded = (seed: number) => {
@@ -11,10 +11,10 @@ const seeded = (seed: number) => {
 }
 const sortKey = (w: string) => Array.from(w).sort().join('')
 
-test('낱말은 40개 이상, 3~5글자 한글, 겹치지 않는다', () => {
+test('낱말은 40개 이상, 3~4글자 한글, 겹치지 않는다', () => {
   expect(WORDS.length).toBeGreaterThanOrEqual(40)
   expect(new Set(WORDS).size).toBe(WORDS.length)
-  for (const w of WORDS) expect(w, w).toMatch(/^[가-힣]{3,5}$/)
+  for (const w of WORDS) expect(w, w).toMatch(/^[가-힣]{3,4}$/)
 })
 
 test('같은 글자들로 이루어진 낱말이 목록에 둘 있지 않다', () => {
@@ -51,4 +51,15 @@ test('기록: 10ms 단위, 상한, 문구', () => {
   expect(makeRecord(p, MAX_MS + 1).ms).toBe(MAX_MS)
   expect(recordText(makeRecord(p, 15004))).toBe('15.00초')
   expect(whyText(makeRecord(p, 21500))).toBe('21.50초로 가장 느림')
+})
+
+test('10명분: 낱말이 겹치지 않고 글자 수 구성이 모두 같다', () => {
+  expect(LENGTHS).toHaveLength(ROUNDS)
+  for (const rng of [seeded(1), seeded(8), () => 0, () => 0.999999]) {
+    const sets = makePuzzleSets(rng, 10)
+    expect(sets).toHaveLength(10)
+    for (const set of sets) expect(set.map((p) => Array.from(p.word).length)).toEqual([...LENGTHS])
+    const words = sets.flat().map((p) => p.word)
+    expect(new Set(words).size).toBe(words.length)
+  }
 })

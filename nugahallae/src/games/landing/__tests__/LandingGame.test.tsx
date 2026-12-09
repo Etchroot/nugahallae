@@ -37,7 +37,7 @@ const next = () => {
 
 test('규칙 띠·차례·시작 버튼이 보인다', () => {
   mount()
-  expect(screen.getByText('꾹 눌러 살살 착륙. 세게 닿으면 벌칙')).toBeTruthy()
+  expect(screen.getByText(/꾹 눌러 살살 착륙\s+세게 닿으면 벌칙/)).toBeTruthy()
   expect(screen.getByTestId('turn-label').textContent).toContain(order[0].animalName)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })

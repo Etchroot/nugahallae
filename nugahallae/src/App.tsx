@@ -15,6 +15,7 @@ import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './domain/settings'
 import type { Settings } from './domain/settings'
 import type { Piece } from './domain/pieces'
 import { findGame } from './games/registry'
+import { clearResultDetail } from './games/shared/resultDetail'
 import { HomeScreen } from './screens/HomeScreen'
 import { PrepareScreen } from './screens/PrepareScreen'
 import { PlayScreen } from './screens/PlayScreen'
@@ -31,6 +32,8 @@ function App() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
   const [history, setHistory] = useState<History>(EMPTY_HISTORY)
   const [adsReady, setAdsReady] = useState(false)
+  // 직전 판에 고른 동물과 순서: 다음 판 준비 화면에 그대로 채워 둔다(앱을 닫으면 사라진다)
+  const [lastOrder, setLastOrder] = useState<Piece[] | null>(null)
   const screenRef = useRef(screen)
   screenRef.current = screen
   const confirmRef = useRef(confirm)
@@ -107,6 +110,8 @@ function App() {
   }, [])
 
   const startPlay = (gameId: string, order: Piece[]) => {
+    clearResultDetail()
+    if (findGame(gameId)?.pieceMode !== 'auto') setLastOrder(order)
     setHistory((cur) => {
       const next = recordPlay(cur, gameId)
       void saveHistory(next)
@@ -176,6 +181,7 @@ function App() {
         key={screen.gameId}
         game={game}
         initialCount={settings.playerCount}
+        initialOrder={lastOrder}
         onCountChosen={(playerCount) => changeSettings({ ...settings, playerCount })}
         onStart={(order) => startPlay(screen.gameId, order)}
       />

@@ -8,12 +8,13 @@ import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { MAX_MS, PENALTY_MS, makeQuestions, makeRecord, recordText, whyText } from './logic'
+import { MAX_MS, PENALTY_MS, makeQuestionSets, makeRecord, recordText, whyText } from './logic'
 import type { ShadowRecord } from './logic'
 import './shadow.css'
 
 const RULE = '그림자 주인 맞히기. 가장 느리면 벌칙'
 const TICK_MS = 100
+const PENALTY_SEC = PENALTY_MS / 1000
 /** 고른 뒤 원래 그림을 보여 주는 시간. 기록에는 들어가지 않는다 */
 export const REVEAL_MS = 700
 
@@ -25,8 +26,10 @@ export function ShadowGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  const [questions] = useState(() => makeQuestions(rng))
+  // 고를 때마다 정답이 공개되므로 사람마다 다른 그림을 낸다
+  const [sets] = useState(() => makeQuestionSets(rng, order.length))
   const [idx, setIdx] = useState(0)
+  const questions = sets[Math.min(idx, sets.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [q, setQ] = useState(0)
   const [shown, setShown] = useState(0)
@@ -34,6 +37,7 @@ export function ShadowGame({
   const [picked, setPicked] = useState<string | null>(null)
   const [records, setRecords] = useState<ShadowRecord[]>([])
   const [lastRec, setLastRec] = useState<ShadowRecord | null>(null)
+  const [wrongs, setWrongs] = useState(0)
   // acc: 지금 문제 전까지 쌓인 시간(벌점 포함), qStart: 지금 문제가 나온 시각
   const run = useRef({ phase: 'ready' as Phase, acc: 0, qStart: 0, q: 0, revealing: false })
   const interval = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -77,6 +81,7 @@ export function ShadowGame({
     setQ(0)
     setShown(0)
     setPicked(null)
+    setWrongs(0)
     setPhase('playing')
     interval.current = setInterval(() => {
       if (run.current.revealing) return
@@ -107,6 +112,7 @@ export function ShadowGame({
     const ok = questions[r.q].name === option
     r.acc += now() - r.qStart + (ok ? 0 : PENALTY_MS)
     r.revealing = true
+    if (!ok) setWrongs((n) => n + 1)
     playSfx(ok ? 'success' : 'buzz')
     setPicked(option)
     setShown(Math.min(r.acc, MAX_MS))
@@ -151,7 +157,7 @@ export function ShadowGame({
       {phase === 'playing' && (
         <>
           <p className="rg-note" data-testid="progress">
-            {q + 1} / {questions.length} · {(shown / 1000).toFixed(1)}초{wrong ? ' · 오답 +2초' : ''}
+            {q + 1} / {questions.length} · {(shown / 1000).toFixed(1)}초{wrong ? ` · 오답 +${PENALTY_SEC}초` : ''}
           </p>
           <div
             className={'shadow-pic' + (picked !== null ? ' shadow-lit' : '')}
@@ -182,7 +188,9 @@ export function ShadowGame({
       {phase === 'done' && lastRec && (
         <>
           <div className="rg-big">{recordText(lastRec)}</div>
-          <p className="rg-note">{lastRec.ms >= MAX_MS ? '시간 종료' : '틀린 만큼 시간 추가'}</p>
+          <p className="rg-note" data-testid="done-note">
+            {lastRec.ms >= MAX_MS ? '시간 종료' : wrongs > 0 ? `오답 ${wrongs}번 +${wrongs * PENALTY_SEC}초` : ''}
+          </p>
         </>
       )}
     </GameFrame>

@@ -5,10 +5,10 @@ import {
   FENCE_X,
   LANES,
   TURN_X,
-  answerText,
   clampGuess,
   makeRecord,
   makeSchedule,
+  makeSchedules,
   recordText,
   sheepPos,
   whyText,
@@ -89,7 +89,22 @@ test('답 범위와 기록 문구', () => {
   expect(clampGuess(41)).toBe(40)
   const r = makeRecord(pieces[0], 11, 14)
   expect(r.err).toBe(3)
-  expect(recordText(r)).toBe('11마리 (오차 3)')
+  expect(recordText(r)).toBe('11마리 / 정답 14')
   expect(whyText(r)).toBe('3마리 차이')
-  expect(answerText(14)).toBe('울타리를 넘은 양은 14마리')
+})
+
+test('사람 수만큼 서로 다른 양 떼를 만든다', () => {
+  let seed = 7
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
+  const list = makeSchedules(rng, 4)
+  expect(list).toHaveLength(4)
+  expect(new Set(list.map((s) => JSON.stringify(s.sheep))).size).toBe(4)
+  for (const s of list) {
+    expect(s.crossed).toBe(s.sheep.filter((x) => !x.turns).length)
+    expect(s.crossed).toBeGreaterThanOrEqual(CROSS_MIN)
+    expect(s.crossed).toBeLessThanOrEqual(CROSS_MAX)
+  }
 })

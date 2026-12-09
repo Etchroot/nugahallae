@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
@@ -10,6 +9,7 @@ import type { LoopHandle } from '../../platform/sound'
 import { haptic } from '../../platform/sdk'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
@@ -22,7 +22,7 @@ import './trace.css'
 
 type Phase = 'ready' | 'drawing' | 'done'
 
-const RULE = '벽에 닿으면 끝\n가장 짧게 가면 벌칙'
+const RULE = '벽에 닿으면 끝\n가장 짧게 가면 벌칙\n모두 완주면 가장 느린 사람'
 
 const toPoints = (pts: Point[]) => pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
 
@@ -218,7 +218,7 @@ export function TraceGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage tr-stage">
         <div className="tr-hint">
           {phase === 'ready' && '시작 원에서 손가락으로 따라가기'}

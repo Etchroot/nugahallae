@@ -10,7 +10,7 @@ import { RankList } from '../shared/RankList'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import {
-  GOAL_ROW, LIMIT_MS, ROW_COUNT, carsAt, hitAtRow, makeLanes, makeRecord, recordText, scoreOf, whyText,
+  GOAL_ROW, LIMIT_MS, ROW_COUNT, carsAt, hitAtRow, makeLaneSets, makeRecord, recordText, scoreOf, whyText,
 } from './logic'
 import type { CrossingRecord } from './logic'
 import './crossing.css'
@@ -32,9 +32,10 @@ export function CrossingGame({
   rng = defaultRng,
   now = () => performance.now(),
 }: GameProps & { rng?: Rng; now?: () => number }) {
-  // 모든 사람이 같은 길 — 판마다 한 번만 만든다
-  const [lanes] = useState(() => makeLanes(rng))
+  // 속도·간격은 모두 같고 차의 출발 위치만 사람마다 다르다
+  const [laneSets] = useState(() => makeLaneSets(order.length, rng))
   const [idx, setIdx] = useState(0)
+  const lanes = laneSets[Math.min(idx, laneSets.length - 1)]
   const [phase, setPhase] = useState<Phase>('ready')
   const [row, setRow] = useState(0)
   const [ms, setMs] = useState(0)

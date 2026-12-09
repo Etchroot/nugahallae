@@ -32,6 +32,7 @@ afterEach(() => vi.useRealTimers())
 const mount = (rng = () => 0, onFinish: (p: unknown) => void = () => {}) =>
   render(<KingsGame order={order} onFinish={onFinish} rng={rng} now={now} />)
 const card = (i: number) => screen.getAllByRole('button', { name: new RegExp(`^카드 ${i + 1}번`) })[0]
+const turnText = () => screen.getByTestId('turn-label').textContent
 const confirm = () => {
   advance(400)
   fireEvent.click(screen.getByRole('button', { name: '확인' }))
@@ -40,7 +41,7 @@ const confirm = () => {
 test('규칙 띠, 차례 문구, 16장, 왕 카운터', () => {
   mount()
   expect(screen.getByText('왕 카드는 4장 네 번째 왕을 뽑으면 벌칙')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getAllByRole('button', { name: /^카드 \d+번$/ }).length).toBe(16)
   expect(screen.getByText('왕 0/4')).toBeTruthy()
 })
@@ -63,7 +64,7 @@ test('효과 카드: 문구와 확인했어요, 햅틱은 뽑을 때 없고 차�
   expect(screen.getByText('좋아하는 음식 하나 말하기')).toBeTruthy()
   expect(haptic).not.toHaveBeenCalled()
   confirm()
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('tap')
   expect(screen.queryByText('좋아하는 음식 하나 말하기')).toBeNull()
@@ -88,7 +89,7 @@ test('한 번 더 뽑기: 같은 사람, tap 햅틱 없음', () => {
   fireEvent.click(card(effectAt('again')))
   expect(screen.getByText('한 번 더 뽑기')).toBeTruthy()
   confirm()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(haptic).not.toHaveBeenCalled()
 })
 
@@ -96,7 +97,7 @@ test('다음 사람 건너뛰기: 두 명 뒤로', () => {
   mount()
   fireEvent.click(card(effectAt('skip')))
   confirm()
-  expect(screen.getByText(`${pieceLabel(order[2])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${order[2].colorName} ${order[2].animalName} 차례`)
 })
 
 test('왕 1~3번째는 왕이에요 + 카운트, 네 번째 왕은 즉결', () => {
@@ -112,7 +113,8 @@ test('왕 1~3번째는 왕이에요 + 카운트, 네 번째 왕은 즉결', () =
   vi.mocked(haptic).mockClear()
   // 네 번째 왕은 4번째 차례: idx 3 % 3 = 0
   fireEvent.click(card(kingAt[3]))
-  expect(screen.getByText(`${pieceLabel(order[0])} 마지막 왕 뽑음`)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])}\n마지막 왕 뽑음`)
+  expect(turnText()).toContain(order[0].animalName)
   expect(screen.getByText('왕 4/4')).toBeTruthy()
   expect(haptic).toHaveBeenCalledTimes(1)
   expect(haptic).toHaveBeenCalledWith('error')
@@ -171,6 +173,6 @@ test('2명일 때 건너뛰기: 같은 사람 차례가 이어지고 tap 햅틱�
   render(<KingsGame order={two} onFinish={() => {}} rng={() => 0} now={now} />)
   fireEvent.click(card(skip))
   confirm()
-  expect(screen.getByText(`${pieceLabel(two[0])} 차례`)).toBeTruthy()
+  expect(turnText()).toContain(`${two[0].colorName} ${two[0].animalName} 차례`)
   expect(haptic).not.toHaveBeenCalled()
 })

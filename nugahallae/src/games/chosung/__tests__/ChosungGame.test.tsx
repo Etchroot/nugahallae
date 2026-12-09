@@ -29,17 +29,22 @@ const mount = (onFinish = vi.fn()) => {
   return { onFinish, ...r }
 }
 const start = () => fireEvent.click(screen.getByRole('button', { name: '시작' }))
-const say = () => fireEvent.click(screen.getByRole('button', { name: '통과' }))
+const say = () => fireEvent.click(screen.getByRole('button', { name: '말했음 · 다음 사람' }))
 const turnText = () => screen.getByTestId('turn-label').textContent
 
 test('규칙 띠, 초성, 시작 버튼이 보이고 초성을 바꿀 수 있다', () => {
   mount()
-  expect(screen.getByText('초성에 맞는 두 글자 낱말 말하기. 못 말하면 벌칙')).toBeTruthy()
+  expect(screen.getByText('초성에 맞는 두 글자 낱말 말하기 못 말하면 벌칙')).toBeTruthy()
   expect(screen.getByTestId('chosung-pair').textContent).toBe(PAIRS[0])
   fireEvent.click(screen.getByRole('button', { name: '초성 바꾸기' }))
   expect(screen.getByTestId('chosung-pair').textContent).toBe(PAIRS[1])
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].animalName}부터 시작`)
+  expect(screen.getByText('첫 제한 시간 8초 · 바퀴마다 1초 단축')).toBeTruthy()
   start()
   expect(screen.queryByRole('button', { name: '초성 바꾸기' })).toBeNull()
+  // 말한 뒤 누르는 버튼은 빨간 경고색이 아니다
+  expect(screen.getByRole('button', { name: '말했음 · 다음 사람' }).className).not.toContain('rg-danger')
+  expect(screen.getByText(/말하면 누르기/)).toBeTruthy()
 })
 
 test('8초 안에 말하지 못하면 그 사람이 벌칙, onFinish 1회', () => {
@@ -48,7 +53,8 @@ test('8초 안에 말하지 못하면 그 사람이 벌칙, onFinish 1회', () =
   advance(7999)
   expect(screen.queryByRole('status')).toBeNull()
   advance(1)
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])} 시간 초과`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[0])}
+시간 초과`)
   expect(haptic).toHaveBeenCalledTimes(1)
   advance(END_EFFECT_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
@@ -93,7 +99,8 @@ test('틀린 말이에요를 누르면 지금 차례인 사람이 벌칙', () =>
   say()
   advance(500)
   fireEvent.click(screen.getByRole('button', { name: '틀린 말' }))
-  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])} 틀린 말`)
+  expect(screen.getByRole('status').textContent).toBe(`${pieceLabel(order[1])}
+틀린 말`)
   advance(500)
   say()
   advance(END_EFFECT_MS)

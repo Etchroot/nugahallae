@@ -9,8 +9,12 @@ export function clapCount(n: number): number {
     .filter((d) => d === '3' || d === '6' || d === '9').length
 }
 
+/**
+ * 숫자를 본 뒤 누를 때까지의 제한 시간.
+ * 2.5초에서 시작해 숫자마다 0.05초씩 줄고 27부터 1.2초: 준비 버튼 없이 이어지므로 처음부터 박자가 빠르고, 30대에서 승부가 난다.
+ */
 export function limitMs(n: number): number {
-  return Math.max(1500, 3500 - 60 * n)
+  return Math.max(1200, 2500 - 50 * (n - 1))
 }
 
 export function nextNumber(n: number): number {
@@ -19,6 +23,14 @@ export function nextNumber(n: number): number {
 
 export type TapAction = 'skip' | 'clap'
 export type TapResult = 'pass' | 'wrong' | 'continue'
+
+export const WHY_LATE = '시간 초과'
+
+/** 틀린 누름의 이유(결과 화면에 그대로 나온다) */
+export function wrongWhy(n: number, action: TapAction): string {
+  if (action === 'skip') return '넘기면 안 되는 숫자'
+  return clapCount(n) === 0 ? '짝이 아닌 숫자' : '짝을 더 침'
+}
 
 /** claps: 지금까지 이 숫자에서 누른 짝 수(이번 탭 제외) */
 export function judgeTap(n: number, claps: number, action: TapAction): TapResult {

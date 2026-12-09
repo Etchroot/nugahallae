@@ -7,11 +7,23 @@ import { playSfx } from '../../platform/sound'
 import { GameFrame } from '../shared/GameFrame'
 import { useLoseFinish } from '../shared/useLoseFinish'
 import { useScreenGuard } from '../shared/useScreenGuard'
-import { MAX_MARKS, TOPICS, applyVerdict, isOut, lapOf, limitFor, shuffle, topicText } from './logic'
+import { TIE_SUFFIX } from '../shared/useRecordFinish'
+import {
+  MAX_LAPS,
+  MAX_MARKS,
+  TOPICS,
+  applyVerdict,
+  isOut,
+  lapOf,
+  limitFor,
+  pickByMarks,
+  shuffle,
+  topicText,
+} from './logic'
 import './fivesec.css'
 
 const TICK_MS = 50
-const RULE = '시간 안에 세 가지 말하기. 표시 2개면 벌칙'
+const RULE = '시간 안에 세 가지 말하기. 실패 2번이면 벌칙'
 
 type Phase = 'ready' | 'run' | 'judge'
 
@@ -83,7 +95,14 @@ export function FiveSecGame({
     marksRef.current = applyVerdict(marksRef.current, idx, success)
     setMarks(marksRef.current)
     if (isOut(marksRef.current, idx)) {
-      lose(order[idx], `표시 ${MAX_MARKS}개 받음`)
+      lose(order[idx], `실패 ${MAX_MARKS}번`)
+      return
+    }
+    // 정해진 바퀴를 다 돌면 실패가 가장 많은 사람으로 끝낸다
+    if (turnsRef.current + 1 >= MAX_LAPS * n) {
+      const pick = pickByMarks(marksRef.current, rng)
+      const top = marksRef.current[pick.idx]
+      lose(order[pick.idx], `${top > 0 ? `실패 ${top}번으로 가장 많음` : `${MAX_LAPS}바퀴 모두 성공`}${pick.tie ? TIE_SUFFIX : ''}`)
       return
     }
     playSfx(success ? 'success' : 'buzz')
@@ -126,7 +145,7 @@ export function FiveSecGame({
             key={p.id}
             className={'fivesec-chip' + (i === idx ? ' fivesec-now' : '')}
             role="img"
-            aria-label={`${pieceLabel(p)} 표시 ${marks[i]}개`}
+            aria-label={`${pieceLabel(p)} 실패 ${marks[i]}번`}
           >
             <span className="fivesec-face" style={{ background: p.color }}>
               {p.emoji}
@@ -137,8 +156,9 @@ export function FiveSecGame({
           </span>
         ))}
       </div>
-      <div className="rg-card" data-testid="fivesec-topic">
-        {topicText(deck[turns % deck.length])}
+      {/* 주제는 시작을 눌러야 보인다. 미리 읽고 답을 준비하지 못하게 한다 */}
+      <div className={'rg-card' + (phase === 'ready' ? ' fivesec-hidden' : '')} data-testid="fivesec-topic">
+        {phase === 'ready' ? '주제 가림' : topicText(deck[turns % deck.length])}
       </div>
       <div className="fivesec-bar" aria-hidden="true">
         <div
@@ -148,7 +168,7 @@ export function FiveSecGame({
         />
       </div>
       <p className="rg-note">
-        {phase === 'ready' && `시작을 누르면 ${limitSec}초 재기`}
+        {phase === 'ready' && `시작을 누르면 주제 공개 · ${limitSec}초`}
         {phase === 'run' && '세 가지를 소리 내어 말하기'}
         {phase === 'judge' && '다 말했는지 다른 사람들이 선택'}
       </p>

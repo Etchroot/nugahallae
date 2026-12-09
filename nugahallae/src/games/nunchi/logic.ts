@@ -1,3 +1,4 @@
+import type { Piece } from '../../domain/pieces'
 import type { Rng } from '../../domain/rng'
 
 /** 서로 다른 두 사람의 pointerdown 시간차가 이 값 이하면 겹침 */
@@ -55,4 +56,14 @@ export function judge(presses: Press[], n: number, rng: Rng): Verdict | null {
     for (let i = 0; i < n; i++) if (!pressed.has(i)) return { kind: 'last', loser: i }
   }
   return null
+}
+
+/** 겹친 사람이 누구인지와, 그중 무작위로 골랐다는 것을 한 줄로 */
+export function overlapReason(group: Piece[]): string {
+  if (group.length < 2) return '겹침'
+  const who =
+    group.length <= 3
+      ? group.map((p) => `${p.colorName} ${p.animalName}`).join('·')
+      : `${group.length}명`
+  return `${who} 겹침 (그중 랜덤)`
 }

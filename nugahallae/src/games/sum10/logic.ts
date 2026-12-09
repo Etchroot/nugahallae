@@ -31,7 +31,7 @@ export interface Sum10Record {
 
 const pickInt = (rng: Rng, n: number) => Math.min(n - 1, Math.floor(rng() * n))
 
-/** 합이 10인 짝 8쌍을 뽑아 4×4에 섞어 놓는다(모두에게 같은 판) */
+/** 합이 10인 짝 8쌍을 뽑아 4×4에 섞어 놓는다 */
 export function makeBoard(rng: Rng): number[] {
   const cells: number[] = []
   for (let i = 0; i < CELL_COUNT / 2; i++) {
@@ -43,6 +43,25 @@ export function makeBoard(rng: Rng): number[] {
     ;[cells[i], cells[j]] = [cells[j], cells[i]]
   }
   return cells
+}
+
+/** 같은 숫자 묶음의 자리만 다시 섞는다 */
+export function reshuffle(board: readonly number[], rng: Rng): number[] {
+  const cells = [...board]
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = pickInt(rng, i + 1)
+    ;[cells[i], cells[j]] = [cells[j], cells[i]]
+  }
+  return cells
+}
+
+/**
+ * 사람마다 다른 판. 짝 구성(숫자 묶음)은 모두 같아 난이도가 같고,
+ * 자리만 달라 앞사람이 푸는 동안 짝 위치를 봐 둘 수 없다.
+ */
+export function makeBoards(rng: Rng, people: number): number[][] {
+  const first = makeBoard(rng)
+  return Array.from({ length: people }, (_, i) => (i === 0 ? first : reshuffle(first, rng)))
 }
 
 export function initialState(board: Cells): PlayState {

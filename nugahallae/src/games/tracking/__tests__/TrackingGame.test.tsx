@@ -57,7 +57,7 @@ const mount = (onFinish = vi.fn()) => {
 
 test('시작 전 터치는 무시되고, 첫 터치부터 표적이 움직인다', () => {
   mount()
-  expect(screen.getByText('표적 놓치지 않기. 가장 짧으면 벌칙')).toBeTruthy()
+  expect(screen.getByText('표적 놓치지 않기 가장 짧으면 벌칙')).toBeTruthy()
   const before = target().style.left
   fireEvent.pointerDown(stage(), at(here()))
   fireEvent.pointerUp(stage(), at(here()))
@@ -131,6 +131,31 @@ test('끝까지 하면 비율이 가장 낮은 사람으로 onFinish가 한 번 
   advance(5000)
   expect(onFinish).toHaveBeenCalledTimes(1)
   expect(onFinish).toHaveBeenCalledWith(order[0])
+})
+
+test('표적이 가는 길은 사람마다 새로 뽑는다', () => {
+  // 첫 사람 길에 rng 8번(축 2개 × 파동 2개 × 빠르기·위상), 그 뒤는 다른 값
+  let calls = 0
+  const rng = () => (calls++ < 8 ? 0.5 : 0.1)
+  render(<TrackingGame order={order} onFinish={() => {}} rng={rng} now={now} />)
+  tap('시작')
+  touch()
+  pass(DURATION_MS, false)
+  const first = target().style.left
+  tap('다음 사람')
+  tap('시작')
+  touch()
+  pass(DURATION_MS, false)
+  expect(target().style.left).not.toBe(first)
+})
+
+test('표적 위에 있으면 무대 테두리도 바뀐다', () => {
+  mount()
+  tap('시작')
+  touch()
+  expect(stage().className).toContain('tracking-stage-on')
+  lift()
+  expect(stage().className).not.toContain('tracking-stage-on')
 })
 
 test('도중에 화면이 가려지면 같은 사람이 처음부터 다시 한다', () => {

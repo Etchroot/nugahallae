@@ -1,9 +1,9 @@
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { drawPieces, pieceLabel } from '../../../domain/pieces'
-import { MineGame } from '../MineGame'
+import { MINE_END_MS, MineGame } from '../MineGame'
 import { makeField } from '../logic'
-import { END_EFFECT_MS } from '../../shared/timing'
+import { getResultDetail } from '../../shared/resultDetail'
 import { haptic } from '../../../platform/sdk'
 
 vi.mock('../../../platform/sdk', () => ({ haptic: vi.fn(async () => {}) }))
@@ -28,7 +28,7 @@ const advance = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
 
 test('규칙 띠·차례와 닫힌 칸 25개가 보인다', () => {
   render(<MineGame order={order} onFinish={() => {}} rng={rng} />)
-  expect(screen.getByText('숫자는 주변 지뢰 수. 밟으면 벌칙')).toBeTruthy()
+  expect(screen.getByText(/숫자는 주변 지뢰 수\s+밟으면 벌칙/)).toBeTruthy()
   expect(turn()).toContain(order[0].animalName)
   expect(screen.getAllByRole('button')).toHaveLength(25)
   expect(screen.getByText('안전한 칸 22개 남음')).toBeTruthy()
@@ -51,11 +51,15 @@ test('지뢰를 연 사람이 onFinish로 한 번 불리고 지뢰 3개가 모�
   fireEvent.click(cell(mines[0]))
   expect(screen.getByText(`${pieceLabel(order[2])} 지뢰 밟음`)).toBeTruthy()
   expect(screen.getAllByRole('img', { name: /지뢰$/ })).toHaveLength(3)
+  // 드러난 지뢰를 가리는 알림 카드가 없고, 밟은 사람이 차례 표시에 그대로 남는다
+  expect(document.querySelector('.rg-overlay')).toBeNull()
+  expect(turn()).toContain(order[2].animalName)
+  expect(getResultDetail().reason).toBe('지뢰 밟음')
   expect(haptic).toHaveBeenCalledTimes(1)
   // 끝난 뒤에는 남은 칸이 눌리지 않는다
   fireEvent.click(cell(safe[2]))
   expect(screen.queryByLabelText(new RegExp(`^${label(safe[2])} 주변`))).toBeNull()
-  advance(END_EFFECT_MS - 1)
+  advance(MINE_END_MS - 1)
   expect(onFinish).not.toHaveBeenCalled()
   advance(1)
   advance(5000)

@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { GameProps } from '../types'
-import { pieceLabel } from '../../domain/pieces'
 import type { Piece } from '../../domain/pieces'
 import { defaultRng } from '../../domain/rng'
 import type { Rng } from '../../domain/rng'
@@ -9,6 +8,7 @@ import { playSfx, startLoop } from '../../platform/sound'
 import type { LoopHandle } from '../../platform/sound'
 import { NextButton } from '../shared/NextButton'
 import { RankList } from '../shared/RankList'
+import { TurnLabel } from '../shared/TurnLabel'
 import { useScreenGuard } from '../shared/useScreenGuard'
 import { useRecordFinish } from '../shared/useRecordFinish'
 import { CM_PX, MIN_CM, dragCm, makeRecord, maxTargetCm, pickTarget, recordText, whyText } from './logic'
@@ -253,9 +253,14 @@ export function RulerGame({
   return (
     <div className="rg-root">
       <div className="rg-bar">{RULE}</div>
-      <div className="rg-turn">{pieceLabel(piece)} 차례</div>
+      <TurnLabel piece={piece} />
       <div className="rg-stage rul-stage">
         <div className="rul-target-text">{target}cm 긋기</div>
+        {/* 폰마다 화면 크기가 달라 실제 cm와 어긋나므로, 화면 기준 1cm를 함께 보여 준다 */}
+        <div className="rul-ref" data-testid="ruler-ref">
+          <span className="rul-ref-bar" style={{ width: CM_PX }} aria-hidden="true" />
+          1cm
+        </div>
         <div className="rul-msg">
           {phase === 'done'
             ? '기록 완료'
@@ -289,13 +294,10 @@ export function RulerGame({
             </>
           )}
         </svg>
-        {records.length > 0 && (
-          <ul className="rul-done">
-            {records.map((r) => (
-              <li key={r.piece.id}>{pieceLabel(r.piece)} 기록 완료</li>
-            ))}
-          </ul>
-        )}
+        {/* 사람 수만큼 늘어나는 목록 대신 한 줄. 아래 버튼을 덮거나 누름을 가로채지 않는다 */}
+        <div className="rul-count" data-testid="ruler-count">
+          {records.length} / {order.length}명 완료
+        </div>
       </div>
       <div className="rg-after">
         {phase === 'done' && <NextButton key="next" last={isLast} onNext={guard(next)} />}

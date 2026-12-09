@@ -55,7 +55,7 @@ const next = () => {
 test('규칙 띠·차례·시작 버튼', () => {
   mount()
   expect(screen.getByText(RULE)).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   expect(screen.getByRole('button', { name: '시작' })).toBeTruthy()
 })
 
@@ -201,10 +201,10 @@ test('다음 사람 연타 가드', () => {
   run(9000)
   clock += 100
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   clock += 400
   fireEvent.click(screen.getByRole('button', { name: '다음 사람' }))
-  expect(screen.getByText(`${pieceLabel(order[1])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[1].colorName} ${order[1].animalName} 차례`)
 })
 
 test('카운트다운 중 백그라운드 → 무효, 같은 사람이 다시', () => {
@@ -218,7 +218,7 @@ test('카운트다운 중 백그라운드 → 무효, 같은 사람이 다시', 
   advance(5000)
   expect(screen.queryByTestId('order-cell')).toBeNull()
   expect(screen.getByText('다시 하기')).toBeTruthy()
-  expect(screen.getByText(`${pieceLabel(order[0])} 차례`)).toBeTruthy()
+  expect(screen.getByTestId('turn-label').textContent).toContain(`${order[0].colorName} ${order[0].animalName} 차례`)
   run(7000)
   expect(screen.getByText('7.00초')).toBeTruthy()
   expect(screen.queryByText('다시 하기')).toBeNull()
@@ -257,7 +257,7 @@ test('결과 연출 도중 언마운트 → onFinish 미호출', () => {
   next()
   run(6000)
   next()
-  advance(600)
+  advance(RECORD_END_MS - 1)
   unmount()
   advance(5000)
   expect(onFinish).not.toHaveBeenCalled()

@@ -41,7 +41,7 @@ export function UniqGame({ order, onFinish, now = () => performance.now() }: Gam
     setPhase('reveal')
     const { loser } = judgeUniq(next)
     if (loser !== null) {
-      timers.current.push(setTimeout(() => lose(order[loser], '혼자 고른 가장 작은 수'), REVEAL_MS))
+      timers.current.push(setTimeout(() => lose(order[loser], `혼자 고른 가장 작은 수 ${next[loser]}`), REVEAL_MS))
     } else {
       timers.current.push(
         setTimeout(() => {
@@ -76,14 +76,14 @@ export function UniqGame({ order, onFinish, now = () => performance.now() }: Gam
             </button>
           ))}
         </div>
-        <p className="rg-note">고르면 바로 다음 사람 차례</p>
+        <p className="rg-note">고르면 바로 다음 사람에게</p>
       </GameFrame>
     )
   }
 
   const result = judgeUniq(picks)
   return (
-    <GameFrame rule={RULE} guide="모두 선택 완료" overlay={overlay}>
+    <GameFrame rule={RULE} guide="모두 선택 완료">
       <ul className="uniq-table" data-testid="uniq-table">
         {order.map((piece, i) => (
           <li
@@ -102,7 +102,14 @@ export function UniqGame({ order, onFinish, now = () => performance.now() }: Gam
           </li>
         ))}
       </ul>
-      <p className="rg-note">{result.loser === null ? '모두 겹침. 다시 선택' : '겹친 수는 통과'}</p>
+      {/* 알림은 표를 가리지 않게 표 아래에 둔다 */}
+      {overlay ? (
+        <p className="uniq-result" role="status">
+          {overlay}
+        </p>
+      ) : (
+        <p className="rg-note uniq-note">{result.loser === null ? '모두 겹침. 다시 선택' : '겹친 수는 통과'}</p>
+      )}
     </GameFrame>
   )
 }

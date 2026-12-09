@@ -81,8 +81,9 @@ test('domeLevel', () => {
   expect(domeLevel(200)).toBe(1)
 })
 
-test('isTrembling 경계 (limit 10 -> 8)', () => {
-  expect(isTrembling(base({ volume: 107.9 }))).toBe(false)
-  expect(isTrembling(base({ volume: 108 }))).toBe(true)
-  expect(isTrembling(base({ volume: 108, phase: 'spilled' }))).toBe(false)
+test('isTrembling: 잔 위로 2 올라오면 떨림, 숨은 한계와 무관', () => {
+  expect(isTrembling(base({ volume: 101.9 }))).toBe(false)
+  expect(isTrembling(base({ volume: 102 }))).toBe(true)
+  expect(isTrembling(base({ volume: 102, limit: 6 }))).toBe(isTrembling(base({ volume: 102, limit: 14 })))
+  expect(isTrembling(base({ volume: 102, phase: 'spilled' }))).toBe(false)
 })
